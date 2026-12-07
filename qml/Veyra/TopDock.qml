@@ -119,7 +119,32 @@ Item {
         onTriggered: if (!dockRoot.pinned) dockRoot.opened = false
     }
 
-    // .dock: black pill, radius 999, 1px hairline, heavy drop shadow.
+    // Multi-stage soft ambient floating shadow under the Liquid Glass dock capsule.
+    Rectangle {
+        anchors.horizontalCenter: bar.horizontalCenter
+        y: bar.y + 4
+        width: bar.width + 8
+        height: bar.height + 4
+        radius: height / 2
+        antialiasing: true
+        color: Qt.rgba(0, 0, 0, Theme.light ? 0.045 : 0.24)
+        opacity: bar.y > -20 ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
+    }
+    Rectangle {
+        anchors.horizontalCenter: bar.horizontalCenter
+        y: bar.y + 1.5
+        width: bar.width + 2
+        height: bar.height + 1
+        radius: height / 2
+        antialiasing: true
+        color: Qt.rgba(0, 0, 0, Theme.light ? 0.055 : 0.30)
+        opacity: bar.y > -20 ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
+    }
+
+    // Apple iOS 26 / macOS Tahoe Liquid Glass capsule: translucent refractive body,
+    // specular inner crystal rim, upper dome catchlight, and subtle bottom accent caustic.
     Rectangle {
         id: bar
         anchors.horizontalCenter: parent.horizontalCenter
@@ -129,15 +154,71 @@ Item {
         height: 44
         radius: height / 2
         antialiasing: true
-        color: Theme.dockBg
+        gradient: Gradient {
+            GradientStop {
+                position: 0.0
+                color: Theme.light ? Qt.rgba(1.0, 1.0, 1.0, 0.86)
+                     : Theme.dusk  ? Qt.rgba(0.24, 0.21, 0.40, 0.72)
+                                   : Qt.rgba(0.20, 0.20, 0.25, 0.76)
+            }
+            GradientStop {
+                position: 0.46
+                color: Theme.light ? Qt.rgba(0.955, 0.970, 0.995, 0.66)
+                     : Theme.dusk  ? Qt.rgba(0.12, 0.10, 0.23, 0.56)
+                                   : Qt.rgba(0.11, 0.11, 0.14, 0.62)
+            }
+            GradientStop {
+                position: 1.0
+                color: Theme.light ? Qt.rgba(1.0, 1.0, 1.0, 0.80)
+                     : Theme.dusk  ? Qt.rgba(0.20, 0.17, 0.35, 0.68)
+                                   : Qt.rgba(0.17, 0.17, 0.21, 0.72)
+            }
+        }
         border.width: 1
-        border.color: Theme.dockBorder
+        border.color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.10) : Qt.rgba(1, 1, 1, 0.20)
         // Over the picture on the cinema page: cut out of the video window.
         objectName: "videoCover"
         property real coverRadius: height / 2
         // .dock { transform: translate(-50%,-120%); transition: transform .55s spring }
         Behavior on anchors.topMargin {
             NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring }
+        }
+
+        // Inner specular crystal rim (bright glass edge refraction)
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: height / 2
+            antialiasing: true
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.light ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(1, 1, 1, 0.13)
+        }
+        // Upper dome specular sheen (subtle curved glass highlight)
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.topMargin: 2
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            height: 17
+            radius: 10
+            antialiasing: true
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.light ? 0.58 : 0.15) }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+        }
+        // Subtle bottom chromatic accent caustic bounce
+        Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottomMargin: 1
+            width: Math.max(24, parent.width - 42)
+            height: 1.5
+            radius: 1
+            color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.18 : 0.26)
         }
 
         // Shield underlying controls (e.g. ProPage list/node toggle when the window
@@ -175,10 +256,43 @@ Item {
                 implicitHeight: 30
                 scale: logoTap.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
+                // Liquid Glass droplet lens when Home is active
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.topMargin: 2
+                    anchors.bottomMargin: -2
+                    radius: height / 2
+                    visible: dockRoot.currentPage === "home"
+                    color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.22 : 0.28)
+                }
                 PillShape {
                     anchors.fill: parent
                     fillColor: dockRoot.currentPage === "home" ? Theme.accent
                              : (logoHover.hovered ? Theme.dockHover : "transparent")
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: height / 2
+                    visible: dockRoot.currentPage === "home"
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, Theme.light ? 0.42 : 0.26)
+                }
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.topMargin: 2
+                    anchors.leftMargin: 6
+                    anchors.rightMargin: 6
+                    height: 11
+                    radius: 6
+                    visible: dockRoot.currentPage === "home"
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.light ? 0.42 : 0.28) }
+                        GradientStop { position: 1.0; color: "transparent" }
+                    }
                 }
                 VIcon {
                     anchors.centerIn: parent
@@ -204,11 +318,11 @@ Item {
             Item {
                 implicitWidth: itemsRow.implicitWidth
                 implicitHeight: 30
-                PillShape {
+                // Sliding Liquid Glass droplet lens behind the active page button
+                Item {
                     id: indicator
                     width: 32
                     height: 30
-                    fillColor: Theme.accent
                     x: {
                         let idx = 0
                         for (let i = 0; i < dockRoot.items.length; ++i)
@@ -216,8 +330,43 @@ Item {
                         return idx * 34
                     }
                     visible: dockRoot.currentPage !== "home"
-                    // .dock-ind { transition: transform .55s var(--spring) }
                     Behavior on x { NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring } }
+
+                    // Soft tinted under-glow
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.topMargin: 2
+                        anchors.bottomMargin: -2
+                        radius: height / 2
+                        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.24 : 0.30)
+                    }
+                    PillShape {
+                        anchors.fill: parent
+                        fillColor: Theme.accent
+                    }
+                    // Inner glass rim + upper specular catchlight
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        radius: height / 2
+                        color: "transparent"
+                        border.width: 1
+                        border.color: Qt.rgba(1, 1, 1, Theme.light ? 0.42 : 0.28)
+                    }
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.topMargin: 2
+                        anchors.leftMargin: 5
+                        anchors.rightMargin: 5
+                        height: 11
+                        radius: 6
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.light ? 0.42 : 0.28) }
+                            GradientStop { position: 1.0; color: "transparent" }
+                        }
+                    }
                 }
                 Row {
                     id: itemsRow
