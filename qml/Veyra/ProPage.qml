@@ -57,7 +57,6 @@ VPage {
         const changedTab = tab !== step.tab
         tab = step.tab
         if (step.target === "fg" || step.target === "dedup") fgCard.open = true
-        if (step.target === "dedup") fgFlowGroup.expanded = true
         if (changedTab || step.target === "fg") inspFlick.contentY = inspFlick.originY
     }
     function onboardingTarget(key) {
@@ -2946,6 +2945,7 @@ VPage {
                                     onToggled: checked => veyra.edgeRepair = checked
                                 }
                             }
+                            DedupModeRow { id: dedupRow; backend: veyra; namePrefix: "list" }
                             VSubGroup {
                                 id: fgFlowGroup
                                 objectName: "list-fg-flow-group"
@@ -2953,7 +2953,7 @@ VPage {
                                 Layout.fillWidth: true
                                 Layout.topMargin: 6
                                 label: qsTr("运动追踪（光流）与边缘保护")
-                                count: veyra.opticalFlowChoice === 1 ? 7 : 4
+                                count: veyra.opticalFlowChoice === 1 ? 6 : 3
                                 expanded: false
                                 VRow {
                                     label: qsTr("光流算法")
@@ -3013,7 +3013,6 @@ VPage {
                                         onPicked: id => veyra.flowQuality = Number(id)
                                     }
                                 }
-                                DedupModeRow { id: dedupRow; backend: veyra; namePrefix: "list" }
                             }
                             NvidiaLowLatencyEditor { namePrefix: "list" }
                             VRow {

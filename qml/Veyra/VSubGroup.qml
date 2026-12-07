@@ -17,14 +17,11 @@ Rectangle {
     property bool instantExpansion: false
     default property alias content: inner.data
 
-    implicitHeight: header.implicitHeight + (expanded ? inner.implicitHeight + 6 : 0) + 1
+    implicitHeight: header.implicitHeight + drawerClip.implicitHeight + 1
+    Layout.preferredHeight: implicitHeight
     radius: 0
     color: "transparent"
     clip: true
-    Behavior on implicitHeight {
-        enabled: !sub.instantExpansion
-        NumberAnimation { duration: Theme.d(360); easing.bezierCurve: Theme.springSoft }
-    }
 
     Rectangle {
         anchors.left: parent.left
@@ -44,11 +41,20 @@ Rectangle {
         Item {
             id: header
             Layout.fillWidth: true
-            implicitHeight: Math.max(32, groupLabel.implicitHeight + 10)
+            implicitHeight: Math.max(34, groupLabel.implicitHeight + 12)
+            Rectangle {
+                anchors.fill: parent
+                anchors.topMargin: 2
+                anchors.bottomMargin: 2
+                radius: Theme.rCtl
+                color: subTap.pressed ? Theme.tint(0.08) : Theme.tint(0.045)
+                opacity: (subHover.hovered || subTap.pressed) ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.d(140); easing.type: Easing.OutCubic } }
+            }
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 2
-                anchors.rightMargin: 2
+                anchors.leftMargin: 6
+                anchors.rightMargin: 6
                 spacing: 8
                 Text {
                     Layout.fillWidth: true
@@ -56,7 +62,7 @@ Rectangle {
                     Layout.minimumWidth: 0
                     wrapMode: Text.Wrap
                     text: sub.label
-                    color: subHover.hovered ? Theme.t1 : Theme.t2
+                    color: (subHover.hovered || sub.expanded) ? Theme.t1 : Theme.t2
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsSmall
                     font.weight: Font.Medium
@@ -75,12 +81,12 @@ Rectangle {
                     size: 13
                     color: subHover.hovered ? Theme.accent : Theme.t3
                     rotation: sub.expanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: Theme.d(260); easing.bezierCurve: Theme.spring } }
+                    Behavior on rotation { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
                 }
             }
             HoverHandler { id: subHover; cursorShape: Qt.PointingHandCursor }
             function toggle() { sub.expanded = !sub.expanded }
-            TapHandler { gesturePolicy: TapHandler.WithinBounds; longPressThreshold: 0; onTapped: header.toggle() }
+            TapHandler { id: subTap; gesturePolicy: TapHandler.WithinBounds; longPressThreshold: 0; onTapped: header.toggle() }
             // Keyboard and screen readers, as VAccordion's header.
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
@@ -89,17 +95,39 @@ Rectangle {
             Accessible.onPressAction: header.toggle()
             Keys.onShortcutOverride: event => event.accepted = K.isActivateKey(event)
             Keys.onPressed: event => K.activate(event, () => header.toggle())
-            VFocusRing { anchors.margins: 1; radius: 8 }
+            VFocusRing { anchors.margins: 1; radius: Theme.rCtl }
         }
 
-        ColumnLayout {
-            id: inner
+        Item {
+            id: drawerClip
             Layout.fillWidth: true
-            Layout.leftMargin: 2
-            Layout.rightMargin: 2
-            Layout.bottomMargin: 6
-            spacing: 2
-            visible: sub.expanded
+            clip: true
+            implicitHeight: sub.expanded ? inner.implicitHeight + 10 : 0
+            Layout.preferredHeight: implicitHeight
+            visible: implicitHeight > 0.5 || sub.expanded
+            opacity: sub.expanded ? 1 : 0
+            Behavior on implicitHeight {
+                enabled: !sub.instantExpansion
+                NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic }
+            }
+            Behavior on opacity {
+                enabled: !sub.instantExpansion
+                NumberAnimation { duration: Theme.d(170); easing.type: Easing.OutCubic }
+            }
+
+            ColumnLayout {
+                id: inner
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 4
+                anchors.rightMargin: 4
+                y: sub.expanded ? 4 : -2
+                spacing: 2
+                Behavior on y {
+                    enabled: !sub.instantExpansion
+                    NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic }
+                }
+            }
         }
     }
 }

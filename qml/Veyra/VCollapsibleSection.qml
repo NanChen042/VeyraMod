@@ -36,10 +36,21 @@ Rectangle {
         Item {
             id: header
             Layout.fillWidth: true
-            implicitHeight: Math.max(32, headerRow.implicitHeight)
+            implicitHeight: Math.max(34, headerRow.implicitHeight + 8)
+            Rectangle {
+                anchors.fill: parent
+                anchors.topMargin: 1
+                anchors.bottomMargin: 1
+                radius: Theme.rCtl
+                color: headerTap.pressed ? Theme.tint(0.08) : Theme.tint(0.045)
+                opacity: (headerHover.hovered || headerTap.pressed) ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.d(140); easing.type: Easing.OutCubic } }
+            }
             RowLayout {
                 id: headerRow
                 anchors.fill: parent
+                anchors.leftMargin: 6
+                anchors.rightMargin: 6
                 spacing: 12
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -90,6 +101,7 @@ Rectangle {
             }
             HoverHandler { id: headerHover; cursorShape: Qt.PointingHandCursor }
             TapHandler {
+                id: headerTap
                 onTapped: {
                     section.open = !section.open
                     section.toggled(section.open)
