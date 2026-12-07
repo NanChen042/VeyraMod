@@ -6,6 +6,9 @@
 #include "../GameSubSubtitlePolicy.h"
 #include "../LiveTranslation.h"
 #include <QColor>
+#include <QDirIterator>
+#include <QLocale>
+#include <QSettings>
 #include <QWindow>
 #include "veyra/ngx/AnrProvider.h"
 #include "veyra/gfx/AmfFrcBackend.h"
@@ -1050,6 +1053,263 @@ void QmlPlayerBridge::openLogFolder() {
 }
 void QmlPlayerBridge::openDataFolder() {
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(dataDirectory()))) emit notice(tr("无法打开数据目录"), true);
+}
+
+namespace {
+qint64 directorySizeBytes(const QString& path) {
+    if (path.isEmpty()) return 0;
+    const QFileInfo rootInfo(path);
+    if (!rootInfo.exists()) return 0;
+    if (rootInfo.isFile()) return rootInfo.size();
+    qint64 total = 0;
+    QDirIterator it(path, QDir::Files | QDir::Hidden | QDir::System, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        it.next();
+        total += it.fileInfo().size();
+    }
+    return total;
+}
+
+QString formatStorageBytes(qint64 bytes) {
+    if (bytes <= 0) return QStringLiteral("0 B");
+    return QLocale().formattedDataSize(bytes, 1, QLocale::DataSizeTraditionalFormat);
+}
+
+QStringList qmlCacheRoots() {
+    QStringList roots;
+    const QString primary = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    if (!primary.isEmpty()) roots << primary;
+    const QString progData = qEnvironmentVariable("ProgramData");
+    if (!progData.isEmpty()) {
+        const QString fallback = QDir(progData).filePath(QStringLiteral("VeyraMod/qmlcache"));
+        if (!roots.contains(fallback)) roots << fallback;
+    }
+    return roots;
+}
+
+bool pathsEqualNormalized(const QString& a, const QString& b) {
+    if (a.isEmpty() || b.isEmpty()) return false;
+    return QDir::cleanPath(QFileInfo(a).absoluteFilePath())
+               .compare(QDir::cleanPath(QFileInfo(b).absoluteFilePath()), Qt::CaseInsensitive) == 0;
+}
+} // namespace
+
+QVariantMap QmlPlayerBridge::storageUsageSummary() const {
+    const QString dataDirStr = dataDirectory();
+    const QDir dataDirObj(dataDirStr);
+    const QString appDirStr = QCoreApplication::applicationDirPath();
+    const QString currentLog = logFile();
+    const QString logDirStr = currentLog.isEmpty() ? QString() : QFileInfo(currentLog).absolutePath();
+
+    qint64 cacheBytes = 0;
+    for (const QString& root : qmlCacheRoots()) {
+        const QDir dir(root);
+        if (!dir.exists()) continue;
+        for (const QString& entry : dir.entryList({QStringLiteral("qmlcache-*")}, QDir::Dirs | QDir::NoDotAndDotDot)) {
+            cacheBytes += directorySizeBytes(dir.filePath(entry));
+        }
+    }
+    if (!logDirStr.isEmpty()) {
+        const QDir logDir(logDirStr);
+        for (const QFileInfo& info : logDir.entryInfoList({QStringLiteral("*.log"), QStringLiteral("*.log.*")}, QDir::Files)) {
+            cacheBytes += info.size();
+        }
+    }
+    static const QStringList cacheSubdirs{
+        QStringLiteral("诊断"), QStringLiteral("perf-diagnostics"), QStringLiteral("updates")
+    };
+    for (const QString& sub : cacheSubdirs) {
+        cacheBytes += directorySizeBytes(dataDirObj.filePath(sub));
+    }
+    if (!appDirStr.isEmpty()) {
+        cacheBytes += directorySizeBytes(QDir(appDirStr).filePath(QStringLiteral(".updates")));
+    }
+
+    qint64 configBytes = 0;
+    if (dataDirObj.exists()) {
+        const bool logsInDataDir = pathsEqualNormalized(logDirStr, dataDirStr);
+        for (const QFileInfo& info : dataDirObj.entryInfoList(QDir::Files | QDir::Hidden)) {
+            if (logsInDataDir && info.fileName().endsWith(QStringLiteral(".log"), Qt::CaseInsensitive)) continue;
+            configBytes += info.size();
+        }
+    }
+
+    qint64 modelsBytes = 0;
+    if (!appDirStr.isEmpty()) {
+        modelsBytes += directorySizeBytes(QDir(appDirStr).filePath(QStringLiteral("GameSub")));
+    }
+    static const QStringList modelSubdirs{
+        QStringLiteral("anr"), QStringLiteral("rife"),
+        QStringLiteral("asr-models"), QStringLiteral("translation-models"), QStringLiteral("models")
+    };
+    for (const QString& sub : modelSubdirs) {
+        modelsBytes += directorySizeBytes(dataDirObj.filePath(sub));
+    }
+
+    const qint64 totalBytes = cacheBytes + configBytes + modelsBytes;
+    return QVariantMap{
+        {QStringLiteral("cacheBytes"), cacheBytes},
+        {QStringLiteral("cacheText"), formatStorageBytes(cacheBytes)},
+        {QStringLiteral("configBytes"), configBytes},
+        {QStringLiteral("configText"), formatStorageBytes(configBytes)},
+        {QStringLiteral("modelsBytes"), modelsBytes},
+        {QStringLiteral("modelsText"), formatStorageBytes(modelsBytes)},
+        {QStringLiteral("totalBytes"), totalBytes},
+        {QStringLiteral("totalText"), formatStorageBytes(totalBytes)},
+        {QStringLiteral("dataDirectory"), dataDirStr}
+    };
+}
+
+QVariantMap QmlPlayerBridge::clearLocalCache() {
+    qint64 freedBytes = 0;
+    int removedCount = 0;
+
+    // 1. Prune stale QML disk cache directories (keep the active process cache directory).
+    const QString activeQmlCache = QString::fromLocal8Bit(qgetenv("QML_DISK_CACHE_PATH"));
+    for (const QString& root : qmlCacheRoots()) {
+        QDir dir(root);
+        if (!dir.exists()) continue;
+        for (const QString& entry : dir.entryList({QStringLiteral("qmlcache-*")}, QDir::Dirs | QDir::NoDotAndDotDot)) {
+            const QString subPath = dir.filePath(entry);
+            if (pathsEqualNormalized(subPath, activeQmlCache)) continue;
+            const qint64 sz = directorySizeBytes(subPath);
+            if (QDir(subPath).removeRecursively()) {
+                freedBytes += sz;
+                ++removedCount;
+            }
+        }
+    }
+
+    // 2. Remove historical rotated log files (never touch the active log file).
+    const QString currentLog = logFile();
+    if (!currentLog.isEmpty()) {
+        const QDir logDir(QFileInfo(currentLog).absolutePath());
+        for (const QFileInfo& info : logDir.entryInfoList({QStringLiteral("*.log"), QStringLiteral("*.log.*")}, QDir::Files)) {
+            const QString path = info.absoluteFilePath();
+            if (pathsEqualNormalized(path, currentLog)) continue;
+            const qint64 sz = info.size();
+            if (QFile::remove(path)) {
+                freedBytes += sz;
+                ++removedCount;
+            }
+        }
+    }
+
+    // 3. Remove completed diagnostic packages & stale update downloads when idle.
+    const QDir dataDirObj(dataDirectory());
+    const QObject* diagObj = perfDiagnostics();
+    const QString diagState = diagObj ? diagObj->property("state").toString() : QString();
+    const bool diagBusy = (diagState == QLatin1String("recording") || diagState == QLatin1String("analyzing"));
+    if (!diagBusy) {
+        for (const QString& diagName : {QStringLiteral("诊断"), QStringLiteral("perf-diagnostics")}) {
+            QDir diagDir(dataDirObj.filePath(diagName));
+            if (!diagDir.exists()) continue;
+            for (const QFileInfo& info : diagDir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot)) {
+                const qint64 sz = directorySizeBytes(info.absoluteFilePath());
+                const bool ok = info.isDir() ? QDir(info.absoluteFilePath()).removeRecursively()
+                                             : QFile::remove(info.absoluteFilePath());
+                if (ok) {
+                    freedBytes += sz;
+                    ++removedCount;
+                }
+            }
+        }
+    }
+
+    const QObject* updObj = updates();
+    const QObject* portableObj = updObj ? updObj->property("portable").value<QObject*>() : nullptr;
+    const bool updateBusy = portableObj && (portableObj->property("downloading").toBool()
+                                            || portableObj->property("installing").toBool());
+    if (!updateBusy) {
+        QDir updDir(dataDirObj.filePath(QStringLiteral("updates")));
+        if (updDir.exists()) {
+            for (const QFileInfo& info : updDir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot)) {
+                const qint64 sz = directorySizeBytes(info.absoluteFilePath());
+                const bool ok = info.isDir() ? QDir(info.absoluteFilePath()).removeRecursively()
+                                             : QFile::remove(info.absoluteFilePath());
+                if (ok) {
+                    freedBytes += sz;
+                    ++removedCount;
+                }
+            }
+        }
+    }
+
+    const QString freedText = formatStorageBytes(freedBytes);
+    veyra::log::info("ui-storage", std::format("clearLocalCache removed={} freedBytes={}", removedCount, freedBytes));
+    if (removedCount > 0) {
+        emit notice(tr("已清理 %1 项本地缓存，释放 %2").arg(removedCount).arg(freedText), false);
+    } else {
+        emit notice(tr("当前没有可清理的旧缓存或历史日志"), false);
+    }
+    return QVariantMap{
+        {QStringLiteral("ok"), true},
+        {QStringLiteral("freedBytes"), freedBytes},
+        {QStringLiteral("freedText"), freedText},
+        {QStringLiteral("removedCount"), removedCount}
+    };
+}
+
+bool QmlPlayerBridge::factoryReset(bool keepModels) {
+    const QDir dataDirObj(dataDirectory());
+    int removed = 0;
+
+    static const QStringList configFiles{
+        QStringLiteral("qml-preferences.v1.json"),
+        QStringLiteral("capture-preferences.v1"),
+        QStringLiteral("node-anchors.json"),
+        QStringLiteral("user-presets.v1"),
+        QStringLiteral("presets.v1"),
+        QStringLiteral("nr-presets.v1"),
+        QStringLiteral("last-applied.v1"),
+        QStringLiteral("ui-session.v1"),
+        QStringLiteral("ui-preferences.v1"),
+        QStringLiteral("color-looks.v1"),
+        QStringLiteral("fullscreen-background.ini"),
+        QStringLiteral("playlist.v1.json"),
+        QStringLiteral("veyra.ini")
+    };
+    if (dataDirObj.exists()) {
+        for (const QString& name : configFiles) {
+            const QString path = dataDirObj.filePath(name);
+            if (QFileInfo::exists(path) && QFile::remove(path)) ++removed;
+        }
+        for (const QFileInfo& info : dataDirObj.entryInfoList({QStringLiteral("chain-session*")}, QDir::Files)) {
+            if (QFile::remove(info.absoluteFilePath())) ++removed;
+        }
+        if (!keepModels) {
+            static const QStringList modelSubdirs{
+                QStringLiteral("anr"), QStringLiteral("rife"),
+                QStringLiteral("asr-models"), QStringLiteral("translation-models"), QStringLiteral("models")
+            };
+            for (const QString& sub : modelSubdirs) {
+                QDir subDir(dataDirObj.filePath(sub));
+                if (subDir.exists() && subDir.removeRecursively()) ++removed;
+            }
+        }
+    }
+
+    {
+        QSettings modSettings;
+        modSettings.beginGroup(QStringLiteral("VeyraModUi"));
+        modSettings.remove(QString());
+        modSettings.endGroup();
+        modSettings.sync();
+    }
+
+    impl_->prefsUnreadable = false;
+    impl_->prefs.clear();
+    impl_->anchors.clear();
+    impl_->facade.setReducedMotion(false);
+    impl_->facade.setDefaultPage(L"home");
+
+    veyra::log::info("ui-storage", std::format("factoryReset keepModels={} removed={}", keepModels, removed));
+    emit preferencesChanged();
+    emit presetsChanged();
+    emit settingsChanged();
+    emit nodeAnchorsChanged();
+    emit notice(tr("已恢复出厂设置，建议重启软件使全部默认项生效"), false);
+    return true;
 }
 
 // --- P5 (2026-09-29): headers, colour history, export rows, presets -------

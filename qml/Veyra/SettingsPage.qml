@@ -25,11 +25,50 @@ VPage {
     property bool hdrAdvancedExpanded: false
     // The shortcut row waiting for a new key ("" = none).
     property string capturingKey: ""
+    property var storageStats: ({})
+    readonly property bool hasStorageApi: typeof veyra.storageUsageSummary === "function"
+    function refreshStorageStats() {
+        if (typeof veyra.storageUsageSummary === "function") {
+            storageStats = veyra.storageUsageSummary() || ({})
+        } else {
+            storageStats = ({})
+        }
+    }
+    function performCacheCleanup() {
+        if (typeof veyra.clearLocalCache === "function") {
+            veyra.clearLocalCache()
+            refreshStorageStats()
+        } else {
+            veyra.openDataFolder()
+        }
+    }
+    function performFactoryReset() {
+        if (Theme.modStore) {
+            Theme.modStore.accentName = "orange"
+            Theme.modStore.proMetersExpanded = false
+            Theme.modStore.hasWindowPos = false
+            Theme.modStore.windowX = 0
+            Theme.modStore.windowY = 0
+        }
+        Theme.paletteName = "dusk"
+        if (typeof veyra.factoryReset === "function") {
+            veyra.factoryReset(true)
+            refreshStorageStats()
+        } else {
+            veyra.setPreference("palette", "dusk")
+            veyra.setPreference("accent", "orange")
+            if (typeof veyra.resetShortcuts === "function") veyra.resetShortcuts()
+        }
+    }
+    Component.onCompleted: {
+        if (section === "about") refreshStorageStats()
+    }
     onSectionChanged: {
         capturingKey = ""
         if (settingsBodyScroll) settingsBodyScroll.contentY = settingsBodyScroll.originY
         if (section === "ps5") veyra.ps5Load()
         if (section === "xbox") veyra.xbox?.load()
+        if (section === "about") refreshStorageStats()
         // M32: the section's groups redraw one after another (pages-b.js
         // render(true): 480 ms, i*40 ms, y 12).
         Qt.callLater(() => stagger(sectionColumns[section] || null))
@@ -2141,6 +2180,53 @@ VPage {
                             VButton { text: qsTr("打开目录"); ghost: true; onClicked: veyra.openDataFolder() }
                         }
                     }
+                    VEyebrow { text: qsTr("存储与重置"); Layout.topMargin: 4 }
+                    VGroup {
+                        VRow {
+                            objectName: "set-storage-usage"
+                            label: qsTr("空间占用")
+                            hint: root.hasStorageApi && root.storageStats && root.storageStats.totalText
+                                  ? qsTr("总计 %1 · 缓存与日志 %2 · 配置与预设 %3 · 模型与组件 %4")
+                                        .arg(root.storageStats.totalText)
+                                        .arg(root.storageStats.cacheText || "0 B")
+                                        .arg(root.storageStats.configText || "0 B")
+                                        .arg(root.storageStats.modelsText || "0 B")
+                                  : root.hasStorageApi
+                                    ? qsTr("点击右侧刷新按钮统计缓存、配置与模型占用空间")
+                                    : qsTr("实时占用统计需新编译的 VeyraMod 主程序支持")
+                            VButton {
+                                objectName: "set-storage-refresh"
+                                ghost: true
+                                iconName: "refresh"
+                                text: qsTr("刷新")
+                                enabled: root.hasStorageApi
+                                onClicked: root.refreshStorageStats()
+                            }
+                        }
+                        VRow {
+                            objectName: "set-clear-cache"
+                            label: qsTr("清理本地缓存")
+                            hint: qsTr("清理旧版 QML 编译缓存、历史旧日志、临时更新包与诊断归档；不影响个人配置、预设与模型")
+                            VButton {
+                                objectName: "set-clear-cache-btn"
+                                iconName: root.hasStorageApi ? "trash" : "folder"
+                                text: root.hasStorageApi ? qsTr("清理缓存") : qsTr("打开目录")
+                                onClicked: root.performCacheCleanup()
+                            }
+                        }
+                        VRow {
+                            objectName: "set-factory-reset"
+                            label: qsTr("恢复出厂设置")
+                            hint: qsTr("清空全部已修改的偏好、主题配色、窗口位置、自定义预设与快捷键（默认保留已下载模型与字幕库）")
+                            VButton {
+                                objectName: "set-factory-reset-btn"
+                                danger: true
+                                iconName: "reset"
+                                text: qsTr("恢复出厂设置…")
+                                onClicked: factoryResetConfirm.open()
+                            }
+                        }
+                    }
                     // The diagnostics the engine actually reports, shown verbatim.
                     Rectangle {
                         Layout.fillWidth: true
@@ -2193,6 +2279,17 @@ VPage {
         acceptText: qsTr("是")
         rejectText: qsTr("否")
         onAccepted: veyra.restartApplication()
+    }
+
+    VConfirm {
+        id: factoryResetConfirm
+        objectName: "factory-reset-confirm"
+        glyph: "trash"
+        title: qsTr("恢复出厂设置？")
+        text: qsTr("将清空全部个人偏好、界面配色、窗口位置、快捷键与自定义预设，且无法撤销。\n已下载的 AI 模型与字幕库将保留；确认后建议重启软件使全部默认项生效。")
+        acceptText: qsTr("恢复出厂设置")
+        rejectText: qsTr("取消")
+        onAccepted: root.performFactoryReset()
     }
 
     // [data-in] entrance order from pages-b.js PAGES.set.

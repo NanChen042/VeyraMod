@@ -1084,6 +1084,9 @@ public:
     Q_INVOKABLE void openScreenshotDirectory();
     Q_INVOKABLE void openLogFolder();
     Q_INVOKABLE void openDataFolder();
+    Q_INVOKABLE QVariantMap storageUsageSummary() const;
+    Q_INVOKABLE QVariantMap clearLocalCache();
+    Q_INVOKABLE bool factoryReset(bool keepModels = true);
     QString appName() const;
     QString version() const;
 
