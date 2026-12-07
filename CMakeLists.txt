@@ -9,7 +9,9 @@ endif()
 # Moonlight/Xbox have C sources independently of the optional PS5 backend.
 # Shown in the EXE's version resource and in the package name. CMake versions
 # must be numeric, so the beta marker lives here instead.
-set(VEYRA_DISPLAY_VERSION "${PROJECT_VERSION}" CACHE STRING "Human-readable version string")
+set(VEYRA_DISPLAY_VERSION "${PROJECT_VERSION}-mod" CACHE STRING "Human-readable version string")
+set(VEYRA_REPO_SLUG "NanChen042/VeyraMod" CACHE STRING "GitHub owner/repo for this VeyraMod fork (leave empty to disable online updates)")
+option(VEYRA_AUTO_UPDATE "Enable automatic update checks on startup" OFF)
 # The cache keeps the first value it ever saw, so a release that bumps
 # project(VERSION) used to ship an EXE still stamped with the previous display
 # string. Re-align it whenever the cached label does not start with the project
@@ -1546,7 +1548,9 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   find_package(OpenSSL 1.1.1 REQUIRED COMPONENTS Crypto)
   add_library(veyra_portable_manifest STATIC src/base/PortableUpdateManifest.cpp)
   target_compile_features(veyra_portable_manifest PUBLIC cxx_std_20)
-  target_compile_definitions(veyra_portable_manifest PRIVATE VEYRA_UPDATE_PUBLIC_KEY="${VEYRA_UPDATE_PUBLIC_KEY}")
+  target_compile_definitions(veyra_portable_manifest PRIVATE
+    VEYRA_UPDATE_PUBLIC_KEY="${VEYRA_UPDATE_PUBLIC_KEY}"
+    VEYRA_REPO_SLUG="${VEYRA_REPO_SLUG}")
   if(VEYRA_UPDATE_TEST_PORT)
     if(NOT VEYRA_UPDATE_TEST_PORT MATCHES "^[1-9][0-9]*$" OR VEYRA_UPDATE_TEST_PORT GREATER 65535
        OR NOT VEYRA_DISPLAY_VERSION MATCHES "-.*test")
@@ -1578,6 +1582,9 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   set_target_properties(veyra_update_checker PROPERTIES AUTOMOC ON)
   target_compile_features(veyra_update_checker PUBLIC cxx_std_20)
   target_compile_options(veyra_update_checker PRIVATE /utf-8)
+  target_compile_definitions(veyra_update_checker PRIVATE
+    VEYRA_AUTO_UPDATE=$<IF:$<BOOL:${VEYRA_AUTO_UPDATE}>,1,0>
+    VEYRA_REPO_SLUG="${VEYRA_REPO_SLUG}")
   target_include_directories(veyra_update_checker PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
   target_link_libraries(veyra_update_checker
     PUBLIC Qt6::Core Qt6::Gui Qt6::Network veyra_portable_manifest
@@ -1761,7 +1768,9 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   endif()
   # VEYRA_DISPLAY_VERSION is the human-readable version the app reports; it is
   # the same value the resource file uses, so the UI cannot drift from it.
-  target_compile_definitions(veyra_qml_bridge PRIVATE VEYRA_DISPLAY_VERSION="${VEYRA_DISPLAY_VERSION}")
+  target_compile_definitions(veyra_qml_bridge PRIVATE
+    VEYRA_DISPLAY_VERSION="${VEYRA_DISPLAY_VERSION}"
+    VEYRA_REPO_SLUG="${VEYRA_REPO_SLUG}")
   # libass (ISC) + FreeType/FriBidi/HarfBuzz, static, for full ASS/SSA effect
   # subtitles. Local prebuilt tree only (vcpkg x64-windows-static-md); never in
   # source Git. Without it ASS tracks fall back to the built-in styled renderer.

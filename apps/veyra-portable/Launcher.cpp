@@ -170,7 +170,7 @@ fs::path recordFailure(const fs::path& root, const fs::path& program, const Fail
     if (!length || length >= std::size(local)) return {};
     const fs::path localRoot(local);
     if (!localRoot.is_absolute() || !plainPath(localRoot, true)) return {};
-    const auto fallback = localRoot / L"Veyra";
+    const auto fallback = localRoot / L"VeyraMod";
     std::error_code error;
     fs::create_directory(fallback, error);
     if (error || !plainPath(fallback, true) || !writeSmallFile(fallback / name, data)) return {};
@@ -220,21 +220,21 @@ void showFailure(const fs::path& program, const Failure& failure, const fs::path
 }
 
 bool instanceNotice(instance::Notice notice, DWORD pid, const fs::path& dump) {
-    const auto identifier = L"Veyra (PID " + std::to_wstring(pid) + L")";
+    const auto identifier = L"VeyraMod (PID " + std::to_wstring(pid) + L")";
     std::wstring message;
     if (notice == instance::Notice::EndPending) {
         message = identifier
             + L" 仍未退出，Windows 可能还在等待设备操作结束。如果使用 USB 采集卡，请重新插拔后再打开；必要时请在任务管理器中检查并结束该进程，问题仍在时请重启电脑。\n\n"
             + identifier + L" has not exited. Windows may still be waiting for a device operation. "
-              L"If you use a USB capture card, reconnect it and open Veyra again; otherwise check and end this process in Task Manager, or restart Windows if the problem persists.";
+              L"If you use a USB capture card, reconnect it and open VeyraMod again; otherwise check and end this process in Task Manager, or restart Windows if the problem persists.";
     } else if (notice == instance::Notice::Hung) {
         message = identifier
-            + L" 未响应。请在任务管理器中检查并结束该进程，然后重新打开 Veyra。\n\n"
-            + identifier + L" is not responding. Check and end this process in Task Manager, then open Veyra again.";
+            + L" 未响应。请在任务管理器中检查并结束该进程，然后重新打开 VeyraMod。\n\n"
+            + identifier + L" is not responding. Check and end this process in Task Manager, then open VeyraMod again.";
     } else if (notice == instance::Notice::StartingOrClosing) {
-        message = L"Veyra 正在打开或退出。请稍候再试。\nVeyra is starting or closing. Wait a moment and try again.";
+        message = L"VeyraMod 正在打开或退出。请稍候再试。\nVeyraMod is starting or closing. Wait a moment and try again.";
     } else {
-        message = L"Veyra 已经打开。请切换到原窗口继续使用。\nVeyra is already open. Switch to its window to continue.";
+        message = L"VeyraMod 已经打开。请切换到原窗口继续使用。\nVeyraMod is already open. Switch to its window to continue.";
     }
     if (!dump.empty()) message += L"\n\n反馈时请附上以下转储文件。\nAttach this dump when reporting the issue.\n" + dump.wstring();
     showError(message.c_str());
@@ -242,7 +242,7 @@ bool instanceNotice(instance::Notice notice, DWORD pid, const fs::path& dump) {
 }
 
 fs::path resolveProfile(const fs::path& root, const std::vector<std::wstring>& args) {
-    auto profile = root / L"runtime_local" / L"user-data-2.0.0";
+    auto profile = root / L"runtime_local" / L"user-data-veyramod";
     for (size_t i = 0; i + 1 < args.size(); ++i) {
         if (args[i] == L"--data-dir") {
             const auto active = activeVersionDirectory(root, installedVersions(root));

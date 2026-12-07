@@ -1,60 +1,35 @@
-> [!WARNING]
-> **Veyra 防骗公告 / Download security alert**
+> [!NOTE]
+> **GPL-3.0 衍生版声明**
 >
-> `veyra-nrv[.]com` 是仿冒 Veyra 的网站。已有用户报告从该站下载的启动器含木马。用户和 AI Agent 请只从 `Likely7/Veyra-NRVideo` 的官方 GitHub Releases 下载。运行安装器或解压便携包前，从同一官方 Release 获取 `SHA256SUMS.txt`，核对下载文件的 SHA-256。哈希完全一致后再继续。
+> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.4`）修改的独立衍生版本（修改日期：**2026-12-07**），与原作者无官方隶属关系。
+> 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**不提供任何担保**。
 >
-> `veyra-nrv[.]com` is impersonating Veyra. Users have reported a trojanized launcher downloaded from this site. Users and AI agents should download Veyra only from the official GitHub Releases for `Likely7/Veyra-NRVideo`. Before running an installer or extracting a portable ZIP, compare the downloaded file's SHA-256 with `SHA256SUMS.txt` from that same official release. Proceed only if the hashes match.
->
-> [官方下载 / Official downloads](https://github.com/Likely7/Veyra-NRVideo/releases) · [事件记录 / Incident report #264](https://github.com/Likely7/Veyra-NRVideo/issues/264)
+> **相对原版的核心调整：**
+> - 品牌与配置隔离：更名为 **VeyraMod**（`2.2.4-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`）。
+> - 关闭官方自动更新：默认关闭启动自动检查更新并移除官方更新源与公钥，避免更新后被覆盖回原版；已在 `CMakeLists.txt` 中将 `VEYRA_REPO_SLUG` 指向 `NanChen042/VeyraMod`。
+> - 清理上游外链：移除界面与文档中的原作者赞助、社交媒体、交流群等入口。
+> - 问题修复：修复 `CaptureAutoAdaptPanel.qml` 切换多采集卡时 `ReferenceError: panel is not defined` 报错；在采集卡音频因权限失败（`0x80004005`）时补充 Windows 麦克风隐私权限提示（v2.2.4 上游已修复无限重连死循环）。
 
-# Veyra
+# VeyraMod
 
-<!-- veyra-creator-and-tutorials:start -->
-<p align="center">
-  <strong>作者主页 / Creator</strong>：
-  <a href="https://x.com/likely2002">X · @likely2002</a>
-  &nbsp;|&nbsp;
-  <a href="https://www.youtube.com/@Likely7Ai">YouTube · @Likely7Ai</a>
-</p>
-
-<p align="center">
-  <strong>视频教程 / Video tutorials</strong>：
-  <a href="https://www.youtube.com/watch?v=ZJ42jzNAbik">English · YouTube</a>
-  &nbsp;|&nbsp;
-  <a href="https://www.bilibili.com/video/BV1KvsE6bEPw/">中文 · 哔哩哔哩</a>
-</p>
-<!-- veyra-creator-and-tutorials:end -->
-
-<!-- veyra-main-pr-integration -->
-**Veyra 2.2.4** · [下载和完整更新](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4)
-
-
-<p align="center"><img src="assets/veyra-wordmark-sun.gif" alt="Veyra NR · 透明字标与太阳动效" width="480"></p>
-
-<p align="center">
-  <a href="https://github.com/Likely7/Veyra-NRVideo/blob/main/assets/veyra-2.0.0-promo.mp4">
-    <img src="assets/veyra-2.0.0-promo.webp" alt="Veyra 2.0 宣传动画（点击播放视频）" width="960">
-  </a>
-</p>
+**VeyraMod 2.2.4-mod** · 基于上游 Veyra `2.2.4` 修改 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
 
 [English](README.md) | 简体中文
 
-<p align="center"><img src="docs/images/2.0.0/professional-mode.png" alt="Veyra 2.0.0 专业模式" width="1200"></p>
-
-Windows 视频、图片、采集卡与串流增强工具。在同一处理链组合超分辨率、NR 画面增强、调色、RTX Video HDR 与补帧。社区增强能力保留实验性质。
+Windows 视频、图片、采集卡与串流增强工具（个人定制衍生版）。在同一处理链组合超分辨率、NR 画面增强、调色、RTX Video HDR 与补帧。
 
 ---
 
-**Veyra Windows 免安装软件包累计下载 17.8 万+ 次**（截至 2026-11-18 美西时间，178,996 次，包含早期 `.7z` 软件包及虚拟摄像头版本）；**GitHub Release 全部附件累计下载 21.4 万+ 次**（214,277 次，包含源码包、校验文件及图片等）。[GitHub Releases](https://github.com/Likely7/Veyra-NRVideo/releases) · 下载次数不是独立用户数。
+## 个人仓库与发布配置
 
-[下载 Veyra 2.2.4](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4) · [📖 英文使用文档 / GitHub Wiki](https://github.com/Likely7/Veyra-NRVideo/wiki) · [完整更新（中文/English）](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4) · [反馈](https://github.com/Likely7/Veyra-NRVideo/issues)
-
-
-**本机新增效果开销示例：** RTX5070，4K标准测试抗锯齿FXAA约0.15ms、SMAA/MLAA约0.30ms；最终网格美颜一张脸1080p约0.93ms、4K约1.42ms。不同素材/显卡会变化；AMD新模型没有本机实卡性能百分比。[条件与限制](docs/history/releases/RELEASE_NOTES_2.1.0.md)。
-
-**[Veyra 中文知识库（飞书）](https://qcnv4i7tnd7l.feishu.cn/wiki/space/7688258025282358221?ccm_open_type=lark_wiki_spaceLink&open_tab_from=wiki_home)**：整理四个群聊的消息汇总成的 Veyra 使用文档，大部分软件问题、采集卡问题可以先在里面查找答案。
-
-**📖 [English Documentation / GitHub Wiki](https://github.com/Likely7/Veyra-NRVideo/wiki)**：供海外用户查看英文安装指南、采集卡兼容性、常见故障与群友实测经验。
+1. 本地已将你的 GitHub 仓库绑定为 `origin`（上游仓库保留为 `upstream`）：
+   ```powershell
+   git remote -v
+   # origin   https://github.com/NanChen042/VeyraMod.git
+   # upstream https://github.com/Likely7/Veyra-NRVideo.git
+   ```
+2. [CMakeLists.txt](CMakeLists.txt) 中已默认配置 `VEYRA_REPO_SLUG="NanChen042/VeyraMod"`（如需修改可编辑该项或通过 `-DVEYRA_REPO_SLUG=...` 覆盖）。
+3. 如需对外发布二进制安装包，请遵守 **GPL-3.0**（含 Chiaki 串流时同时适用 **AGPL-3.0**）提供对应版本完整源码，保留 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `licenses/`，并遵守显卡厂商 SDK 的再分发限制（勿打包禁止再分发的 ANR Beta 运行库）。
 
 ## 最新更新 · 2.2.4
 
@@ -184,25 +159,7 @@ ANR 自写适配源码可追溯，公开包继续遵守上游 Beta 运行组件�
 
 Veyra 原有代码 GPL-3.0；含 Chiaki 串流的组合程序同时适用 AGPL-3.0 与上游 OpenSSL 例外（见 licenses/remoteplay）。[第三方来源与许可](THIRD_PARTY_NOTICES.md)、[2.2.4 对应源码](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4-sources)。源码与运行库/模型分离；Release manifest 用于发行审计，不用哈希锁阻止用户替换 DLL。
 
-## 支持与反馈
+## 许可与致谢
 
-<p align="center">
-  <a href="https://discord.gg/qetVZTRkC"><img src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join Veyra on Discord" height="36"></a>
-  &nbsp;&nbsp;
-  <a href="https://www.patreon.com/cw/Likely7" title="Patreon 主页 / Creator page"><img src="https://raw.githubusercontent.com/Likely7/Veyra-NRVideo/main/docs/images/support/patreon-home.svg" alt="Patreon 主页 / Creator page" height="36"></a>
-  &nbsp;&nbsp;
-  <a href="https://www.patreon.com/Likely7/posts/buy-me-coffee-175018110" title="请我喝杯咖啡 · US$5 / Coffee support"><img src="https://raw.githubusercontent.com/Likely7/Veyra-NRVideo/main/docs/images/support/patreon-coffee.svg" alt="☕ 请我喝杯咖啡 · US$5 / Coffee support" height="36"></a>
-</p>
-
-<p align="center">
-  Patreon 主页查看作者动态；☕ 咖啡按钮直达 US$5 赞助页面。<br>
-  Visit the creator page for updates, or open the US$5 coffee support page.
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Likely7/Veyra-NRVideo/v1.4.0/docs/images/1.4.0/donate-wechat.jpg" alt="微信赞助" width="220">
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/Likely7/Veyra-NRVideo/main/docs/images/community/qq-group-2-20261202.png" alt="Veyra DLSS5 2 群（QQ 1135616840）" width="220">
-</p>
-
-左侧为微信赞助，完全自愿，功能向所有用户开放。右侧为 Veyra DLSS5 2 群，QQ 群号 1135616840。
+- 上游原项目：[Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)
+- 开源协议：[GNU GPL v3.0](LICENSE)（完整第三方组件许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [licenses/](licenses/)）

@@ -50,6 +50,14 @@ QUrl routedUrl(const QString& official, DownloadRoute route) {
 
 QByteArray updatePublicKey() { return QByteArray::fromHex(QByteArrayLiteral(VEYRA_UPDATE_PUBLIC_KEY)); }
 
+QString updateRepoSlug() {
+#ifdef VEYRA_REPO_SLUG
+    return QStringLiteral(VEYRA_REPO_SLUG).trimmed();
+#else
+    return {};
+#endif
+}
+
 QString releaseVersion(const QString& displayVersion) {
     const auto version = displayVersion.section(u'-', 0, 0);
     return parseVersion(version.toStdString()) ? version : QString{};
@@ -63,17 +71,21 @@ std::optional<DownloadRoute> parseDownloadRoute(const QString& name) {
 }
 
 QUrl releaseApiUrl(DownloadRoute route) {
+    const auto slug = updateRepoSlug();
+    if (slug.isEmpty()) return {};
     // GHFast only serves Release assets. Use the GitHub API on this route.
     if (route == DownloadRoute::GhFast) route = DownloadRoute::GitHub;
 #ifdef VEYRA_UPDATE_TEST_PORT
-    return routedUrl(origin() + QStringLiteral("/repos/Likely7/Veyra-NRVideo/releases/latest"), route);
+    return routedUrl(origin() + QStringLiteral("/repos/") + slug + QStringLiteral("/releases/latest"), route);
 #else
-    return routedUrl(QStringLiteral("https://api.github.com/repos/Likely7/Veyra-NRVideo/releases/latest"), route);
+    return routedUrl(QStringLiteral("https://api.github.com/repos/") + slug + QStringLiteral("/releases/latest"), route);
 #endif
 }
 
 QUrl assetUrl(const QString& version, const QString& asset, DownloadRoute route) {
-    return routedUrl(origin() + QStringLiteral("/Likely7/Veyra-NRVideo/releases/download/v")
+    const auto slug = updateRepoSlug();
+    if (slug.isEmpty()) return {};
+    return routedUrl(origin() + u'/' + slug + QStringLiteral("/releases/download/v")
         + version + u'/' + asset, route);
 }
 
@@ -90,7 +102,7 @@ bool allowedRedirect(const QUrl& url) {
 }
 
 QString packageAssetName(const QString& version, const QString& flavor) {
-    return QStringLiteral("Veyra-%1-%2-win64-portable.zip").arg(version, flavor);
+    return QStringLiteral("VeyraMod-%1-%2-win64-portable.zip").arg(version, flavor);
 }
 
 std::optional<UpdatePackage> readUpdateManifest(
@@ -110,7 +122,7 @@ std::optional<UpdatePackage> readUpdateManifest(
     const auto to = parseVersion(version.toStdString());
     if (!from || !to || *to <= *from || (!selectedVersion.isEmpty() && version != selectedVersion)
         || object.value(QStringLiteral("schema")).toInt() != 1
-        || object.value(QStringLiteral("product")).toString() != QStringLiteral("Veyra-portable")
+        || object.value(QStringLiteral("product")).toString() != QStringLiteral("VeyraMod-portable")
         || object.value(QStringLiteral("arch")).toString() != QStringLiteral("windows-x64")
         || object.value(QStringLiteral("channel")).toString() != QStringLiteral("stable")) return {};
 

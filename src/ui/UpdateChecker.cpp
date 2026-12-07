@@ -36,12 +36,18 @@ UpdateChecker::~UpdateChecker() {
     }
 }
 void UpdateChecker::startAutomaticCheck() {
+#if !defined(VEYRA_AUTO_UPDATE) || !VEYRA_AUTO_UPDATE
+    qInfo().noquote() << "[update-check] automatic update check disabled in VeyraMod build";
+    return;
+#else
     if (automaticScheduled_ || QCoreApplication::arguments().contains(QStringLiteral("--portable-update-probe"))) return;
+    if (!endpoint_.isValid() || endpoint_.isEmpty()) return;
     automaticScheduled_ = true;
     QTimer::singleShot(2500, this, [this] {
         // A manual check made during startup already fulfils this run's check.
         if (!checking() && !manual_) check(false);
     });
+#endif
 }
 void UpdateChecker::setDownloadRoute(veyra::portable::DownloadRoute route) {
     route_ = route;
@@ -50,7 +56,13 @@ void UpdateChecker::setDownloadRoute(veyra::portable::DownloadRoute route) {
 void UpdateChecker::check(bool manual) {
     if (checking()) { manual_ = manual_ || manual; return; }
     manual_ = manual;
-    request(endpoint_ == veyra::portable::releaseApiUrl() ? veyra::portable::releaseApiUrl(route_) : endpoint_);
+    const QUrl target = endpoint_ == veyra::portable::releaseApiUrl() ? veyra::portable::releaseApiUrl(route_) : endpoint_;
+    if (!target.isValid() || target.isEmpty()) {
+        if (manual_) emit notice(tr("当前 VeyraMod 定制版未配置更新仓库，已禁用在线更新"), false);
+        emit completed(QStringLiteral("disabled"));
+        return;
+    }
+    request(target);
     emit checkingChanged();
 }
 void UpdateChecker::request(const QUrl& url) {
@@ -58,7 +70,7 @@ void UpdateChecker::request(const QUrl& url) {
     body_.clear(); failure_.clear();
     QNetworkRequest request(url);
     request.setRawHeader("Accept", "application/vnd.github+json");
-    request.setRawHeader("User-Agent", "Veyra-Update-Check");
+    request.setRawHeader("User-Agent", "VeyraMod-Update-Check");
     request.setRawHeader("X-GitHub-Api-Version", "2022-11-28");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, usingMirror_
         ? QNetworkRequest::ManualRedirectPolicy : QNetworkRequest::NoLessSafeRedirectPolicy);
@@ -92,9 +104,11 @@ void UpdateChecker::finish() {
         const auto tag = obj.value(QStringLiteral("tag_name")).toString();
         const auto remote = versionNumber(tag, false), local = versionNumber(currentVersion_, true);
         const QUrl url(obj.value(QStringLiteral("html_url")).toString());
-        const bool validUrl = url.scheme() == QStringLiteral("https") && url.host() == QStringLiteral("github.com")
+        const auto slug = veyra::portable::updateRepoSlug();
+        const bool validUrl = !slug.isEmpty()
+            && url.scheme() == QStringLiteral("https") && url.host() == QStringLiteral("github.com")
             && url.userInfo().isEmpty() && url.port(-1) == -1 && !url.hasQuery() && !url.hasFragment()
-            && url.path() == QStringLiteral("/Likely7/Veyra-NRVideo/releases/tag/") + tag;
+            && url.path() == u'/' + slug + QStringLiteral("/releases/tag/") + tag;
         if (error.error != QJsonParseError::NoError || !document.isObject()
             || !obj.value(QStringLiteral("draft")).isBool() || obj.value(QStringLiteral("draft")).toBool()
             || !obj.value(QStringLiteral("prerelease")).isBool() || obj.value(QStringLiteral("prerelease")).toBool()

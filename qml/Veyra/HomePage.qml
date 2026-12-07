@@ -156,7 +156,7 @@ VPage {
                 Layout.alignment: Qt.AlignHCenter
                 visible: !Theme.dusk                    // the dusk wordmark says it
                 opacity: root.introHold ? 0 : 1
-                text: "Veyra NR Video"
+                text: "VeyraMod"
                 color: Theme.t1
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsH1
@@ -175,20 +175,14 @@ VPage {
                     spacing: 5
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("本软件开源免费，如果对你有帮助，你可以 →")
+                        text: qsTr("基于 Veyra (GPL-3.0) 修改的自定义衍生版 ·")
                         color: sponsorHover.hovered ? Theme.t1 : Theme.t2
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
                     }
-                    VIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "coffee"
-                        size: 14
-                        color: Theme.accent
-                    }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("请作者喝杯咖啡")
+                        text: qsTr("关于与开源许可")
                         color: Theme.accent
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody

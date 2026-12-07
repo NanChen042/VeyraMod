@@ -26,7 +26,7 @@ QString pathString(const std::filesystem::path& path) { return QString::fromStdW
 QNetworkReply* requestAsset(QNetworkAccessManager& network, const QUrl& url, int buffer, int idleMs,
                             QNetworkRequest::RedirectPolicy redirectPolicy = QNetworkRequest::UserVerifiedRedirectPolicy) {
     QNetworkRequest request(url);
-    request.setRawHeader("User-Agent", "Veyra-Portable-Update");
+    request.setRawHeader("User-Agent", "VeyraMod-Portable-Update");
     request.setRawHeader("Accept-Encoding", "identity");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, redirectPolicy);
     request.setMaximumRedirectsAllowed(maxAssetRedirects);

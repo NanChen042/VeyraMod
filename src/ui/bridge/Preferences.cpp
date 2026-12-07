@@ -145,9 +145,17 @@ QVariantList QmlPlayerBridge::readComponentList() const {
     return out;
 }
 
+#ifndef VEYRA_REPO_SLUG
+#define VEYRA_REPO_SLUG ""
+#endif
+
 void QmlPlayerBridge::openProjectPage() {
-    // 关于 → 交流群: the group QR codes are kept current in the project README.
-    if (!QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Likely7/Veyra-NRVideo#readme"))))
+    const QString slug = QStringLiteral(VEYRA_REPO_SLUG).trimmed();
+    if (slug.isEmpty()) {
+        emit notice(tr("尚未配置个人仓库地址（可在 CMakeLists.txt 中设置 VEYRA_REPO_SLUG）"), false);
+        return;
+    }
+    if (!QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/") + slug + QStringLiteral("#readme"))))
         emit notice(tr("无法打开浏览器"), true);
 }
 
@@ -895,36 +903,26 @@ void QmlPlayerBridge::updateLiveCompanionCompat() {
 int QmlPlayerBridge::uiScaleActive() const { return qApp ? qApp->property("veyraUiScale").toInt() : 0; }
 void QmlPlayerBridge::openFeedbackPage() {
     copyDiagnostics();
-    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Likely7/Veyra-NRVideo/issues")));
+    const QString slug = QStringLiteral(VEYRA_REPO_SLUG).trimmed();
+    if (slug.isEmpty()) {
+        emit notice(tr("诊断信息已复制（尚未配置个人仓库 Issues 地址，可在 CMakeLists.txt 中设置 VEYRA_REPO_SLUG）"), false);
+        return;
+    }
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/") + slug + QStringLiteral("/issues")));
     emit notice(tr("诊断信息已复制，可直接粘贴到反馈里"), false);
 }
 void QmlPlayerBridge::openReleasesPage() {
-    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Likely7/Veyra-NRVideo/releases")));
+    const QString slug = QStringLiteral(VEYRA_REPO_SLUG).trimmed();
+    if (slug.isEmpty()) {
+        emit notice(tr("尚未配置个人仓库发布地址（可在 CMakeLists.txt 中设置 VEYRA_REPO_SLUG）"), false);
+        return;
+    }
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/") + slug + QStringLiteral("/releases")));
 }
 bool QmlPlayerBridge::openSponsorLink(const QString& id) {
-    // The author's pages as the author gave them (2026-10-19); the page shows buttons,
-    // never these addresses.
-    static constexpr std::pair<const char*, const char*> links[] = {
-        {"douyin", "https://v.douyin.com/9s06Bf2Inqc/"},
-        {"x", "https://x.com/likely2002"},
-        {"github", "https://github.com/Likely7"},
-        {"youtube", "https://www.youtube.com/@Likely7Ai"},
-        {"patreon", "https://www.patreon.com/cw/Likely7"},
-        {"patreonCoffee", "https://www.patreon.com/Likely7/posts/buy-me-coffee-175018110"},
-    };
-    for (const auto& [name, url] : links) {
-        if (id != QLatin1StringView(name)) continue;
-        veyra::log::info("ui-sponsor", std::format("open {}", name));
-        // Acceptance runs click every card: they read the address from the log
-        // instead of opening a browser on the test machine.
-        if (qEnvironmentVariableIsSet("VEYRA_TEST_SPONSOR_NO_BROWSER")) {
-            veyra::log::info("ui-sponsor", std::format("test url {}", url));
-            return true;
-        }
-        if (QDesktopServices::openUrl(QUrl(QString::fromLatin1(url)))) return true;
-        emit notice(tr("无法打开浏览器"), true);
-        return false;
-    }
+    Q_UNUSED(id);
+    // Upstream author sponsor/social links are removed in this custom VeyraMod fork.
+    emit notice(tr("当前 VeyraMod 定制版未配置赞助链接"), false);
     return false;
 }
 QObject* QmlPlayerBridge::updates() const { return updates_; }
@@ -987,7 +985,7 @@ QString QmlPlayerBridge::screenshotDirectory() const {
     const QString chosen = impl_->prefString("screenshotDir");
     if (!chosen.isEmpty()) return chosen;
     const QString pictures = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
-    return QDir(pictures.isEmpty() ? QDir::homePath() : pictures).filePath(QStringLiteral("Veyra"));
+    return QDir(pictures.isEmpty() ? QDir::homePath() : pictures).filePath(QStringLiteral("VeyraMod"));
 }
 QString QmlPlayerBridge::hdrScreenshotMode() const {
     const QString mode = impl_->prefString("hdrScreenshotMode");

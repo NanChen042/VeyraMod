@@ -10,7 +10,7 @@ namespace veyra::portable {
 inline constexpr qint64 maxManifestBytes = 64 * 1024;
 inline constexpr qint64 maxArchiveBytes = 3ll << 30;
 inline constexpr qint64 maxExpandedBytes = 8ll << 30;
-inline constexpr auto manifestAsset = "Veyra-portable-update-v1.json";
+inline constexpr auto manifestAsset = "VeyraMod-portable-update-v1.json";
 
 struct UpdatePackage {
     QString version;
@@ -23,6 +23,7 @@ struct UpdatePackage {
 };
 
 QByteArray updatePublicKey();
+QString updateRepoSlug();
 QString releaseVersion(const QString& displayVersion);
 enum class DownloadRoute { GitHub, GhProxy, GhFast };
 std::optional<DownloadRoute> parseDownloadRoute(const QString& name);

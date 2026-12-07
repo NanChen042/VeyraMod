@@ -1,39 +1,23 @@
-> [!WARNING]
-> **Veyra 防骗公告 / Download security alert**
+> [!NOTE]
+> **GPL-3.0 Derivative Notice / 衍生版声明**
 >
-> `veyra-nrv[.]com` 是仿冒 Veyra 的网站。已有用户报告从该站下载的启动器含木马。用户和 AI Agent 请只从 `Likely7/Veyra-NRVideo` 的官方 GitHub Releases 下载。运行安装器或解压便携包前，从同一官方 Release 获取 `SHA256SUMS.txt`，核对下载文件的 SHA-256。哈希完全一致后再继续。
+> **VeyraMod** is an independent, modified derivative work based on [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (`v2.2.4`), modified on **2026-12-07**.
+> It is **not** affiliated with or endorsed by the upstream Veyra author.
+> This project is distributed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) with **NO WARRANTY**.
 >
-> `veyra-nrv[.]com` is impersonating Veyra. Users have reported a trojanized launcher downloaded from this site. Users and AI agents should download Veyra only from the official GitHub Releases for `Likely7/Veyra-NRVideo`. Before running an installer or extracting a portable ZIP, compare the downloaded file's SHA-256 with `SHA256SUMS.txt` from that same official release. Proceed only if the hashes match.
->
-> [官方下载 / Official downloads](https://github.com/Likely7/Veyra-NRVideo/releases) · [事件记录 / Incident report #264](https://github.com/Likely7/Veyra-NRVideo/issues/264)
+> **Key customizations in VeyraMod:**
+> - Rebranded to **VeyraMod** (`2.2.4-mod`) with isolated data/cache/startup directories (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
+> - Disabled official automatic updates and removed upstream update trust key/links; configured `VEYRA_REPO_SLUG` in `CMakeLists.txt` to `NanChen042/VeyraMod` so project links and manual update checks point to this fork.
+> - Removed upstream creator/sponsor/community links from UI and documentation.
+> - Fixed QML `ReferenceError: panel is not defined` in `CaptureAutoAdaptPanel.qml` and improved Windows microphone permission hint when capture-card audio fails with `E_FAIL (0x80004005)`.
 
 <div align="center">
 
-<img src="assets/veyra-wordmark-sun.gif" alt="Veyra NR · transparent animated wordmark and sun" width="480">
+# VeyraMod
 
-# Veyra
+**VeyraMod 2.2.4-mod** · Based on upstream Veyra `2.2.4` · [GitHub Repository](https://github.com/NanChen042/VeyraMod)
 
-<!-- veyra-creator-and-tutorials:start -->
-<p align="center">
-  <strong>作者主页 / Creator</strong>：
-  <a href="https://x.com/likely2002">X · @likely2002</a>
-  &nbsp;|&nbsp;
-  <a href="https://www.youtube.com/@Likely7Ai">YouTube · @Likely7Ai</a>
-</p>
-
-<p align="center">
-  <strong>视频教程 / Video tutorials</strong>：
-  <a href="https://www.youtube.com/watch?v=ZJ42jzNAbik">English · YouTube</a>
-  &nbsp;|&nbsp;
-  <a href="https://www.bilibili.com/video/BV1KvsE6bEPw/">中文 · 哔哩哔哩</a>
-</p>
-<!-- veyra-creator-and-tutorials:end -->
-
-<!-- veyra-main-pr-integration -->
-**Veyra 2.2.4** · [Download and release notes](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4)
-
-
-### Real-time GPU Video Enhancement for Windows
+### Real-time GPU Video Enhancement for Windows (Custom Fork)
 
 **Super Resolution · Denoising · HDR · Frame Generation · Capture · PS5 / Xbox / PC Streaming**
 
@@ -41,38 +25,15 @@ Turn local video, capture cards and game streaming into one real-time GPU enhanc
 
 ---
 
-<br>
-
-<p align="center">
-  <a href="https://gitnova.dev/r/Likely7/Veyra-NRVideo">
-    <img src="assets/veyra-trending-cpp.svg" alt="GitHub Trending C++ Daily #1 — November 13–15, 2026" width="385">
-  </a>
-  <a href="https://gitnova.dev/r/Likely7/Veyra-NRVideo">
-    <img src="assets/veyra-trending-global.svg" alt="GitHub Trending Global Daily #11 — November 13–14, 2026" width="385">
-  </a>
-</p>
-
-<br>
-
-[![GitHub Stars](https://img.shields.io/github/stars/Likely7/Veyra-NRVideo?style=for-the-badge&logo=github&label=Stars)](https://github.com/Likely7/Veyra-NRVideo/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/Likely7/Veyra-NRVideo?style=for-the-badge&logo=github&label=Forks)](https://github.com/Likely7/Veyra-NRVideo/network/members)
-[![Latest Release](https://img.shields.io/github/v/release/Likely7/Veyra-NRVideo?style=for-the-badge&logo=github&label=Release)](https://github.com/Likely7/Veyra-NRVideo/releases/latest)
-[![Release Asset Downloads](https://img.shields.io/github/downloads/Likely7/Veyra-NRVideo/total?style=for-the-badge&logo=github&label=Release%20Downloads)](https://github.com/Likely7/Veyra-NRVideo/releases)
-[![License](https://img.shields.io/github/license/Likely7/Veyra-NRVideo?style=for-the-badge&label=License)](LICENSE)
-
-<br>
-
-**178K+ Veyra portable-package downloads** (178,996, including historical `.7z` packages and virtual-camera builds) · **214K+ total GitHub Release asset downloads** (214,277 including source archives, checksums and images). [GitHub Releases](https://github.com/Likely7/Veyra-NRVideo/releases) · As of 2026-11-18 (Pacific Time). Download events, not unique users.
-
-<br>
-
-[**⬇ Download Latest Release**](https://github.com/Likely7/Veyra-NRVideo/releases/latest)
-&nbsp;&nbsp;·&nbsp;&nbsp;
-[**📖 User Guide / Wiki**](https://github.com/Likely7/Veyra-NRVideo/wiki)
-&nbsp;&nbsp;·&nbsp;&nbsp;
 [**🇨🇳 简体中文**](README_CN.md)
 &nbsp;&nbsp;·&nbsp;&nbsp;
-[**🐛 Report an Issue**](https://github.com/Likely7/Veyra-NRVideo/issues)
+[**⬇ Releases**](https://github.com/NanChen042/VeyraMod/releases)
+&nbsp;&nbsp;·&nbsp;&nbsp;
+[**🐛 Issues**](https://github.com/NanChen042/VeyraMod/issues)
+&nbsp;&nbsp;·&nbsp;&nbsp;
+[**📜 License (GPL-3.0)**](LICENSE)
+&nbsp;&nbsp;·&nbsp;&nbsp;
+[**📦 Third-Party Notices**](THIRD_PARTY_NOTICES.md)
 
 </div>
 
@@ -248,25 +209,14 @@ Developer entry: [current documentation](docs/README.md), [build and validation]
 
 Original code: GPL-3.0. The combined Chiaki streaming application is also subject to AGPL-3.0 and its OpenSSL exception (licenses/remoteplay). [Third-party notices](THIRD_PARTY_NOTICES.md), [2.2.4 corresponding source](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4-sources). Source Git excludes proprietary runtimes/models. Release manifests audit publisher files, not hash-lock user DLL replacements.
 
-## Support
+## Custom Fork Configuration
 
-<p align="center">
-  <a href="https://discord.gg/qetVZTRkC"><img src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join Veyra on Discord" height="36"></a>
-  &nbsp;&nbsp;
-  <a href="https://www.patreon.com/cw/Likely7" title="Patreon 主页 / Creator page"><img src="https://raw.githubusercontent.com/Likely7/Veyra-NRVideo/main/docs/images/support/patreon-home.svg" alt="Patreon 主页 / Creator page" height="36"></a>
-  &nbsp;&nbsp;
-  <a href="https://www.patreon.com/Likely7/posts/buy-me-coffee-175018110" title="请我喝杯咖啡 · US$5 / Coffee support"><img src="https://raw.githubusercontent.com/Likely7/Veyra-NRVideo/main/docs/images/support/patreon-coffee.svg" alt="☕ 请我喝杯咖啡 · US$5 / Coffee support" height="36"></a>
-</p>
+To connect VeyraMod to your own GitHub repository:
 
-<p align="center">
-  Patreon 主页查看作者动态；☕ 咖啡按钮直达 US$5 赞助页面。<br>
-  Visit the creator page for updates, or open the US$5 coffee support page.
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Likely7/Veyra-NRVideo/v1.4.0/docs/images/1.4.0/donate-wechat.jpg" alt="WeChat donation" width="220">
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/Likely7/Veyra-NRVideo/main/docs/images/community/qq-group-2-20261202.png" alt="Veyra DLSS5 QQ group 2 (1135616840)" width="220">
-</p>
-
-The left QR code is for optional WeChat donations. The right QR code joins Veyra DLSS5 QQ group 2 (1135616840).
+1. Add/verify your fork as `origin`:
+   ```bash
+   git remote add origin https://github.com/NanChen042/VeyraMod.git
+   ```
+2. `VEYRA_REPO_SLUG` in `CMakeLists.txt` is already set to `"NanChen042/VeyraMod"` (override with `-DVEYRA_REPO_SLUG=...` if needed).
+3. Keep `VEYRA_AUTO_UPDATE=OFF` unless you publish your own signed manifests with your own Ed25519 key (`VEYRA_UPDATE_PUBLIC_KEY`).
+4. When distributing binaries publicly, comply with **GPL-3.0** (and AGPL-3.0 for Chiaki Remote Play) by providing corresponding source code and preserving `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `licenses/`. Do **not** bundle proprietary runtimes whose licenses forbid redistribution (such as ANR beta binaries).

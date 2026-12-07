@@ -2858,7 +2858,7 @@ bool CaptureCardSource::start(){
     if(started.retried){
         log::warn("capture-audio-fallback",std::format("withAudio=0x{:08X} videoOnly=0x{:08X} recoveryDisabled=1",uint32_t(started.initial),uint32_t(hr)));
         if(SUCCEEDED(hr))
-            p.audioError=std::format(L"采集卡音频启动失败（0x{:08X}），画面继续。请改用该采集卡的 WASAPI 音频端点。",uint32_t(started.initial));
+            p.audioError=std::format(L"采集卡音频启动失败（0x{:08X}），画面继续。请检查 Windows「设置 → 隐私和安全性 → 麦克风 → 允许桌面应用访问你的麦克风」，或改用该采集卡的 WASAPI 音频端点。",uint32_t(started.initial));
     }
     p.info.opened=SUCCEEDED(hr);
     p.lastFrame=Impl::Clock::now();
@@ -3007,7 +3007,7 @@ void CaptureCardSource::recoverAudio(float gain,unsigned syncMode,int offsetMs,b
         log::warn("capture-audio-reconnect",std::format("withAudio=0x{:08X} videoOnly=0x{:08X} epoch={} recoveryDisabled=1",
             uint32_t(started.initial),uint32_t(resumed),epoch_));
         if(p.info.opened)
-            p.audioError=std::format(L"采集卡音频启动失败（0x{:08X}），画面继续。请改用该采集卡的 WASAPI 音频端点。",uint32_t(started.initial));
+            p.audioError=std::format(L"采集卡音频启动失败（0x{:08X}），画面继续。请检查 Windows「设置 → 隐私和安全性 → 麦克风 → 允许桌面应用访问你的麦克风」，或改用该采集卡的 WASAPI 音频端点。",uint32_t(started.initial));
     }else if(!connected){
         p.audioError=L"采集音频设备或 PCM 格式不可用；视频继续运行";
         log::warn("capture-audio-reconnect",std::format("connected=false Run hr=0x{:08X} epoch={} recoveryDisabled=1",uint32_t(resumed),epoch_));

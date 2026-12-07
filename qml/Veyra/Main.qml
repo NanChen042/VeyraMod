@@ -31,7 +31,7 @@ Window {
     // window opaque as well, including while its first frame is being produced.
     color: typeof vySoftwareUi !== "undefined" && vySoftwareUi ? (cinema ? Theme.videoBlack : Theme.bgOuter) : "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: "Veyra " + veyra.version
+    title: "VeyraMod " + veyra.version
 
     // Page ids match the prototype's PAGES keys so a design screenshot and an
     // app screenshot can be compared under the same name.
@@ -51,10 +51,10 @@ Window {
     property string settingsSection: "look"
     property string pendingProTab: ""
     property int pendingProEffect: -1
-    // 设置 → 赞助作者, from the home page's coffee line.
+    // 设置 → 关于, from the home page's derivative notice line.
     function showSponsor() {
-        root.settingsSection = "sponsor"
-        if (settingsPage) settingsPage.section = "sponsor"
+        root.settingsSection = "about"
+        if (settingsPage) settingsPage.section = "about"
         goPage("set")
     }
     // Test switches from the command line (main.cpp, G0.3); empty in normal use.

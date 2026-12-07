@@ -59,9 +59,7 @@ VPage {
         { id: "xbox",  label: qsTr("Xbox 串流"), icon: "gamepad" },
         { id: "keys",  label: qsTr("快捷键"), icon: "zap" },
         { id: "comp",  label: qsTr("组件与许可"), icon: "box" },
-        { id: "about", label: qsTr("关于"), icon: "info" },
-        // The one entry with a coloured icon, so it can be found.
-        { id: "sponsor", label: qsTr("赞助作者"), icon: "heart", tint: "#FF6B81" }
+        { id: "about", label: qsTr("关于"), icon: "info" }
     ].filter(entry => entry.id !== "xbox" || !!veyra.xbox)
 
     // --- nav ---------------------------------------------------------------
@@ -1736,12 +1734,18 @@ VPage {
                         }
                         ColumnLayout {
                             spacing: 4
-                            VH1 { text: "Veyra" }
+                            VH1 { text: "VeyraMod" }
                             Text {
                                 text: qsTr("版本 ") + veyra.version
                                 color: Theme.t2
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsBody
+                            }
+                            Text {
+                                text: qsTr("基于 Likely7/Veyra-NRVideo 修改的 GPL-3.0 衍生版（无担保，可按 GPL-3.0 协议分发）")
+                                color: Theme.t3
+                                font.family: Theme.fontUi
+                                font.pixelSize: Theme.fsSmall
                             }
                         }
                     }
@@ -1765,7 +1769,7 @@ VPage {
                             label: qsTr("检查更新")
                             hint: veyra.updates.latestVersion.length > 0
                                   ? qsTr("发现新版本 %1").arg(veyra.updates.latestVersion)
-                                  : qsTr("启动时自动检查，有更新时提示")
+                                  : qsTr("默认关闭自动检查；点击可手动检查 VeyraMod 仓库更新")
                             Row {
                                 spacing: 6
                                 VButton {
@@ -1826,14 +1830,14 @@ VPage {
                             }
                         }
                         VRow {
-                            label: qsTr("赞助作者")
-                            hint: qsTr("Patreon、微信与支付宝")
-                            VButton { objectName: "about-sponsor"; text: qsTr("前往"); onClicked: root.section = "sponsor" }
+                            label: qsTr("项目主页")
+                            hint: qsTr("打开 VeyraMod GitHub 仓库主页（NanChen042/VeyraMod）")
+                            VButton { text: qsTr("打开"); onClicked: veyra.openProjectPage() }
                         }
                         VRow {
-                            label: qsTr("交流群")
-                            hint: qsTr("群二维码在项目主页 README 里")
-                            VButton { text: qsTr("查看"); onClicked: veyra.openProjectPage() }
+                            label: qsTr("开源许可与声明")
+                            hint: qsTr("GNU GPL v3.0 · 基于 Veyra (Likely7 & contributors) 修改，详见 LICENSE 与 THIRD_PARTY_NOTICES.md")
+                            VButton { text: qsTr("组件与许可"); ghost: true; onClicked: root.section = "comp" }
                         }
                         VRow {
                             label: qsTr("诊断信息")
