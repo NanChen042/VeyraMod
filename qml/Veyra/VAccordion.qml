@@ -96,8 +96,8 @@ Rectangle {
     implicitHeight: headerHeight + (open ? body.implicitHeight + bodyTopGap + body.Layout.bottomMargin : 0)
     radius: Theme.rCard
     color: Theme.card2
-    border.width: open ? 1 : 0
-    border.color: Theme.stroke2
+    border.width: (Theme.light || open) ? 1 : 0
+    border.color: open ? Theme.stroke2 : Theme.stroke
     Behavior on border.color { ColorAnimation { duration: Theme.d(250) } }
     Behavior on implicitHeight {
         enabled: !acc.instantExpansion
@@ -149,8 +149,9 @@ Rectangle {
                         text: acc.title
                         color: acc.bypassed ? Theme.t2 : Theme.t1
                         font.family: Theme.fontUi
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fsBody
                         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                        renderType: Theme.textRender
                         Layout.minimumWidth: 0
                         wrapMode: Text.Wrap
                     }
@@ -160,7 +161,8 @@ Rectangle {
                         text: acc.summary
                         color: Theme.t3
                         font.family: Theme.fontUi
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fsSmall
+                        renderType: Theme.textRender
                         Layout.minimumWidth: 0
                         wrapMode: Text.Wrap
                     }

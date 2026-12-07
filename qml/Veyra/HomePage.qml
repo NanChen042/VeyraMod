@@ -20,11 +20,7 @@ VPage {
     readonly property alias sourceViewport: homeScroll
     readonly property bool compact: height < 500
     function captureCard() {
-        for (let i = 0; i < sourceCards.count; ++i) {
-            const slot = sourceCards.itemAt(i)
-            if (slot && slot.modelData.act === "capture") return slot.card
-        }
-        return null
+        return captureHeroCard
     }
     // The coffee line under the title: Main opens 设置 → 赞助作者.
     signal requestSponsor()
@@ -171,6 +167,7 @@ VPage {
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsH1
                 font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                renderType: Theme.textRender
             }
             Item {
                 id: sponsorLine
@@ -189,6 +186,7 @@ VPage {
                         color: sponsorHover.hovered ? Theme.t1 : Theme.t2
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
+                        renderType: Theme.textRender
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
@@ -198,6 +196,7 @@ VPage {
                         font.pixelSize: Theme.fsBody
                         font.weight: Font.Medium
                         font.underline: sponsorHover.hovered
+                        renderType: Theme.textRender
                     }
                 }
                 HoverHandler { id: sponsorHover; cursorShape: Qt.PointingHandCursor }
@@ -210,239 +209,262 @@ VPage {
             }
         }
 
-        VButton {
-            objectName: "home-playlist"
+        // Plan B launcher deck: Capture Card hero banner + 3 compact horizontal source cards.
+        ColumnLayout {
+            id: launcherDeck
             Layout.alignment: Qt.AlignHCenter
-            text: qsTr("播放列表 · 导入文件夹"); iconName: "list"
-            onClicked: veyra.showPlaylist()
-        }
+            readonly property int deckWidth: Math.max(320, Math.min(588, root.width - 48))
+            Layout.preferredWidth: deckWidth
+            spacing: 10
 
-        // .srcgrid: 3 core source cards (file, capture, screen), centered cleanly.
-        Flow {
-            id: srcGrid
-            Layout.alignment: Qt.AlignHCenter
-            readonly property int cardWidth: root.compact
-                ? Math.max(1, Math.min(184, Math.floor((root.width - 48 - 2 * spacing) / 3))) : 184
-            Layout.preferredWidth: Math.min(3 * cardWidth + 2 * spacing, root.width - 48)
-            spacing: root.compact ? 8 : 12
-            readonly property int cardHeight: root.compact ? 80 : 124
-            // Capture subtitles name the last device. Remote Play always names
-            // both supported transports, including before a console is saved.
-            // Only the subtitle follows the live state. The cards themselves are a fixed
-            // list: when the whole array was one binding, every Xbox / PC state change
-            // (polling after sign-in) destroyed and rebuilt all six cards, and a click
-            // landing during the rebuild was lost (field report 2026-10-02).
-            function cardSub(act) {
-                switch (act) {
-                case "file": return qsTr("MP4 · MKV · 图片")
-                case "capture": return veyra.hasCaptureSession ? veyra.captureSessionSummary.split(" · ")[0] : qsTr("HDMI 采集设备")
-                case "ps5": return qsTr("PSN 远程 / 局域网")
-                case "moonlight": return veyra.moonlight && veyra.moonlight.state.lastLabel ? veyra.moonlight.state.lastLabel : qsTr("Sunshine 主机")
-                case "xbox": return veyra.xbox && veyra.xbox.state.lastLabel ? veyra.xbox.state.lastLabel : qsTr("账号登录 · 实验")
-                default: return qsTr("窗口或显示器")
-                }
-            }
-            Repeater {
-                id: sourceCards
-                model: [
-                    { glyph: "folder", title: qsTr("打开视频"), act: "file" },
-                    { glyph: "video", title: qsTr("采集卡"), act: "capture" },
-                    { glyph: "monitor", title: qsTr("屏幕捕获"), act: "screen" }
-                ]
-                // The layout owns the slot's position, so the card inside it is free to
-                // move its own y for the hover lift (a y set on a layout child is
-                // overwritten); the entrance rise goes on the slot.
-                delegate: Item {
-                    id: slot
-                    required property var modelData
-                    required property int index
-                    readonly property alias card: srcCard
-                    implicitWidth: srcGrid.cardWidth
-                    implicitHeight: srcGrid.cardHeight
-                    VRise { page: root; target: slot; d: 2 + slot.index }
-                  Rectangle {
-                    id: srcCard
-                    objectName: "home-source-" + modelData.act
-                    readonly property var modelData: slot.modelData
-                    // .srccard: 164x124, radius 14, content pinned top and bottom.
-                    width: slot.width
-                    height: slot.height
-                    radius: Theme.rCard
-                    color: cardHover.hovered ? Theme.card2 : Theme.card
-                    border.width: activeFocus || cardHover.hovered ? 1 : 0
-                    border.color: Theme.accent
-                    Behavior on border.color { ColorAnimation { duration: Theme.d(180) } }
-                    activeFocusOnTab: true
-                    Accessible.role: Accessible.Button
-                    Accessible.name: sourceTitle.text
-                    Accessible.description: sourceSubtitle.text
-                    Accessible.onPressAction: activate()
-                    function activationKey(key) {
-                        return key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Space
+            // Primary Hero Card: Capture Card (most-used entry point)
+            Rectangle {
+                id: captureHeroCard
+                objectName: "home-source-capture"
+                Layout.fillWidth: true
+                implicitHeight: root.compact ? 62 : 76
+                radius: Theme.rCard
+                color: heroHover.hovered ? (Theme.light ? "#FFFFFF" : Theme.card3) : Theme.card2
+                border.width: 1
+                border.color: (activeFocus || heroHover.hovered) ? Theme.accent : (Theme.light ? Theme.stroke2 : Theme.stroke)
+                Behavior on color { ColorAnimation { duration: Theme.d(160) } }
+                Behavior on border.color { ColorAnimation { duration: Theme.d(160) } }
+                scale: heroTap.pressed ? 0.99 : 1.0
+                Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("采集卡")
+                Keys.onReturnPressed: veyra.openCaptureDialog()
+                Keys.onEnterPressed: veyra.openCaptureDialog()
+                Keys.onSpacePressed: veyra.openCaptureDialog()
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 16
+                    anchors.rightMargin: 16
+                    spacing: 14
+
+                    Rectangle {
+                        implicitWidth: 3
+                        implicitHeight: 32
+                        radius: 2
+                        color: Theme.accent
                     }
-                    Keys.onShortcutOverride: event => {
-                        if (activationKey(event.key)) event.accepted = true
+
+                    VIcon {
+                        name: "video"
+                        size: 22
+                        color: Theme.accent
                     }
-                    Keys.onPressed: event => {
-                        if (!activationKey(event.key)) return
-                        event.accepted = true
-                        if (!event.isAutoRepeat) activate()
-                    }
-                    onActiveFocusChanged: {
-                        if (!activeFocus) return
-                        const top = mapToItem(homeScroll.contentItem, 0, 0).y
-                        const bottom = top + height
-                        const offset = bottom > homeScroll.contentY + homeScroll.height
-                            ? bottom - homeScroll.height : Math.min(top, homeScroll.contentY)
-                        homeScroll.contentY = Math.max(0, Math.min(offset, homeScroll.contentHeight - homeScroll.height))
-                    }
-                    function activate() {
-                        veyra.logUi("ui-source", "home card act=" + modelData.act)
-                        switch (modelData.act) {
-                        case "file": veyra.openFileDialog(); break
-                        case "capture": veyra.openCaptureDialog(); break
-                        case "ps5": veyra.openPs5Dialog(); break
-                        case "moonlight": veyra.openMoonlightDialog(); break
-                        case "xbox": veyra.openXboxDialog(); break
-                        case "screen": veyra.openScreenCaptureDialog(); break
-                        }
-                    }
-                    // .srccard:hover { transform: translateY(-4px) }
-                    y: cardHover.hovered ? -4 : 0
-                    Behavior on y { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
-                    scale: cardTap.pressed ? 0.97 : 1.0
-                    Behavior on scale { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
 
                     ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: root.compact ? 8 : 14
-                        spacing: 0
-                        Rectangle {
-                            // .srccard .ico: 36x36, radius 10, tinted with the active theme accent.
-                            implicitWidth: 36
-                            implicitHeight: 36
-                            radius: 10
-                            color: cardHover.hovered ? Theme.accent : Theme.accentSoft
-                            Behavior on color { ColorAnimation { duration: Theme.d(180) } }
-                            VIcon {
-                                anchors.centerIn: parent
-                                name: modelData.glyph
-                                color: cardHover.hovered ? Theme.accentInk : Theme.accent
-                            }
-                        }
-                        Item { Layout.fillHeight: true }
-                        ColumnLayout {
-                            spacing: 3
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        spacing: 3
+                        RowLayout {
+                            spacing: 8
                             Text {
-                                Layout.fillWidth: true
-                                Layout.minimumWidth: 0
-                                elide: Text.ElideRight
-                                id: sourceTitle
-                                text: modelData.title
+                                text: qsTr("采集卡")
                                 color: Theme.t1
                                 font.family: Theme.fontUi
-                                font.pixelSize: Theme.fsBody
-                                font.weight: Font.Medium
+                                font.pixelSize: Theme.fsH3
+                                font.weight: Font.DemiBold
+                                renderType: Theme.textRender
                             }
-                            Text {
+                            VTag {
+                                visible: veyra.hasCaptureSession
+                                text: qsTr("已就绪")
+                                kind: "ok"
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                            text: veyra.hasCaptureSession
+                                  ? veyra.captureSessionSummary
+                                  : qsTr("HDMI 采集设备 · 低延迟画面增强与实时游戏字幕")
+                            color: Theme.t2
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.fsSmall
+                            renderType: Theme.textRender
+                        }
+                    }
+
+                    VButton {
+                        primary: true
+                        iconName: "play"
+                        text: veyra.hasCaptureSession ? qsTr("配置采集卡") : qsTr("连接采集卡")
+                        onClicked: veyra.openCaptureDialog()
+                    }
+                }
+
+                HoverHandler { id: heroHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { id: heroTap; onTapped: veyra.openCaptureDialog() }
+            }
+
+            // Secondary 3 compact horizontal cards: Local Video, Screen Capture, Network URL
+            RowLayout {
+                id: srcGrid
+                Layout.fillWidth: true
+                spacing: 10
+                Repeater {
+                    id: sourceCards
+                    model: [
+                        { glyph: "folder", title: qsTr("打开视频"), sub: qsTr("MP4 · MKV · 图片"), act: "file" },
+                        { glyph: "monitor", title: qsTr("屏幕捕获"), sub: qsTr("窗口或显示器"), act: "screen" },
+                        { glyph: "cast", title: qsTr("播放地址"), sub: qsTr("网络流 / URL"), act: "network" }
+                    ]
+                    delegate: Rectangle {
+                        id: srcCard
+                        required property var modelData
+                        required property int index
+                        objectName: "home-source-" + modelData.act
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        implicitHeight: root.compact ? 54 : 62
+                        radius: Theme.rCard
+                        color: cardHover.hovered ? (Theme.light ? "#FFFFFF" : Theme.card3) : Theme.card2
+                        border.width: 1
+                        border.color: (activeFocus || cardHover.hovered) ? Theme.accent : (Theme.light ? Theme.stroke2 : Theme.stroke)
+                        Behavior on color { ColorAnimation { duration: Theme.d(160) } }
+                        Behavior on border.color { ColorAnimation { duration: Theme.d(160) } }
+                        scale: cardTap.pressed ? 0.98 : 1.0
+                        Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.title
+                        function activate() {
+                            veyra.logUi("ui-source", "home card act=" + modelData.act)
+                            if (modelData.act === "file") veyra.openFileDialog()
+                            else if (modelData.act === "screen") veyra.openScreenCaptureDialog()
+                            else if (modelData.act === "network") veyra.openNetworkDialog()
+                        }
+                        Keys.onReturnPressed: activate()
+                        Keys.onEnterPressed: activate()
+                        Keys.onSpacePressed: activate()
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: 12
+                            spacing: 10
+                            VIcon {
+                                name: srcCard.modelData.glyph
+                                size: 18
+                                color: cardHover.hovered ? Theme.accent : Theme.t2
+                            }
+                            ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
-                                elide: Text.ElideRight
-                                id: sourceSubtitle
-                                text: srcGrid.cardSub(modelData.act)
-                                color: Theme.t3
-                                font.family: Theme.fontUi
-                                font.pixelSize: Theme.fsSmall
+                                spacing: 2
+                                Text {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: srcCard.modelData.title
+                                    color: Theme.t1
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: Theme.fsBody
+                                    font.weight: Font.Medium
+                                    renderType: Theme.textRender
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: srcCard.modelData.sub
+                                    color: Theme.t3
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: 11
+                                    renderType: Theme.textRender
+                                }
+                            }
+                            VIcon {
+                                name: "right"
+                                size: 12
+                                color: cardHover.hovered ? Theme.accent : Theme.t3
+                                opacity: cardHover.hovered ? 0.95 : 0.35
                             }
                         }
+                        HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { id: cardTap; onTapped: srcCard.activate() }
                     }
-                    // Streaming controller tag hidden in VeyraMod.
-                    VTag {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.margins: 12
-                        visible: false
-                        text: qsTr("PS5 手柄")
-                        kind: "acc"
-                    }
-                    HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
-                    ToolTip.visible: cardHover.hovered && (sourceTitle.truncated || sourceSubtitle.truncated)
-                    ToolTip.text: sourceTitle.text + " · " + sourceSubtitle.text
-                    TapHandler {
-                        id: cardTap
-                        onTapped: srcCard.activate()
-                    }
-                  }
                 }
             }
-        }
 
-        VButton {
-            objectName: "home-network"
-            Layout.alignment: Qt.AlignHCenter
-            text: qsTr("播放地址…")
-            iconName: "cast"
-            onClicked: veyra.openNetworkDialog()
-        }
+            // Single balanced utility strip: Playlist + Accent Theme quick picker
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                spacing: 10
 
-        // Quick accent theme switcher pill on HomePage (Apple / Linear studio polish).
-        Rectangle {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 4
-            implicitWidth: themeBarRow.implicitWidth + 20
-            implicitHeight: 30
-            radius: Theme.rCtl
-            color: Theme.card
-            border.width: 0
-            Row {
-                id: themeBarRow
-                anchors.centerIn: parent
-                spacing: 8
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("主题色")
-                    color: Theme.t3
-                    font.family: Theme.fontUi
-                    font.pixelSize: Theme.fsSmall
+                VButton {
+                    objectName: "home-playlist"
+                    ghost: true
+                    iconName: "list"
+                    text: qsTr("播放列表 · 导入文件夹")
+                    onClicked: veyra.showPlaylist()
                 }
-                Repeater {
-                    model: Theme.accentSwatches
-                    delegate: Item {
-                        id: homeSwatch
-                        required property var modelData
-                        readonly property bool active: Theme.accentName === modelData.id
-                        readonly property color dotColor: Theme.light ? modelData.lightHex : Theme.dusk ? modelData.duskHex : modelData.darkHex
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 18; height: 18
-                        Shape {
-                            anchors.fill: parent
-                            visible: homeSwatch.active
-                            preferredRendererType: Shape.CurveRenderer
-                            opacity: 0.65
-                            ShapePath {
-                                fillColor: "transparent"
-                                strokeColor: homeSwatch.dotColor
-                                strokeWidth: 1.4
-                                PathAngleArc { centerX: 9; centerY: 9; radiusX: 8; radiusY: 8; startAngle: 0; sweepAngle: 360 }
+
+                Item { Layout.fillWidth: true }
+
+                Rectangle {
+                    implicitWidth: themeBarRow.implicitWidth + 20
+                    implicitHeight: 30
+                    radius: Theme.rCtl
+                    color: Theme.card2
+                    border.width: Theme.light ? 1 : 0
+                    border.color: Theme.stroke
+                    Row {
+                        id: themeBarRow
+                        anchors.centerIn: parent
+                        spacing: 8
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("主题色")
+                            color: Theme.t3
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.fsSmall
+                            renderType: Theme.textRender
+                        }
+                        Repeater {
+                            model: Theme.accentSwatches
+                            delegate: Item {
+                                id: homeSwatch
+                                required property var modelData
+                                readonly property bool active: Theme.accentName === modelData.id
+                                readonly property color dotColor: Theme.light ? modelData.lightHex : Theme.dusk ? modelData.duskHex : modelData.darkHex
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 18; height: 18
+                                Shape {
+                                    anchors.fill: parent
+                                    visible: homeSwatch.active
+                                    preferredRendererType: Shape.CurveRenderer
+                                    opacity: 0.65
+                                    ShapePath {
+                                        fillColor: "transparent"
+                                        strokeColor: homeSwatch.dotColor
+                                        strokeWidth: 1.4
+                                        PathAngleArc { centerX: 9; centerY: 9; radiusX: 8; radiusY: 8; startAngle: 0; sweepAngle: 360 }
+                                    }
+                                }
+                                Shape {
+                                    anchors.centerIn: parent
+                                    width: 12; height: 12
+                                    preferredRendererType: Shape.CurveRenderer
+                                    scale: homeSwatch.active ? 1.05 : hsHover.hovered ? 1.15 : 1.0
+                                    Behavior on scale { NumberAnimation { duration: Theme.d(200); easing.bezierCurve: Theme.spring } }
+                                    ShapePath {
+                                        fillColor: homeSwatch.dotColor
+                                        strokeColor: "transparent"
+                                        strokeWidth: 0
+                                        PathAngleArc { centerX: 6; centerY: 6; radiusX: 5.5; radiusY: 5.5; startAngle: 0; sweepAngle: 360 }
+                                    }
+                                }
+                                HoverHandler { id: hsHover; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: Theme.setAccent(modelData.id) }
+                                ToolTip.visible: hsHover.hovered
+                                ToolTip.text: modelData.label
                             }
                         }
-                        Shape {
-                            anchors.centerIn: parent
-                            width: 12; height: 12
-                            preferredRendererType: Shape.CurveRenderer
-                            scale: homeSwatch.active ? 1.05 : hsHover.hovered ? 1.15 : 1.0
-                            Behavior on scale { NumberAnimation { duration: Theme.d(200); easing.bezierCurve: Theme.spring } }
-                            ShapePath {
-                                fillColor: homeSwatch.dotColor
-                                strokeColor: "transparent"
-                                strokeWidth: 0
-                                PathAngleArc { centerX: 6; centerY: 6; radiusX: 5.5; radiusY: 5.5; startAngle: 0; sweepAngle: 360 }
-                            }
-                        }
-                        HoverHandler { id: hsHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: Theme.setAccent(modelData.id) }
-                        ToolTip.visible: hsHover.hovered
-                        ToolTip.text: modelData.label
                     }
                 }
             }
@@ -458,7 +480,7 @@ VPage {
             // The last source actually used: capture card, PS5 or screen capture.
             readonly property var last: veyra.lastSource
             visible: last.kind !== undefined
-            implicitWidth: srcGrid.width
+            implicitWidth: launcherDeck.deckWidth
             implicitHeight: 54
             radius: 14
             border.width: 1

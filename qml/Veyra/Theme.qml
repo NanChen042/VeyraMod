@@ -38,19 +38,19 @@ QtObject {
     readonly property bool classic: !light && !dusk
     readonly property bool dark: !light
 
-    // --- surfaces (GTA VI midnight-indigo elevation + Apple/Linear studio) --
-    readonly property color card: light ? "#FFFFFF" : dusk ? "#171528" : "#131317"
-    readonly property color card2: light ? "#F4F6FA" : dusk ? "#1D1B31" : "#19191E"
-    readonly property color card3: light ? "#E9EEF5" : dusk ? "#26243D" : "#24242A"
+    // --- surfaces (GTA VI midnight-indigo in Dusk; crisp Apple/Linear paper in Light) --
+    readonly property color card: light ? "#F7F8FA" : dusk ? "#171528" : "#131317"
+    readonly property color card2: light ? "#FFFFFF" : dusk ? "#1D1B31" : "#19191E"
+    readonly property color card3: light ? "#EFF1F5" : dusk ? "#26243D" : "#24242A"
     readonly property color popover: light ? "#FFFFFF" : dusk ? "#22203A" : "#1B1B20"
     readonly property color dialog: light ? "#FFFFFF" : dusk ? "#18162B" : "#141418"
-    readonly property color stroke: light ? Qt.rgba(0.059, 0.090, 0.165, 0.06)
+    readonly property color stroke: light ? "#E8EBF0"
                                   : dusk ? Qt.rgba(0.72, 0.70, 0.96, 0.055) : Qt.rgba(1, 1, 1, 0.04)
-    readonly property color stroke2: light ? Qt.rgba(0.059, 0.090, 0.165, 0.12)
+    readonly property color stroke2: light ? "#DCE1E8"
                                    : dusk ? Qt.rgba(0.72, 0.70, 0.96, 0.11) : Qt.rgba(1, 1, 1, 0.09)
-    // The app background: clean soft cool-white canvas in light mode, GTA VI #11111e in dusk.
-    readonly property color bgOuter: light ? "#EEF2F7" : dusk ? "#11111E" : "#070709"
-    readonly property color bgMid: light ? "#F5F7FB" : dusk ? "#151326" : "#0C0C10"
+    // Airy clean near-white canvas in light mode, GTA VI #11111e in dusk.
+    readonly property color bgOuter: light ? "#F4F6F9" : dusk ? "#11111E" : "#070709"
+    readonly property color bgMid: light ? "#F8F9FB" : dusk ? "#151326" : "#0C0C10"
     readonly property color bgInner: light ? "#FFFFFF" : dusk ? "#1E1B33" : "#17171C"
     readonly property color videoBlack: "#000000"
 
@@ -99,27 +99,23 @@ QtObject {
     readonly property color seekThumb: "#FFFFFF"
     readonly property color seekThumbBorder: light ? accent : "transparent"
 
-    // --- text -------------------------------------------------------------
-    readonly property color t1: light ? "#14171F" : dusk ? "#F6F5FB" : "#F3F3F5"
-    readonly property color t2: light ? Qt.rgba(0.078, 0.090, 0.122, 0.68)
-                              : dusk ? "#B8B2D8" : Qt.rgba(0.953, 0.953, 0.961, 0.62)
-    // Tertiary text (hints, notes, placeholders) at 11-12 px: 0.40/0.38 gave
-    // 3.3-3.6:1 on card2 and popovers, under the 4.5:1 body-text minimum;
-    // 0.50 reaches 4.6-4.9:1 on card, card2, card3, popover and dialog in dark
-    // palettes and stays well below t2.
-    readonly property color t3: light ? Qt.rgba(0.078, 0.090, 0.122, 0.46)
-                              : dusk ? "#857FA8" : Qt.rgba(0.953, 0.953, 0.961, 0.50)
+    // --- text (high-contrast crisp ink in light mode, clean lavender-white in dusk) ---
+    readonly property color t1: light ? "#111827" : dusk ? "#F6F5FB" : "#F3F3F5"
+    readonly property color t2: light ? "#4B5563"
+                              : dusk ? "#B8B2D8" : Qt.rgba(0.953, 0.953, 0.961, 0.68)
+    readonly property color t3: light ? "#6B7280"
+                              : dusk ? "#857FA8" : Qt.rgba(0.953, 0.953, 0.961, 0.52)
 
     // --- accent and state -------------------------------------------------
     // Six curated theme accents calibrated for Dusk (GTA VI pastel), Light Studio, and dark modes.
     property string accentName: "orange"
     readonly property var accentSwatches: [
-        { id: "orange",  lightHex: "#EA580C", darkHex: "#FF8A3D", duskHex: "#FFB0C8", label: qsTr("Vice 柔粉") },
+        { id: "orange",  lightHex: "#EA580C", darkHex: "#FF8A3D", duskHex: "#FFB0C8", label: dusk ? qsTr("Vice 柔粉") : qsTr("活力橙") },
         { id: "blue",    lightHex: "#2563EB", darkHex: "#3B82F6", duskHex: "#7CC4FA", label: qsTr("晴空蓝") },
-        { id: "indigo",  lightHex: "#5E6AD2", darkHex: "#818CF8", duskHex: "#B8B2F5", label: qsTr("长春花紫") },
+        { id: "indigo",  lightHex: "#5E6AD2", darkHex: "#818CF8", duskHex: "#B8B2F5", label: qsTr("靛青紫") },
         { id: "emerald", lightHex: "#059669", darkHex: "#10B981", duskHex: "#5ED4B2", label: qsTr("薄荷青") },
-        { id: "rose",    lightHex: "#E11D48", darkHex: "#FB7185", duskHex: "#FFE099", label: qsTr("落日奶黄") },
-        { id: "white",   lightHex: "#18181B", darkHex: "#F3F3F5", duskHex: "#FFFFFF", label: qsTr("纯白高反差") }
+        { id: "rose",    lightHex: "#E11D48", darkHex: "#FB7185", duskHex: "#FFE099", label: dusk ? qsTr("落日奶黄") : qsTr("珊瑚红") },
+        { id: "white",   lightHex: "#18181B", darkHex: "#F3F3F5", duskHex: "#FFFFFF", label: light ? qsTr("石墨黑") : qsTr("纯白高反差") }
     ]
     readonly property var activeAccentSpec: {
         for (let i = 0; i < accentSwatches.length; ++i)
@@ -197,19 +193,20 @@ QtObject {
         [0.25, 1.01], [0.31, 1.025], [0.45, 1.004], [1, 1]])
     readonly property var easeOut: [0.2, 0.8, 0.2, 1.0, 1.0, 1.0]
 
-    // --- type (--f-ui / --f-mono and the .h1/.h2/.h3 scale) ---------------
+    // --- type: native ClearType-hinted CJK UI font + crisp integer pixel sizes ---
     readonly property string fontUi: Qt.uiLanguage === "ja" ? "Yu Gothic UI"
                                    : Qt.uiLanguage === "ko" ? "Malgun Gothic"
-                                   : Qt.uiLanguage === "zh-TW" ? "Microsoft JhengHei UI" : "Noto Sans SC"
-    readonly property var axesDemiBold: ({ "wght": 600 })
-    readonly property var axesMedium: ({ "wght": 500 })
+                                   : Qt.uiLanguage === "zh-TW" ? "Microsoft JhengHei UI" : "Microsoft YaHei UI"
+    readonly property var axesDemiBold: ({})
+    readonly property var axesMedium: ({})
     readonly property string fontMono: "Consolas"
+    readonly property int textRender: Text.NativeRendering
     readonly property real fsEyebrow: 11
-    readonly property real fsSmall: 11.5
-    readonly property real fsBody: 12.5
+    readonly property real fsSmall: 12
+    readonly property real fsBody: 13
     readonly property real fsH3: 15
     readonly property real fsH2: 18
-    readonly property real fsH1: 26
+    readonly property real fsH1: 24
 
     // --- component metrics from the CSS -----------------------------------
     readonly property int ctlHeight: 32

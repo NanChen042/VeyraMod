@@ -13,8 +13,8 @@ Rectangle {
     implicitHeight: layout.implicitHeight + 20
     radius: Theme.rCard
     color: Theme.card2
-    border.width: open || headerHover.hovered ? 1 : 0
-    border.color: Theme.stroke2
+    border.width: (Theme.light || open || headerHover.hovered) ? 1 : 0
+    border.color: (open || headerHover.hovered) ? Theme.stroke2 : Theme.stroke
 
     ColumnLayout {
         id: layout
@@ -43,6 +43,7 @@ Rectangle {
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
                         font.weight: Font.Medium
+                        renderType: Theme.textRender
                     }
                     Text {
                         visible: section.subtitle.length > 0 && !section.open
@@ -50,6 +51,7 @@ Rectangle {
                         color: Theme.t3
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsSmall
+                        renderType: Theme.textRender
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
@@ -60,10 +62,11 @@ Rectangle {
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsSmall
                     font.weight: Font.Medium
+                    renderType: Theme.textRender
                 }
                 VIcon {
-                    name: "chevronRight"
-                    size: 14
+                    name: "right"
+                    size: 13
                     color: headerHover.hovered ? Theme.accent : Theme.t3
                     rotation: section.open ? 90 : 0
                     Behavior on rotation { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }

@@ -910,6 +910,8 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     }
     logStartupStage(startupOrigin, "qapplication-start");
     QApplication app(argc, argv);
+    // Use Windows native ClearType / DirectWrite text rasterization for crisp CJK UI copy.
+    QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
     // Qt does not automatically use the executable's Win32 icon for its windows.
     // Load the same embedded multi-size resource for the taskbar and Alt+Tab.
     QIcon appIcon;

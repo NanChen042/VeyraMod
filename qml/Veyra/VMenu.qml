@@ -23,14 +23,14 @@ Popup {
     property real aboveLimit: -1
     readonly property real menuAvailableWidth: Math.max(1, (parent ? parent.width : 640) - 16)
     readonly property real measuredWidth: {
-        let widest = titleMetrics.advanceWidth(title) + 44
+        let widest = (title.length > 0 ? titleMetrics.advanceWidth(title) + 32 : 0)
         for (const o of items) {
-            const extra = 52 + (o.icon ? 28 : 0) + (o.tag ? labelMetrics.advanceWidth(o.tag) + 30 : 0)
+            const extra = 44 + (o.icon ? 24 : 0) + (o.tag ? labelMetrics.advanceWidth(o.tag) + 26 : 0)
             widest = Math.max(widest, labelMetrics.advanceWidth(o.label || o.head || "") + extra)
         }
         return widest
     }
-    width: Math.min(menuAvailableWidth, Math.max(220, anchorItem ? anchorItem.width : 0, Math.min(720, measuredWidth)))
+    width: Math.min(menuAvailableWidth, Math.max(180, anchorItem ? anchorItem.width : 0, Math.min(360, measuredWidth)))
     FontMetrics { id: labelMetrics; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; font.weight: Font.Medium }
     FontMetrics { id: titleMetrics; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Medium }
     signal picked(int index, var item)
@@ -61,13 +61,15 @@ Popup {
             x = q.x; y = q.y
             return
         }
-        let px = Math.max(8, Math.min(r.x + anchorItem.width / 2 - pw / 2, win.width - pw - 8))
-        let py = placement === "down" ? r.y + anchorItem.height + 8 : r.y - ph - 8
+        let px = placement === "down"
+            ? Math.max(8, Math.min(r.x, win.width - pw - 8))
+            : Math.max(8, Math.min(r.x + anchorItem.width / 2 - pw / 2, win.width - pw - 8))
+        let py = placement === "down" ? r.y + anchorItem.height + 4 : r.y - ph - 6
         if (placement !== "down" && aboveLimit >= 0)
             py = Math.min(py, aboveLimit - ph)
         if (py < 8)
-            py = placement !== "down" && aboveLimit >= 0 ? 8 : r.y + anchorItem.height + 8
-        if (py + ph > win.height - 8) py = Math.max(8, r.y - ph - 8)
+            py = placement !== "down" && aboveLimit >= 0 ? 8 : r.y + anchorItem.height + 4
+        if (py + ph > win.height - 8) py = Math.max(8, r.y - ph - 6)
         above = py < r.y
         originX = r.x + anchorItem.width / 2 - px
         const p = parent.mapFromItem(win, px, py)
@@ -174,7 +176,7 @@ Popup {
     contentItem: Item {
         // Cut out of the native video window (main.cpp syncVideoCovers).
         objectName: "videoCover"
-        property real coverRadius: 14
+        property real coverRadius: Theme.rCard
         focus: true
         Keys.onUpPressed: pop.stepKey(-1)
         Keys.onDownPressed: pop.stepKey(1)
@@ -202,8 +204,8 @@ Popup {
                 Rectangle {
                     id: shadowSrc
                     anchors.fill: parent
-                    anchors.margins: 12
-                    radius: 14
+                    anchors.margins: 8
+                    radius: Theme.rCard
                     color: "black"
                     visible: false
                 }
@@ -211,24 +213,24 @@ Popup {
                     source: shadowSrc
                     anchors.fill: shadowSrc
                     shadowEnabled: true
-                    shadowColor: Qt.rgba(0, 0, 0, 0.8)
-                    shadowBlur: 1.0
-                    blurMax: 50
-                    shadowVerticalOffset: 24
+                    shadowColor: Theme.light ? Qt.rgba(0, 0, 0, 0.14) : Qt.rgba(0, 0, 0, 0.55)
+                    shadowBlur: 0.75
+                    blurMax: 28
+                    shadowVerticalOffset: 8
                     autoPaddingEnabled: true
                 }
             }
         }
         Rectangle {
             anchors.fill: parent
-            radius: 14
+            radius: Theme.rCard
             color: Theme.popover
             border.width: 1
             border.color: Theme.stroke2
         }
         Flickable {
             anchors.fill: parent
-            anchors.margins: 6
+            anchors.margins: 4
             clip: true
             contentHeight: col.implicitHeight
             implicitHeight: col.implicitHeight
@@ -237,21 +239,23 @@ Popup {
             ColumnLayout {
                 id: col
                 width: parent.width
-                spacing: 0
+                spacing: 1
                 // .pop h6
                 Text {
                     visible: pop.title.length > 0
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     wrapMode: Text.Wrap
-                    Layout.margins: 6
-                    Layout.leftMargin: 10
+                    Layout.topMargin: 4
+                    Layout.bottomMargin: 4
+                    Layout.leftMargin: 8
+                    Layout.rightMargin: 8
                     text: pop.title
                     color: Theme.t3
                     font.family: Theme.fontUi
                     font.pixelSize: 11
                     font.weight: Font.Medium
-                    font.letterSpacing: 0.44
+                    renderType: Theme.textRender
                 }
                 Repeater {
                     model: pop.items
@@ -282,12 +286,14 @@ Popup {
                         }
                         Component {
                             id: optC
-                            // .opt: padding 8px 10px, radius 9, hover rgba(255,255,255,.06).
+                            // Compact native menu option row (30px standard desktop height).
                             Rectangle {
-                                implicitHeight: optRow.implicitHeight + 16
-                                radius: 9
+                                implicitHeight: Math.max(30, optRow.implicitHeight + 10)
+                                radius: Theme.rCtl
                                 opacity: row.modelData.disabled ? 0.4 : 1
-                                color: (optHover.hovered || pop.keyIndex === row.index) && !row.modelData.disabled ? Theme.tint(0.06) : "transparent"
+                                color: (optHover.hovered || pop.keyIndex === row.index) && !row.modelData.disabled
+                                     ? Theme.tint(Theme.light ? 0.06 : 0.08)
+                                     : (pop.checks[row.index] === true ? Theme.accentSoft : "transparent")
                                 border.width: pop.keyIndex === row.index ? 1 : 0
                                 border.color: Theme.accent
                                 Accessible.role: Accessible.MenuItem
@@ -298,24 +304,27 @@ Popup {
                                     id: optRow
                                     anchors.left: parent.left; anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
-                                    anchors.leftMargin: 10; anchors.rightMargin: 10
-                                    spacing: 10
-                                    VIcon { visible: !!row.modelData.icon; name: row.modelData.icon || ""; color: Theme.t1 }
+                                    anchors.leftMargin: 9; anchors.rightMargin: 9
+                                    spacing: 8
+                                    VIcon { visible: !!row.modelData.icon; name: row.modelData.icon || ""; size: 14; color: Theme.t2 }
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         Layout.minimumWidth: 0
-                                        spacing: 3
+                                        spacing: 1
                                         Text {
+                                            id: optLabel
                                             objectName: "vmenu-option-label"
                                             Layout.fillWidth: true
                                             Layout.minimumWidth: 0
                                             text: row.modelData.label
                                             color: row.modelData.danger === true ? Theme.err
-                                                   : row.modelData.gold === true ? Theme.warn : Theme.t1
+                                                   : row.modelData.gold === true ? Theme.warn
+                                                   : (pop.checks[row.index] === true ? Theme.accent : Theme.t1)
                                             font.family: Theme.fontUi
                                             font.pixelSize: Theme.fsBody
-                                            font.weight: Font.Medium
-                                            wrapMode: Text.Wrap
+                                            font.weight: pop.checks[row.index] === true ? Font.DemiBold : Font.Normal
+                                            renderType: Theme.textRender
+                                            elide: Text.ElideRight
                                         }
                                         Text {
                                             visible: !!row.modelData.note

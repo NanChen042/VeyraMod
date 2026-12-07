@@ -177,7 +177,7 @@ Rectangle {
     // below (a passive tap on a control used to close the whole dialog).
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; z: -1 }
     radius: 10
-    color: Theme.dialog
+    color: Theme.light ? "#F7F8FA" : Theme.dialog
     border.width: 1
     border.color: Theme.stroke2
 
@@ -185,46 +185,59 @@ Rectangle {
         anchors.fill: parent
         spacing: 0
 
-        RowLayout {
-            id: header
+        Rectangle {
+            id: headerWrap
             Layout.fillWidth: true
-            Layout.leftMargin: 20
-            Layout.rightMargin: 16
-            Layout.topMargin: 15
-            Layout.bottomMargin: 13
-            spacing: 10
-            VIcon {
-                visible: dlg.glyph.length > 0
-                name: dlg.glyph
-                size: 18
-                color: Theme.accent
+            implicitHeight: header.implicitHeight + 28
+            radius: 10
+            color: Theme.light ? "#FFFFFF" : "transparent"
+            // Square off bottom corners of header strip so it meets the hairline cleanly.
+            Rectangle {
+                visible: Theme.light
+                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                height: 10
+                color: "#FFFFFF"
             }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-                Text {
-                    // Fill: without a subtitle this is the column's only child, and
-                    // its natural width would cap the column and pull the close
-                    // button in beside the title.
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                    text: dlg.title
-                    color: Theme.t1
-                    font.family: Theme.fontUi
-                    font.pixelSize: Theme.fsH2
-                    font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+            RowLayout {
+                id: header
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 20
+                anchors.rightMargin: 16
+                spacing: 10
+                VIcon {
+                    visible: dlg.glyph.length > 0
+                    name: dlg.glyph
+                    size: 18
+                    color: Theme.accent
                 }
-                Text {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    visible: dlg.sub.length > 0
-                    text: dlg.sub
-                    color: Theme.t3
-                    font.family: Theme.fontUi
-                    font.pixelSize: 12
-                    wrapMode: Text.WordWrap
+                    spacing: 2
+                    Text {
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        text: dlg.title
+                        color: Theme.t1
+                        font.family: Theme.fontUi
+                        font.pixelSize: Theme.fsH2
+                        font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                        renderType: Theme.textRender
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: dlg.sub.length > 0
+                        text: dlg.sub
+                        color: Theme.t3
+                        font.family: Theme.fontUi
+                        font.pixelSize: Theme.fsSmall
+                        renderType: Theme.textRender
+                        wrapMode: Text.WordWrap
+                    }
                 }
+                VButton { icon: true; iconName: "x"; ghost: true; tip: qsTr("关闭"); onClicked: dialogHost.close() }
             }
-            VButton { icon: true; iconName: "x"; ghost: true; tip: qsTr("关闭"); onClicked: dialogHost.close() }
         }
 
         Rectangle {
@@ -275,39 +288,51 @@ Rectangle {
             color: Theme.stroke
         }
 
-        RowLayout {
-            id: footer
+        Rectangle {
             Layout.fillWidth: true
-            Layout.leftMargin: 20
-            Layout.rightMargin: 20
-            Layout.topMargin: 12
-            Layout.bottomMargin: 14
-            spacing: 8
-            Text {
-                objectName: "dialog-foot"
-                Layout.fillWidth: true
-                Layout.minimumWidth: 0
-                visible: dlg.foot.length > 0
-                text: dlg.foot
-                color: Theme.t3
-                font.family: Theme.fontUi
-                font.pixelSize: 11
-                elide: Text.ElideRight
+            implicitHeight: footer.implicitHeight + 24
+            radius: 10
+            color: Theme.light ? "#FFFFFF" : "transparent"
+            Rectangle {
+                visible: Theme.light
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                height: 10
+                color: "#FFFFFF"
             }
-            Item { Layout.fillWidth: true; visible: dlg.foot.length === 0 }
-            Repeater {
-                id: actionButtons
-                model: dlg.actions
-                delegate: VButton {
-                    required property var modelData
-                    Layout.maximumWidth: Math.max(0, (dlg.width - 32 - Math.max(0, actionButtons.count - 1) * footer.spacing)
-                        / Math.max(1, actionButtons.count))
-                    text: modelData.label
-                    iconName: modelData.icon || ""
-                    primary: modelData.primary === true
-                    // { enabled: false } greys an action that cannot work yet.
-                    enabled: modelData.enabled !== false
-                    onClicked: dlg.actionTriggered(modelData.label)
+            RowLayout {
+                id: footer
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 20
+                anchors.rightMargin: 20
+                spacing: 8
+                Text {
+                    objectName: "dialog-foot"
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    visible: dlg.foot.length > 0
+                    text: dlg.foot
+                    color: Theme.t3
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsSmall
+                    renderType: Theme.textRender
+                    elide: Text.ElideRight
+                }
+                Item { Layout.fillWidth: true; visible: dlg.foot.length === 0 }
+                Repeater {
+                    id: actionButtons
+                    model: dlg.actions
+                    delegate: VButton {
+                        required property var modelData
+                        Layout.maximumWidth: Math.max(0, (dlg.width - 32 - Math.max(0, actionButtons.count - 1) * footer.spacing)
+                            / Math.max(1, actionButtons.count))
+                        text: modelData.label
+                        iconName: modelData.icon || ""
+                        primary: modelData.primary === true
+                        enabled: modelData.enabled !== false
+                        onClicked: dlg.actionTriggered(modelData.label)
+                    }
                 }
             }
         }

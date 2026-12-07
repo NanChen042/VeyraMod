@@ -1745,18 +1745,28 @@ VPage {
             anchors.rightMargin: root.tab === "color" ? insp.border.width : 0
             spacing: 0
 
-            // .insp-tabs: flat segmented bar (no nested borders).
+            // .insp-tabs: clean flat studio tab strip with bottom accent underline.
             Rectangle {
                 Layout.fillWidth: true
-                Layout.margins: 8
-                implicitHeight: tabRow.implicitHeight + 6
-                radius: Theme.rCtl
-                color: Theme.card2
+                Layout.leftMargin: 10
+                Layout.rightMargin: 10
+                Layout.topMargin: 6
+                Layout.bottomMargin: 6
+                implicitHeight: tabRow.implicitHeight
+                color: "transparent"
                 border.width: 0
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: Theme.stroke
+                }
                 RowLayout {
                     id: tabRow
                     anchors.fill: parent
-                    anchors.margins: 3
+                    anchors.leftMargin: 2
+                    anchors.rightMargin: 2
                     spacing: 2
                     Repeater {
                         model: [
@@ -1766,28 +1776,43 @@ VPage {
                             { id: "audio", label: qsTr("声音") },
                             { id: "display", label: qsTr("显示") }
                         ]
-                        delegate: Rectangle {
+                        delegate: Item {
                             required property var modelData
                             readonly property bool active: root.tab === modelData.id
                             Layout.fillWidth: true
                             implicitWidth: tabLabel.implicitWidth + 10
-                            implicitHeight: Math.max(28, tabLabel.implicitHeight + 8)
-                            radius: 5
-                            color: active ? Theme.accent
-                                 : tabHover.hovered ? Theme.tint(0.06) : "transparent"
-                            border.width: 0
-                            Behavior on color { ColorAnimation { duration: Theme.d(180) } }
+                            implicitHeight: Math.max(32, tabLabel.implicitHeight + 12)
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.topMargin: 2
+                                anchors.bottomMargin: 4
+                                radius: 5
+                                color: tabHover.hovered && !parent.active ? Theme.tint(0.05) : "transparent"
+                                Behavior on color { ColorAnimation { duration: Theme.d(150) } }
+                            }
                             Text {
                                 id: tabLabel
-                                width: Math.max(1, parent.width - 6)
+                                width: Math.max(1, parent.width - 4)
                                 anchors.centerIn: parent
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.Wrap
                                 text: modelData.label
-                                color: parent.active ? Theme.accentInk : Theme.t2
+                                color: parent.active ? Theme.t1 : (tabHover.hovered ? Theme.t1 : Theme.t2)
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsBody
                                 font.weight: parent.active ? Font.DemiBold : Font.Medium
+                                renderType: Theme.textRender
+                            }
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.leftMargin: 8
+                                anchors.rightMargin: 8
+                                anchors.bottom: parent.bottom
+                                height: 2
+                                radius: 1
+                                color: Theme.accent
+                                visible: parent.active
                             }
                             HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: root.tab = modelData.id }
@@ -2748,7 +2773,7 @@ VPage {
                                 Layout.topMargin: 6
                                 label: qsTr("运动追踪（光流）与边缘保护")
                                 count: veyra.opticalFlowChoice === 1 ? 7 : 4
-                                expanded: true
+                                expanded: false
                                 VRow {
                                     label: qsTr("光流算法")
                                     hint: qsTr("补帧与画质增强共用 · 每帧只算一次")

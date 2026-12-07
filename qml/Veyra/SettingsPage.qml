@@ -74,8 +74,9 @@ VPage {
         anchors.bottomMargin: 14
         width: 196
         radius: Theme.rCard
-        color: Theme.card
-        border.width: 0
+        color: Theme.light ? "#FFFFFF" : Theme.card
+        border.width: Theme.light ? 1 : 0
+        border.color: Theme.stroke
 
         Flickable {
             id: navScroll
@@ -140,6 +141,7 @@ VPage {
                             font.family: Theme.fontUi
                             font.pixelSize: 13
                             font.weight: parent.parent.active ? Font.DemiBold : Font.Medium
+                            renderType: Theme.textRender
                         }
                     }
                     ToolTip.visible: navHover.hovered && navLabel.truncated
@@ -165,22 +167,27 @@ VPage {
         anchors.bottomMargin: 14
         radius: Theme.rCard
         color: Theme.card
-        border.width: 0
+        border.width: Theme.light ? 1 : 0
+        border.color: Theme.stroke
         clip: true
 
         Flickable {
             id: settingsBodyScroll
             anchors.fill: parent
+            contentWidth: width
             contentHeight: body.implicitHeight + 44
+            flickableDirection: Flickable.VerticalFlick
+            boundsBehavior: Flickable.StopAtBounds
             clip: true
             ScrollBar.vertical: VScrollBar { }
 
             ColumnLayout {
                 id: body
-                x: 26
-                y: 22
-                // .setbody section { max-width: 720px }
-                width: Math.min(parent.width - 52, 720)
+                x: 24
+                y: 20
+                // Strictly track the viewport width (clamped to 720px max) so no
+                // section or long text line can ever clip buttons off the right edge.
+                width: Math.max(1, Math.min(settingsBodyScroll.width - 48, 720))
                 spacing: 12
 
                 // --- 外观 ---
@@ -1521,6 +1528,7 @@ VPage {
                             }
                         }
                         DialogNote {
+                            visible: false // Virtual camera removed in VeyraMod
                             text: qsTr("直播建议开启 Veyra 虚拟摄像机，在 OBS 中添加「视频采集设备」，选择 Veyra Virtual Camera。")
                         }
                         VRow {
@@ -1947,13 +1955,15 @@ VPage {
                 ColumnLayout {
                     id: secAbout
                     Layout.fillWidth: true
+                    Layout.maximumWidth: body.width
                     spacing: 12
                     visible: root.section === "about"
                     RowLayout {
-                        spacing: 18
+                        Layout.fillWidth: true
+                        spacing: 16
                         Image {
-                            width: 72
-                            height: 52
+                            Layout.preferredWidth: 72
+                            Layout.preferredHeight: 52
                             source: Theme.logoImage
                             sourceSize.width: Math.ceil(72 * Math.max(2, Screen.devicePixelRatio || 1))
                             fillMode: Image.PreserveAspectFit
@@ -1961,19 +1971,24 @@ VPage {
                             mipmap: true
                         }
                         ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             spacing: 4
                             VH1 { text: "VeyraMod" }
                             Text {
+                                Layout.fillWidth: true
                                 text: qsTr("版本 ") + veyra.version
                                 color: Theme.t2
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsBody
                             }
                             Text {
+                                Layout.fillWidth: true
                                 text: qsTr("基于 Likely7/Veyra-NRVideo 与 liusihang/Veyra-LocalizationPlus 修改整合的 GPL-3.0 衍生版（无担保）")
                                 color: Theme.t3
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsSmall
+                                wrapMode: Text.WordWrap
                             }
                         }
                     }
@@ -2091,14 +2106,18 @@ VPage {
                         color: Theme.card2
                         clip: true
                         Flickable {
+                            id: diagScroll
                             anchors.fill: parent
                             anchors.margins: 10
+                            contentWidth: width
                             contentHeight: diagText.implicitHeight
+                            flickableDirection: Flickable.VerticalFlick
+                            boundsBehavior: Flickable.StopAtBounds
                             clip: true
                             ScrollBar.vertical: VScrollBar { }
                             Text {
                                 id: diagText
-                                width: parent.width
+                                width: diagScroll.width
                                 text: veyra.diagnosticsReport()
                                 color: Theme.t2
                                 font.family: Theme.fontMono

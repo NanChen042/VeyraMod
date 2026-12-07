@@ -78,6 +78,7 @@ Rectangle {
             font.pixelSize: btn.fontSize > 0 ? btn.fontSize : Theme.fsBody
             font.weight: btn.primary ? Font.DemiBold : Font.Medium
             font.variableAxes: btn.primary ? Theme.axesDemiBold : ({})
+            renderType: Theme.textRender
         }
         VIcon {
             visible: btn.trailingIcon.length > 0

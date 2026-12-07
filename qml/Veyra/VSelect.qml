@@ -17,12 +17,12 @@ Rectangle {
 
     implicitWidth: 150
     implicitHeight: compactLabel ? 30 : Math.max(30, valueLabel.implicitHeight + 8)
-    radius: 9
+    radius: Theme.rCtl
     // A disabled select reads as such (callers may still set their own opacity).
     opacity: enabled ? 1 : 0.4
-    color: hover.hovered ? Theme.tint(0.09) : Theme.tint(0.05)
+    color: Theme.light ? (hover.hovered ? "#F3F4F6" : "#FFFFFF") : (hover.hovered ? Theme.tint(0.09) : Theme.tint(0.05))
     border.width: 1
-    border.color: Theme.stroke
+    border.color: Theme.light ? Theme.stroke2 : Theme.stroke
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     function openMenu() { menu.openAt(sel, "down") }
     TapHandler { gesturePolicy: TapHandler.WithinBounds; longPressThreshold: 0; onTapped: sel.openMenu() }
@@ -54,6 +54,7 @@ Rectangle {
             font.family: Theme.fontUi
             font.pixelSize: Theme.fsBody
             font.weight: Font.Medium
+            renderType: Theme.textRender
             wrapMode: sel.compactLabel ? Text.NoWrap : Text.Wrap
             elide: sel.compactLabel ? Text.ElideRight : Text.ElideNone
         }
@@ -66,8 +67,8 @@ Rectangle {
 
     VMenu {
         id: menu
-        // Default to the enclosing VRow's label, as the design's sel(label, ...) does.
-        title: sel.title.length > 0 ? sel.title : K.rowLabel(sel)
+        // Keep select dropdowns clean without repeating the row label as a header.
+        title: sel.title
         items: sel.options.map(o => ({ label: o.label, checked: o.label === sel.value, disabled: o.disabled === true, danger: o.danger === true, gold: o.gold === true, note: o.note || "" }))
         onPicked: (i, o) => sel.picked(sel.options[i].id)
     }

@@ -17,29 +17,38 @@ Rectangle {
     property bool instantExpansion: false
     default property alias content: inner.data
 
-    implicitHeight: header.implicitHeight + (expanded ? inner.implicitHeight + 8 : 0)
-    radius: 9
-    color: Theme.tint(0.03)
+    implicitHeight: header.implicitHeight + (expanded ? inner.implicitHeight + 6 : 0) + 1
+    radius: 0
+    color: "transparent"
     clip: true
     Behavior on implicitHeight {
         enabled: !sub.instantExpansion
-        NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.springSoft }
+        NumberAnimation { duration: Theme.d(360); easing.bezierCurve: Theme.springSoft }
+    }
+
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: 1
+        color: Theme.stroke
     }
 
     ColumnLayout {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
+        anchors.topMargin: 1
         spacing: 0
 
         Item {
             id: header
             Layout.fillWidth: true
-            implicitHeight: Math.max(30, groupLabel.implicitHeight + 10)
+            implicitHeight: Math.max(32, groupLabel.implicitHeight + 10)
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
+                anchors.leftMargin: 2
+                anchors.rightMargin: 2
                 spacing: 8
                 Text {
                     Layout.fillWidth: true
@@ -47,9 +56,11 @@ Rectangle {
                     Layout.minimumWidth: 0
                     wrapMode: Text.Wrap
                     text: sub.label
-                    color: Theme.t2
+                    color: subHover.hovered ? Theme.t1 : Theme.t2
                     font.family: Theme.fontUi
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fsSmall
+                    font.weight: Font.Medium
+                    renderType: Theme.textRender
                 }
                 Text {
                     visible: sub.count > 0
@@ -57,15 +68,17 @@ Rectangle {
                     color: Theme.t3
                     font.family: Theme.fontUi
                     font.pixelSize: 11
+                    renderType: Theme.textRender
                 }
                 VIcon {
                     name: "down"
-                    color: Theme.t3
+                    size: 13
+                    color: subHover.hovered ? Theme.accent : Theme.t3
                     rotation: sub.expanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
+                    Behavior on rotation { NumberAnimation { duration: Theme.d(260); easing.bezierCurve: Theme.spring } }
                 }
             }
-            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: subHover; cursorShape: Qt.PointingHandCursor }
             function toggle() { sub.expanded = !sub.expanded }
             TapHandler { gesturePolicy: TapHandler.WithinBounds; longPressThreshold: 0; onTapped: header.toggle() }
             // Keyboard and screen readers, as VAccordion's header.
@@ -82,9 +95,9 @@ Rectangle {
         ColumnLayout {
             id: inner
             Layout.fillWidth: true
-            Layout.leftMargin: 10
-            Layout.rightMargin: 10
-            Layout.bottomMargin: 8
+            Layout.leftMargin: 2
+            Layout.rightMargin: 2
+            Layout.bottomMargin: 6
             spacing: 2
             visible: sub.expanded
         }

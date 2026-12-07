@@ -13,15 +13,21 @@ Item {
     // Narrow panels with a wide control (导出 输出设置): the hint runs under the
     // whole row instead of being squeezed beside the control.
     property bool hintBelow: false
+    // In narrow inspector panels (e.g. ProPage 348px drawer), long instructional
+    // paragraphs squeeze into 3-4 cramped lines beside controls. Collapse non-warning
+    // hints into a clean hover info icon beside the label while keeping warnings inline.
+    readonly property bool isWarningHint: hintColor === Theme.warn || hintColor === Theme.err
+    readonly property bool tooltipHint: width > 0 && width < 360 && hint.length > 0 && !isWarningHint
+    readonly property bool showInlineHint: hint.length > 0 && !tooltipHint
     // Width left for the label and hint beside the control.
     readonly property real textRoom: width - slot.visibleControlWidth - (value.length ? 52 : 0) - 12
-    readonly property bool stacked: width > 0 && textRoom < Math.min(170, labelMetrics.advanceWidth(label))
+    readonly property bool stacked: width > 0 && textRoom < Math.min(140, labelMetrics.advanceWidth(label) + (tooltipHint ? 18 : 0))
     // Longer translations widen the control; a long hint left beside it would be
     // squeezed into a narrow column, so it also runs under the row then.
-    readonly property bool hintUnder: hint.length > 0 && (hintBelow
+    readonly property bool hintUnder: showInlineHint && (hintBelow
         || (width > 0 && !stacked && textRoom < 160 && hintMetrics.advanceWidth(hint) > textRoom * 2))
     FontMetrics { id: labelMetrics; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody }
-    FontMetrics { id: hintMetrics; font.family: Theme.fontUi; font.pixelSize: 11 }
+    FontMetrics { id: hintMetrics; font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall }
     default property alias control: slot.data
     // The row's slider, when its control is one (typed values beside the number).
     readonly property Item valueSlider: {
@@ -41,6 +47,7 @@ Item {
         + (hintUnder ? belowHint.implicitHeight + 6 : 0)
     Layout.preferredHeight: implicitHeight
     Layout.fillWidth: true
+    Layout.minimumWidth: 0
     GridLayout {
         id: mainRow
         anchors.left: parent.left
@@ -59,13 +66,47 @@ Item {
             // and a layout with no filling child cannot grow, which left the control
             // beside the label instead of at the row's right edge.
             // Grow the row for long labels instead of hiding translated text.
-            Text { Layout.fillWidth: true; Layout.minimumWidth: 0; text: row.label; color: Theme.t2; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; wrapMode: Text.Wrap }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                spacing: 5
+                Text {
+                    Layout.fillWidth: !row.tooltipHint
+                    Layout.maximumWidth: row.tooltipHint ? Math.max(40, textColumn.width - 20) : 9999
+                    Layout.minimumWidth: 0
+                    text: row.label
+                    color: Theme.t1
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsBody
+                    font.weight: Font.Medium
+                    renderType: Theme.textRender
+                    wrapMode: Text.Wrap
+                }
+                Item {
+                    visible: row.tooltipHint
+                    implicitWidth: 15
+                    implicitHeight: 15
+                    VIcon {
+                        anchors.centerIn: parent
+                        name: "info"
+                        size: 13
+                        color: hintIconHover.hovered ? Theme.accent : Theme.t3
+                        opacity: hintIconHover.hovered ? 1.0 : 0.72
+                    }
+                    HoverHandler { id: hintIconHover; cursorShape: Qt.WhatsThisCursor }
+                    ToolTip.visible: hintIconHover.hovered
+                    ToolTip.delay: 120
+                    ToolTip.text: row.hint
+                }
+                Item { visible: row.tooltipHint; Layout.fillWidth: true }
+            }
             Text {
-                visible: row.hint.length > 0 && !row.hintUnder
+                visible: row.showInlineHint && !row.hintUnder
                 text: row.hint
                 color: row.hintColor
                 font.family: Theme.fontUi
-                font.pixelSize: 11
+                font.pixelSize: Theme.fsSmall
+                renderType: Theme.textRender
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
@@ -103,7 +144,8 @@ Item {
         text: row.hint
         color: row.hintColor
         font.family: Theme.fontUi
-        font.pixelSize: 11
+        font.pixelSize: Theme.fsSmall
+        renderType: Theme.textRender
         wrapMode: Text.WordWrap
     }
 }

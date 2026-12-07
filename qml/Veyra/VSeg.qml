@@ -12,7 +12,7 @@ Rectangle {
     implicitWidth: segRow.implicitWidth + 6
     implicitHeight: 30
     radius: Theme.rCtl
-    color: Theme.tint(0.05)
+    color: Theme.light ? "#EEF0F4" : Theme.tint(0.05)
     border.width: 1
     border.color: Theme.stroke
 
@@ -38,8 +38,8 @@ Rectangle {
         y: 3
         width: seg.currentItem ? seg.currentItem.width : 0
         height: 24
-        radius: 7
-        color: Theme.light ? Theme.card : Theme.card3
+        radius: 4
+        color: Theme.light ? "#FFFFFF" : Theme.card3
         Behavior on x { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
         Behavior on width { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
         // The drop shadow below is not drawn with software rendering (the
@@ -108,6 +108,7 @@ Rectangle {
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
                         font.weight: Font.Medium
+                        renderType: Theme.textRender
                     }
                 }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }

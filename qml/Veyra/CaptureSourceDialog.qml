@@ -76,7 +76,8 @@ DialogLayer {
         implicitHeight: showPoster ? (180 + 42) : 42
         radius: Theme.rCard
         color: showPoster ? Theme.videoBlack : Theme.card2
-        border.width: 0
+        border.width: Theme.light ? 1 : 0
+        border.color: Theme.stroke
         clip: true
         Image {
             id: capturePoster
@@ -315,7 +316,7 @@ DialogLayer {
         objectName: "capture-advanced-section"
         Layout.topMargin: 4
         title: qsTr("高级选项")
-        subtitle: qsTr("自定义分辨率、帧率覆盖、输入范围、设备缓冲、虚拟扬声器与位流")
+        subtitle: qsTr("自定义尺寸、范围、缓冲与驱动属性")
         open: captureDialog.advancedOpen
         onOpenChanged: captureDialog.advancedOpen = open
         VRow {
@@ -544,5 +545,9 @@ DialogLayer {
             lineHeight: 1.3
         }
     }
-    DialogNote { visible: veyra.captureStatus.length > 0 && !veyra.captureQueryTimedOut; text: veyra.captureStatus }
+    DialogNote {
+        visible: veyra.captureStatus.length > 0 && !veyra.captureQueryTimedOut
+                 && veyra.captureStatus.indexOf("先选择分辨率") < 0
+        text: veyra.captureStatus
+    }
 }

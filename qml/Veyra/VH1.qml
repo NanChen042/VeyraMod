@@ -5,4 +5,5 @@ Text {
     font.family: Theme.fontUi
     font.pixelSize: Theme.fsH1
     font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+    renderType: Theme.textRender
 }
