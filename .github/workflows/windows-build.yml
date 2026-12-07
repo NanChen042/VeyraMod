@@ -1,16 +1,26 @@
-name: Windows build (reproducible)
+name: VeyraMod Windows Build & Release
 
-# Builds veyra_qml_ui.exe and the virtual camera on a clean GitHub-hosted
+# Builds VeyraMod (veyra_qml_ui.exe + QML UI + shaders) on a clean GitHub-hosted
 # runner. Every dependency is fetched from its upstream source at a pinned
 # commit (see scripts/ci/fetch-sdks.ps1); FFmpeg 9.0.2 is built from source by
 # vcpkg at this repository's builtin-baseline with scripts/ffmpeg/*.patch.
-# Outputs: a portable zip without proprietary runtime DLLs, SHA256SUMS and,
-# outside pull requests, a signed build-provenance attestation so users can
-# check that a download came from this workflow:
-#   gh attestation verify <zip> -R Likely7/Veyra-NRVideo
+#
+# Outputs:
+#   1. VeyraMod-<ver>-win64-portable.zip      (Full portable core without proprietary GPU DLLs)
+#   2. VeyraMod-<ver>-win64-update-patch.zip  (~10 MB incremental update patch: exe + qml + shaders)
+#   3. SHA256SUMS.txt + signed build-provenance attestation:
+#        gh attestation verify <zip> -R NanChen042/VeyraMod
+#
+# Pushing any v* tag (e.g. v2.2.4-mod.1) automatically creates a Draft GitHub Release
+# with both packages and SHA256SUMS.txt attached.
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional version label for package filenames (e.g. v2.2.4-mod.1)'
+        required: false
+        default: ''
   push:
     # Branch pushes run only when the CI files change; version tags always run
     # (GitHub does not apply path filters to tag pushes).
@@ -41,7 +51,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 300
     permissions:
-      contents: read
+      contents: write
       id-token: write
       attestations: write
     defaults:
@@ -161,18 +171,38 @@ jobs:
           $shaders = ninja -C C:\b -t targets all | ForEach-Object { ($_ -split ':')[0] } | Where-Object { $_ -match '^veyra_shader_' } | Sort-Object -Unique
           if ($shaders) { cmake --build C:\b --parallel --target @shaders }
 
-      - name: Stage portable package
+      - name: Stage portable & incremental update packages
         run: |
-          $name = "Veyra-$($env:GITHUB_SHA.Substring(0, 10))-win64-ci-no-gpu-runtimes"
-          $stage = "C:\out\$name"
-          New-Item -ItemType Directory -Force $stage, "$stage\qml", "$stage\licenses" | Out-Null
+          $tagLabel = if ($env:GITHUB_REF -like 'refs/tags/*') {
+            $env:GITHUB_REF.Substring('refs/tags/'.Length)
+          } elseif ('${{ inputs.release_tag }}'.Trim().Length -gt 0) {
+            '${{ inputs.release_tag }}'.Trim()
+          } else {
+            $env:GITHUB_SHA.Substring(0, 10)
+          }
+          $fullName = "VeyraMod-$tagLabel-win64-portable"
+          $patchName = "VeyraMod-$tagLabel-win64-update-patch"
+          $stage = "C:\out\$fullName"
+          $patchStage = "C:\out\patch-stage"
+          New-Item -ItemType Directory -Force $stage, "$stage\qml", "$stage\licenses", $patchStage, "$patchStage\qml" | Out-Null
+
           Copy-Item C:\b\veyra_qml_ui.exe $stage
+          Copy-Item C:\b\veyra_qml_ui.exe $patchStage
+          if (Test-Path C:\b\veyra_frame_analyzer.exe) {
+            Copy-Item C:\b\veyra_frame_analyzer.exe $stage
+            Copy-Item C:\b\veyra_frame_analyzer.exe $patchStage
+          }
           Copy-Item C:\b\qml\Veyra "$stage\qml\Veyra" -Recurse
+          Copy-Item C:\b\qml\Veyra "$patchStage\qml\Veyra" -Recurse
+
           $shaderRoot = (Resolve-Path C:\b\shaders).Path
           Get-ChildItem $shaderRoot -Recurse -Filter *.dxil | ForEach-Object {
-            $dst = Join-Path "$stage\shaders" $_.FullName.Substring($shaderRoot.Length + 1)
-            New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
-            Copy-Item $_.FullName $dst
+            $rel = $_.FullName.Substring($shaderRoot.Length + 1)
+            foreach ($rootDir in $stage, $patchStage) {
+              $dst = Join-Path "$rootDir\shaders" $rel
+              New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
+              Copy-Item $_.FullName $dst
+            }
           }
           # 64-bit module + setup in C:\b\virtualcam, 32-bit module from the x86 ExternalProject.
           New-Item -ItemType Directory -Force "$stage\virtualcam" | Out-Null
@@ -205,30 +235,47 @@ jobs:
             }
           }
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" $stage
-          foreach ($f in 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README_EN.md') { Copy-Item $f $stage }
+          foreach ($f in 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README_EN.md') {
+            if (Test-Path $f) { Copy-Item $f $stage }
+          }
+          foreach ($f in 'LICENSE', 'THIRD_PARTY_NOTICES.md') {
+            if (Test-Path $f) { Copy-Item $f $patchStage }
+          }
           @'
-          Veyra Windows CI build for development testing.
-          The official release packages are on the project's GitHub Releases page.
-          DLSS, XeSS and other proprietary GPU runtimes, RIFE models, and optional audio packages are absent.
-          '@ | Set-Content -Encoding utf8 "$stage\CI-BUILD.txt"
+          VeyraMod (__TAG__) - GPL-3.0 Customized Derivative Build
+          Repository: https://github.com/NanChen042/VeyraMod
+          Based on Likely7/Veyra-NRVideo and liusihang/Veyra-LocalizationPlus.
+
+          - Full portable ZIP: extract to a new folder for first-time installation.
+          - Update patch ZIP: extract directly over an existing Veyra / VeyraMod folder to update
+            veyra_qml_ui.exe, qml/Veyra, and shaders while keeping all user data, runtime/, and GameSub/.
+          - Proprietary GPU runtimes (DLSS / XeSS) are excluded from clean-room CI builds.
+          '@.Replace('__TAG__', $tagLabel) | Set-Content -Encoding utf8 "$stage\RELEASE-NOTE.txt"
           Copy-Item licenses\* "$stage\licenses" -Recurse
           Copy-Item C:\v\installed\x64-windows\share\ffmpeg\copyright "$stage\licenses\FFMPEG-COPYRIGHT.txt"
           Copy-Item C:\v\installed\x64-windows\share\dav1d\copyright "$stage\licenses\DAV1D-COPYRIGHT.txt"
           Copy-Item C:\v\installed\x64-windows-static\share\libass\copyright "$stage\licenses\LIBASS-COPYRIGHT.txt"
           Copy-Item (Join-Path $env:DOVI_SOURCE 'LICENSE') "$stage\licenses\LIBDOVI-LICENSE.txt"
-          [ordered]@{
+          $buildInfo = [ordered]@{
+            product = 'VeyraMod'; versionTag = $tagLabel
             commit = $env:GITHUB_SHA; runId = $env:GITHUB_RUN_ID; runner = "$env:ImageOS $env:ImageVersion"
             msvc = $env:VCToolsVersion; windowsSdk = $env:WindowsSDKVersion; qt = $env:QT_VERSION
             vcpkgCommit = $env:VCPKG_COMMIT; vcpkgPackages = (Get-Content C:\vcpkg-list.txt)
             sdks = (Get-Content C:\sdk-manifest.json -Raw | ConvertFrom-Json)
-            notIncluded = 'Proprietary GPU runtimes (runtime/, runtime_local/), BGM, VB-CABLE package'
-          } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$stage\BUILD-INFO.json"
-          Compress-Archive -Path $stage -DestinationPath "C:\out\$name.zip"
-          Get-ChildItem C:\out\*.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
-            Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
+            notIncluded = 'Proprietary GPU runtimes (runtime/, runtime_local/), GameSub database, BGM, VB-CABLE package'
+          } | ConvertTo-Json -Depth 6
+          $buildInfo | Set-Content -Encoding utf8 "$stage\BUILD-INFO.json"
+          $buildInfo | Set-Content -Encoding utf8 "$patchStage\BUILD-INFO.json"
+
+          Compress-Archive -Path $stage -DestinationPath "C:\out\$fullName.zip"
+          Compress-Archive -Path "$patchStage\*" -DestinationPath "C:\out\$patchName.zip"
+          Get-ChildItem C:\out\*.zip | Sort-Object Name | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name
+          } | Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
           Write-Host '--- SHA256SUMS.txt'; Get-Content C:\out\SHA256SUMS.txt | Write-Host
           Write-Host "veyra_qml_ui.exe  $((Get-FileHash "$stage\veyra_qml_ui.exe").Hash.ToLowerInvariant())"
           "STAGE=$stage" >> $env:GITHUB_ENV
+          "RELEASE_TAG=$tagLabel" >> $env:GITHUB_ENV
 
       - name: Microsoft Defender scan
         run: |
@@ -240,7 +287,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: veyra-windows-ci-no-gpu-runtimes
+          name: veyramod-windows-packages
           path: |
             C:\out\*.zip
             C:\out\SHA256SUMS.txt
@@ -252,3 +299,35 @@ jobs:
           subject-path: |
             C:\out\*.zip
             ${{ env.STAGE }}\veyra_qml_ui.exe
+
+      - name: Create Draft GitHub Release (on v* tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          $notes = @'
+          ## VeyraMod __TAG__
+
+          基于 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (v2.2.4) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) 修改整合的 **GNU GPL v3.0** 自定义衍生版。
+
+          ### 下载说明（按需选择其一）
+          - **老用户 / 已有原版运行库（推荐）**：下载 `VeyraMod-__TAG__-win64-update-patch.zip`（约 10 MB），直接解压覆盖到现有 Veyra / VeyraMod 目录即可；所有个人配置、画质预设、`runtime/` 显卡运行库与 `GameSub/` 字幕库均无损保留。
+          - **首次全新安装**：下载 `VeyraMod-__TAG__-win64-portable.zip`，解压后运行 `veyra_qml_ui.exe`（开源 CI 构建不含闭源第三方 GPU 运行库，可选组件可在软件内按需下载）。
+
+          ### 校验与开源许可
+          - 文件哈希见附件 `SHA256SUMS.txt`，支持 `gh attestation verify` 校验构建溯源。
+          - 图标采用官方 Phosphor Icons v2.1.1 (MIT)，详见 `THIRD_PARTY_NOTICES.md`。
+          '@.Replace('__TAG__', $tag)
+          $notesFile = "C:\out\RELEASE_NOTES.md"
+          $notes | Set-Content -Encoding utf8 $notesFile
+          $files = @(Get-ChildItem C:\out\*.zip | ForEach-Object FullName) + @("C:\out\SHA256SUMS.txt")
+          $PSNativeCommandUseErrorActionPreference = $false
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          $exists = ($LASTEXITCODE -eq 0)
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($exists) {
+            gh release upload $tag @files --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create $tag @files --draft --title "VeyraMod $tag" --notes-file $notesFile --repo $env:GITHUB_REPOSITORY
+          }
