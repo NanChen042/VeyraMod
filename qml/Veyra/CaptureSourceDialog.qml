@@ -16,11 +16,11 @@ DialogLayer {
     title: qsTr("采集卡")
     sub: qsTr("选择设备与信号格式后直接连接")
     dialogWidth: 640
-    dialogHeight: 590
+    dialogHeight: 642
     foot: qsTr("请关闭其他占用同一采集卡的软件")
     actions: [
         { label: captureDialog.live ? qsTr("断开") : qsTr("取消") },
-        { label: qsTr("连接并开始"), primary: true, icon: "play" }
+        { label: qsTr("连接并开始"), primary: true, icon: "playfill" }
     ]
     onActionTriggered: label => {
         if (onboardingActive) return

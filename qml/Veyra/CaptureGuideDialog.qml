@@ -42,12 +42,7 @@ Popup {
                 anchors.leftMargin: 24
                 anchors.rightMargin: 20
                 spacing: 10
-                Rectangle {
-                    implicitWidth: 34; implicitHeight: 34; radius: 8
-                    color: Theme.accentSoft
-                    border.width: 1; border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.18 : 0.24)
-                    VIcon { anchors.centerIn: parent; name: "info_fill"; size: 18; color: Theme.accent }
-                }
+                VIcon { name: "info_fill"; size: 20; color: Theme.accent }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2

@@ -88,7 +88,7 @@ Rectangle {
     property bool compactHeader: false
     property bool bypassed: false
 
-    readonly property int headerHeight: compactHeader ? 44 : 48
+    readonly property int headerHeight: compactHeader ? 42 : 46
     readonly property int bodyTopGap: 4
     implicitHeight: headerHeight + (open ? body.implicitHeight + bodyTopGap + body.Layout.bottomMargin : 0)
     radius: 10
@@ -131,7 +131,7 @@ Rectangle {
                 VIcon {
                     visible: !leadingTools.visible && acc.glyph.length > 0
                     name: acc.glyph
-                    size: 16
+                    size: 15
                     color: (acc.enabledSwitch && acc.on && !acc.bypassed) ? Theme.accent : Theme.t2
                 }
 
@@ -139,7 +139,7 @@ Rectangle {
                     id: headerText
                     Layout.minimumWidth: 0
                     Layout.fillWidth: true
-                    spacing: 1
+                    spacing: 2
                     Text {
                         id: accTitleText
                         Layout.fillWidth: true
@@ -147,7 +147,7 @@ Rectangle {
                         color: acc.bypassed ? Theme.t2 : Theme.t1
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
-                        font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                        font.weight: Font.Medium
                         renderType: Theme.textRender
                         Layout.minimumWidth: 0
                         elide: Text.ElideRight
@@ -159,7 +159,7 @@ Rectangle {
                         text: acc.summary
                         color: Theme.t3
                         font.family: Theme.fontUi
-                        font.pixelSize: Theme.fsSmall
+                        font.pixelSize: 11
                         renderType: Theme.textRender
                         Layout.minimumWidth: 0
                         elide: Text.ElideRight

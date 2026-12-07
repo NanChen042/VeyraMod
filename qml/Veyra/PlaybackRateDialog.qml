@@ -43,12 +43,7 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Rectangle {
-                implicitWidth: 34; implicitHeight: 34; radius: 8
-                color: Theme.accentSoft
-                border.width: 1; border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.18 : 0.24)
-                VIcon { anchors.centerIn: parent; name: "gauge_fill"; size: 18; color: Theme.accent }
-            }
+            VIcon { name: "gauge_fill"; size: 20; color: Theme.accent }
             Text { Layout.fillWidth: true; text: qsTr("自定义播放速度"); color: Theme.t1; font.family: Theme.fontUi; font.pixelSize: Theme.fsH2; font.weight: Font.DemiBold; renderType: Theme.textRender }
             VButton { icon: true; iconName: "x"; ghost: true; tip: qsTr("关闭"); onClicked: dialog.close() }
         }

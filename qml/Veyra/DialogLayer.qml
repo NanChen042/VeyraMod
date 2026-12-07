@@ -201,23 +201,19 @@ Rectangle {
                 anchors.leftMargin: 24
                 anchors.rightMargin: 20
                 spacing: 10
-                Rectangle {
-                    visible: dlg.glyph.length > 0
-                    implicitWidth: 34
-                    implicitHeight: 34
-                    radius: 8
-                    color: Theme.accentSoft
-                    border.width: 1
-                    border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.18 : 0.24)
-                    VIcon {
-                        id: dlgHeaderIcon
-                        anchors.centerIn: parent
-                        readonly property string fillCandidate: dlg.glyph + "_fill"
-                        name: dlgHeaderIcon.hasFill ? fillCandidate : dlg.glyph
-                        readonly property bool hasFill: ["video","info","list","gauge","music","monitor","cast","trash","settings","import","activity","cc","layers","plus"].indexOf(dlg.glyph) >= 0
-                        size: 18
-                        color: Theme.accent
-                    }
+                CaptureCardIcon {
+                    visible: dlg.glyph === "video"
+                    size: 34
+                    live: false
+                }
+                VIcon {
+                    id: dlgHeaderIcon
+                    visible: dlg.glyph.length > 0 && dlg.glyph !== "video"
+                    readonly property string fillCandidate: dlg.glyph + "_fill"
+                    name: dlgHeaderIcon.hasFill ? fillCandidate : dlg.glyph
+                    readonly property bool hasFill: ["video","info","list","gauge","music","monitor","cast","trash","settings","import","activity","cc","layers","plus","folder"].indexOf(dlg.glyph) >= 0
+                    size: 20
+                    color: Theme.accent
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
