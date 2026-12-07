@@ -59,16 +59,57 @@ VPage {
         anchors.top: parent.top
         height: root.pictureHeight
         radius: Theme.rWindow
-        color: Theme.videoBlack
+        // Use active Light/Dusk/Classic theme surface when empty; pure black only when playing video.
+        color: veyra.hasSource ? Theme.videoBlack : "transparent"
         clip: true
 
-        Text { renderType: Theme.textRender;
+        ColumnLayout {
             anchors.centerIn: parent
             visible: stageTap.enabled
-            text: qsTr("点击画面选择片源")
-            color: Theme.t3
-            font.family: Theme.fontUi
-            font.pixelSize: Theme.fsH3
+            spacing: 12
+            CaptureCardIcon {
+                Layout.alignment: Qt.AlignHCenter
+                size: 52
+                live: false
+            }
+            ColumnLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 4
+                Text {
+                    renderType: Theme.textRender
+                    Layout.alignment: Qt.AlignHCenter
+                    text: qsTr("尚未打开片源")
+                    color: Theme.t1
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsH2
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    renderType: Theme.textRender
+                    Layout.alignment: Qt.AlignHCenter
+                    text: qsTr("点击任意处选择片源，或直接连接采集卡与本地视频")
+                    color: Theme.t3
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsSmall
+                }
+            }
+            RowLayout {
+                id: emptyActionRow
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 4
+                spacing: 10
+                VButton {
+                    primary: true
+                    iconName: "playfill"
+                    text: qsTr("连接采集卡")
+                    onClicked: veyra.openCaptureDialog()
+                }
+                VButton {
+                    iconName: "folder"
+                    text: qsTr("打开视频…")
+                    onClicked: veyra.openFileDialog()
+                }
+            }
         }
         // Nothing open: a click on the empty picture opens the source menu where it
         // was clicked (the same menu as the professional page's 片源 button).
@@ -77,6 +118,8 @@ VPage {
             id: stageTap
             enabled: !veyra.hasSource && veyra.liveOpeningText.length === 0
             onTapped: eventPoint => {
+                const pt = emptyActionRow.mapFromItem(stage, eventPoint.position.x, eventPoint.position.y)
+                if (emptyActionRow.contains(pt)) return
                 menuAnchor.x = eventPoint.position.x
                 menuAnchor.y = eventPoint.position.y
                 sourceMenu.openAt(menuAnchor, "at")

@@ -128,3 +128,4 @@ VideoHudHost 1.0 VideoHudHost.qml
 VCollapsibleSection 1.0 VCollapsibleSection.qml
 VLoading 1.0 VLoading.qml
 VToolTip 1.0 VToolTip.qml
+CaptureCardIcon 1.0 CaptureCardIcon.qml

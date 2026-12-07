@@ -246,62 +246,11 @@ VPage {
                     anchors.rightMargin: 16
                     spacing: 14
 
-                    // Layered glass-tinted studio icon squircle with hardware signal indicator
-                    Item {
-                        implicitWidth: root.compact ? 40 : 46
-                        implicitHeight: root.compact ? 40 : 46
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 12
-                            gradient: Gradient {
-                                GradientStop {
-                                    position: 0.0
-                                    color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b,
-                                                   Theme.light ? 0.16 : 0.24)
-                                }
-                                GradientStop {
-                                    position: 1.0
-                                    color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b,
-                                                   Theme.light ? 0.06 : 0.08)
-                                }
-                            }
-                            border.width: 1
-                            border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b,
-                                                  heroHover.hovered ? (Theme.light ? 0.36 : 0.48)
-                                                                    : (Theme.light ? 0.18 : 0.26))
-                            Behavior on border.color { ColorAnimation { duration: Theme.d(180) } }
-                            // Subtle top inner sheen for dimensional studio finish
-                            Rectangle {
-                                anchors.top: parent.top
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.topMargin: 1
-                                anchors.leftMargin: 8
-                                anchors.rightMargin: 8
-                                height: 1
-                                color: Qt.rgba(1, 1, 1, Theme.light ? 0.65 : 0.18)
-                            }
-                            VIcon {
-                                anchors.centerIn: parent
-                                name: "video_fill"
-                                size: root.compact ? 20 : 22
-                                color: Theme.accent
-                            }
-                        }
-                        // Live / ready hardware signal dot tucked at top-right corner
-                        Rectangle {
-                            width: 10
-                            height: 10
-                            radius: 5
-                            anchors.top: parent.top
-                            anchors.right: parent.right
-                            anchors.topMargin: -2
-                            anchors.rightMargin: -2
-                            color: veyra.hasCaptureSession ? Theme.ok : Theme.accent
-                            border.width: 2
-                            border.color: captureHeroCard.color
-                            opacity: veyra.hasCaptureSession ? 1.0 : 0.85
-                        }
+                    // Bespoke standalone HDMI capture card hardware illustration (no outer box/border)
+                    CaptureCardIcon {
+                        size: root.compact ? 42 : 48
+                        live: veyra.hasCaptureSession
+                        hovered: heroHover.hovered
                     }
 
                     ColumnLayout {
@@ -394,21 +343,13 @@ VPage {
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 12
+                            anchors.leftMargin: 14
                             anchors.rightMargin: 12
-                            spacing: 10
-                            Rectangle {
-                                implicitWidth: 34
-                                implicitHeight: 34
-                                radius: 9
-                                color: cardHover.hovered ? Theme.accentSoft : Theme.tint(Theme.light ? 0.05 : 0.07)
-                                Behavior on color { ColorAnimation { duration: Theme.d(160) } }
-                                VIcon {
-                                    anchors.centerIn: parent
-                                    name: srcCard.modelData.glyph
-                                    size: 16
-                                    color: cardHover.hovered ? Theme.accent : Theme.t2
-                                }
+                            spacing: 12
+                            VIcon {
+                                name: srcCard.modelData.glyph
+                                size: 20
+                                color: cardHover.hovered ? Theme.accent : Theme.t2
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true

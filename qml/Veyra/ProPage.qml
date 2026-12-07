@@ -2914,10 +2914,11 @@ VPage {
                 Layout.fillWidth: true
                 Layout.margins: insp.height < 240 ? 6 : 10
                 spacing: 8
-                VDot { Layout.alignment: Qt.AlignTop; Layout.topMargin: 5; off: !veyra.running; warn: veyra.captureRecovering; err: veyra.failed }
+                VDot { Layout.alignment: Qt.AlignVCenter; off: !veyra.running; warn: veyra.captureRecovering; err: veyra.failed }
                 Text { renderType: Theme.textRender;
                     id: inspectorStatus
                     objectName: "pro-inspector-status"
+                    Layout.alignment: Qt.AlignVCenter
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     text: veyra.statusText
@@ -2933,7 +2934,7 @@ VPage {
                 }
                 VButton {
                     objectName: "pro-reset-current-page"
-                    Layout.alignment: Qt.AlignTop
+                    Layout.alignment: Qt.AlignVCenter
                     ghost: true
                     text: qsTr("全部还原")
                     tip: qsTr("还原画质、补帧与色彩设置")

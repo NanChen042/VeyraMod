@@ -29,7 +29,7 @@ Window {
     visible: !test.portableUpdateProbe
     // The software scene graph cannot draw the Shape background. Keep the native
     // window opaque as well, including while its first frame is being produced.
-    color: typeof vySoftwareUi !== "undefined" && vySoftwareUi ? (cinema ? Theme.videoBlack : Theme.bgOuter) : "transparent"
+    color: typeof vySoftwareUi !== "undefined" && vySoftwareUi ? ((cinema && veyra.hasSource) ? Theme.videoBlack : Theme.bgOuter) : "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
     title: "VeyraMod " + veyra.version
 
@@ -177,8 +177,8 @@ Window {
     VBackdrop {
         id: backdrop
         anchors.fill: parent
-        visible: !root.cinema
-        strokeColor: root.cinema ? "transparent" : Theme.stroke
+        visible: !(root.cinema && veyra.hasSource)
+        strokeColor: (root.cinema && veyra.hasSource) ? "transparent" : Theme.stroke
     }
 
     // Below the fullscreen quick-adjust panels. In normal windows the same
