@@ -100,22 +100,22 @@ Item {
         id: card
         // Cut out of the native video window (main.cpp syncVideoCovers).
         objectName: "videoCover"
-        property real coverRadius: 16
+        property real coverRadius: 10
         anchors.centerIn: parent
         width: Math.min(box.cardWidth, box.width - 32)
-        height: col.implicitHeight + 32
-        radius: 16
+        height: col.implicitHeight + 44
+        radius: 10
         color: Theme.dialog
         border.width: 1
         border.color: Theme.stroke2
         opacity: box.shown ? 1 : 0
         // As for the box: Tab skips hidden buttons, so not one frame into the fade.
         visible: box.shown || opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
-        property real motionS: box.shown ? 1 : 0.9
-        property real motionDy: box.shown ? 0 : 14
-        Behavior on motionS { NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring } }
-        Behavior on motionDy { NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring } }
+        Behavior on opacity { NumberAnimation { duration: Theme.d(160) } }
+        property real motionS: box.shown ? 1 : 0.96
+        property real motionDy: box.shown ? 0 : 8
+        Behavior on motionS { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+        Behavior on motionDy { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
         transform: [
             Scale { origin.x: card.width / 2; origin.y: card.height / 2; xScale: card.motionS; yScale: card.motionS },
             Translate { y: card.motionDy }
@@ -128,16 +128,14 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 16
+            anchors.leftMargin: 24
+            anchors.rightMargin: 24
+            anchors.topMargin: 22
             spacing: 14
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 12
-                Rectangle {
-                    implicitWidth: 34; implicitHeight: 34; radius: 10
-                    color: Theme.tint(0.06)
-                    VIcon { anchors.centerIn: parent; name: box.glyph }
-                }
+                spacing: 10
+                VIcon { name: box.glyph; size: 18; color: Theme.accent }
                 Text {
                     Layout.fillWidth: true
                     text: box.title
@@ -145,6 +143,7 @@ Item {
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsH2
                     font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+                    renderType: Theme.textRender
                     wrapMode: Text.WordWrap
                 }
             }
@@ -155,8 +154,9 @@ Item {
                 color: Theme.t2
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsBody
+                renderType: Theme.textRender
                 wrapMode: Text.WordWrap
-                lineHeight: 1.3
+                lineHeight: 1.45
             }
             ColumnLayout {
                 id: extraCol

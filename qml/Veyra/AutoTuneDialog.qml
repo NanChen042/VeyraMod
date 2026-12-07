@@ -12,7 +12,7 @@ DialogLayer {
     id: dlg
     objectName: "autotune-dialog"
     key: "autotune"
-    glyph: "sparkles"
+    glyph: "gauge"
     title: qsTr("自动配置")
     sub: qsTr("实际跑几套补帧方案，按帧率、1% low、过期帧和显卡占用给出结果")
     dialogWidth: 660
@@ -302,7 +302,7 @@ DialogLayer {
             current: String(dlg.game)
             onPicked: id => dlg.game = Number(id)
         }
-        Text {
+        Text { renderType: Theme.textRender;
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: dlg.liveSource ? qsTr("决定去除重复帧的方式：稳定 30 帧用固定 60→30，会掉帧用智能兼容，60 帧关闭，不确定用自动识别")
@@ -340,7 +340,7 @@ DialogLayer {
             current: String(dlg.lengthIndex)
             onPicked: id => dlg.lengthIndex = Number(id)
         }
-        Text {
+        Text { renderType: Theme.textRender;
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: qsTr("将测试 %1 套方案，约 %2 分钟。测试时请保持游戏在动（不要停在菜单），结束后自动恢复你原来的设置。")
@@ -356,7 +356,7 @@ DialogLayer {
         visible: dlg.phase === "running"
         Layout.fillWidth: true
         spacing: 8
-        Text {
+        Text { renderType: Theme.textRender;
             Layout.fillWidth: true
             text: dlg.current >= 0 && dlg.current < dlg.candidates.length
                   ? qsTr("正在测试第 %1 / %2 套：%3").arg(dlg.current + 1).arg(dlg.candidates.length).arg(dlg.candidates[dlg.current].name) : ""
@@ -374,7 +374,7 @@ DialogLayer {
             }
         }
         Timer { id: progressClock; property double now: Date.now(); interval: 250; repeat: true; running: dlg.phase === "running"; onTriggered: now = Date.now() }
-        Text {
+        Text { renderType: Theme.textRender;
             Layout.fillWidth: true
             text: dlg.sampleStarted > 0 ? qsTr("实时：%1 fps · 1% low %2 · 显卡 %3%").arg(veyra.submitFps.toFixed(1))
                                               .arg(veyra.submitLowFps > 0 ? veyra.submitLowFps.toFixed(1) : "—").arg(Math.round(veyra.gpuUtilization))
@@ -382,7 +382,7 @@ DialogLayer {
             color: Theme.t2
             font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
         }
-        Text {
+        Text { renderType: Theme.textRender;
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: qsTr("请保持游戏画面在动。“跳过这一套”只跳过当前方案；“停止测试”会恢复原设置。")
@@ -418,7 +418,7 @@ DialogLayer {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 6
-                        Text {
+                        Text { renderType: Theme.textRender;
                             text: row.modelData.name
                             color: Theme.t1
                             font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; font.weight: Font.DemiBold
@@ -447,7 +447,7 @@ DialogLayer {
                             onClicked: dlg.saveResult(row.modelData)
                         }
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         visible: row.modelData.fps !== undefined
@@ -458,7 +458,7 @@ DialogLayer {
                         color: Theme.t1
                         font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         visible: row.modelData.fps !== undefined
@@ -468,7 +468,7 @@ DialogLayer {
                         color: Theme.t2
                         font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         visible: row.modelData.overload === true || row.modelData.userSkipped === true || row.modelData.fps === undefined

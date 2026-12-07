@@ -139,7 +139,7 @@ Rectangle {
             Layout.preferredHeight: 20
             spacing: 10
 
-            Text {
+            Text { renderType: Theme.textRender;
                 text: veyra.positionText
                 color: Theme.t2
                 font.family: Theme.fontMono
@@ -274,7 +274,7 @@ Rectangle {
                                 ? "image://veyra-thumb/" + veyra.thumbnailGeneration + "/" + (seekArea.thumbnailBucket * 2000)
                                 : ""
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         anchors.centerIn: previewFrame
                         visible: !veyra.liveTimeshift.available && (previewFrame.status === Image.Loading || previewFrame.status === Image.Error)
                         text: previewFrame.status === Image.Loading ? qsTr("加载中") : qsTr("预览不可用")
@@ -282,7 +282,7 @@ Rectangle {
                         font.family: Theme.fontUi
                         font.pixelSize: 11
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
@@ -347,7 +347,7 @@ Rectangle {
                 }
             }
 
-            Text {
+            Text { renderType: Theme.textRender;
                 text: veyra.durationText
                 visible: !veyra.liveTimeshift.available
                 color: Theme.t3
@@ -362,7 +362,7 @@ Rectangle {
                 implicitHeight: 20
                 radius: 10
                 color: liveRetHover.hovered ? Theme.accent : Theme.accentSoft
-                Text {
+                Text { renderType: Theme.textRender;
                     id: liveReturnLabel
                     anchors.centerIn: parent
                     text: qsTr("回到直播")
@@ -482,7 +482,7 @@ Rectangle {
                         opacity: showPct ? 1 : 0
                         visible: opacity > 0.01
                         Behavior on opacity { NumberAnimation { duration: Theme.d(130) } }
-                        Text {
+                        Text { renderType: Theme.textRender;
                             id: volPctText
                             anchors.centerIn: parent
                             text: Math.round(veyra.volume * 100) + "%"
@@ -569,7 +569,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     spacing: 6
-                    Text {
+                    Text { renderType: Theme.textRender;
                         id: titleText
                         Layout.fillWidth: false
                         Layout.maximumWidth: Math.max(80, parent.width - (specText.visible ? Math.min(specText.implicitWidth, 160) + 12 : 0))
@@ -581,7 +581,7 @@ Rectangle {
                         font.variableAxes: Theme.axesDemiBold
                         elide: Text.ElideRight
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         id: specText
                         visible: bar.width >= 760 && veyra.sourceSummary.length > 0
                         Layout.maximumWidth: 160
@@ -622,7 +622,7 @@ Rectangle {
                             width: 6; height: 6; radius: 3
                             color: veyra.failed ? Theme.err : veyra.captureRecovering ? Theme.warn : Theme.ok
                         }
-                        Text {
+                        Text { renderType: Theme.textRender;
                             id: presetLabel
                             Layout.maximumWidth: bar.compact ? 56 : 84
                             text: veyra.currentPresetName.length > 0 ? veyra.currentPresetName : qsTr("预设")

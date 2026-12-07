@@ -156,7 +156,7 @@ Popup {
             visible: parent.activeFocus
         }
     }
-    component CopyText: Text {
+    component CopyText: Text { renderType: Theme.textRender;
         color: Theme.t2
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsBody
@@ -178,7 +178,7 @@ Popup {
                 radius: 4
                 color: Theme.card3
                 opacity: repeated ? 0.5 : 1
-                Text {
+                Text { renderType: Theme.textRender;
                     anchors.centerIn: parent
                     text: modelData
                     color: Theme.accent
@@ -299,7 +299,7 @@ Popup {
                 rowSpacing: tip.compact ? 3 : 5
                 columnSpacing: 5
 
-                Text {
+                Text { renderType: Theme.textRender;
                     Layout.row: 0
                     Layout.column: 0
                     Layout.columnSpan: tip.compact ? 1 : 3

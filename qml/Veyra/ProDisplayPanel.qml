@@ -309,7 +309,7 @@ ColumnLayout {
                     }
                     // 一键按片源选档（自定义）：用片源自带的峰值 / 平均亮度
                     // 决定档位与强度，界面只解释理由，不做测量。
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         text: qsTr("曲线作用于 HDR10 或 scRGB 输出，也适用于 RTX Video HDR 转换后的画面。低亮度画面可能不会触及高光阈值。")
                         wrapMode: Text.WordWrap
@@ -373,7 +373,7 @@ ColumnLayout {
                         }
                     }
 
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         visible: true
                         text: qsTr("选档方式：两种选法写的是同一条曲线，切换只影响界面上怎么叫它")
@@ -424,7 +424,7 @@ ColumnLayout {
                             }
                         }
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         visible: veyra.hdrPresetMode === "legacy"
                         Layout.fillWidth: true
                         text: veyra.hdrTuningPreset === "darkLift" ? qsTr("提亮暗部与中间调，保留高光峰值。")
@@ -439,7 +439,7 @@ ColumnLayout {
                         color: Theme.t3
                         font.family: Theme.fontUi; font.pixelSize: 11
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         visible: veyra.hdrPresetMode === "axes"
                         text: qsTr("内容：这部片子属于哪一类")
@@ -466,7 +466,7 @@ ColumnLayout {
                             }
                         }
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         visible: veyra.hdrPresetMode === "axes"
                         text: qsTr("环境光补偿：屋里亮（开灯/白天）就补偿一点，屋里暗（关灯）就不补偿")
@@ -493,7 +493,7 @@ ColumnLayout {
                     }
                     // 当前生效状态（自定义）：整档预设模式下说明当前是哪一档；手动微调过
                     // （不匹配任何整档预设）时明确说"自定义"，免得看起来像没生效。
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         visible: veyra.hdrPresetMode !== "axes"
                         objectName: "list-hdrcurve-active-preset"
@@ -513,7 +513,7 @@ ColumnLayout {
                     }
                     // 当前组合（自定义）：自由组合模式下说清楚现在选的是哪两项 —— 手动微调
                     // 过参数后没有匹配项，这一行仍然在，不会看起来像"没生效"。
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         visible: veyra.hdrPresetMode === "axes"
                         text: qsTr("当前组合：内容 %1 · 环境 %2").arg(
@@ -531,7 +531,7 @@ ColumnLayout {
                     // 等价说明（自定义）：两套预设写的是同一条曲线，「不补偿」时两轴组合与
                     // 整档预设数值完全相同，所以这里把等价关系直接说出来，省得看起来像两个模式
                     // 同时生效。手动微调过的曲线不匹配任何整档预设，这句话自然消失。
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         objectName: "list-hdrcurve-equivalent"
                         visible: veyra.hdrPresetMode === "axes" && veyra.hdrTuningPreset !== "custom"
@@ -640,7 +640,7 @@ ColumnLayout {
                     }
 
                                 // The display's own report, kept at the card's foot like the author's section notes.
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     Layout.fillWidth: true
                                     visible: veyra.hdrDisplayInfo.valid
                                     text: qsTr("系统报告：峰值 %1、全屏 %2、黑位 %3 nit")
@@ -652,7 +652,7 @@ ColumnLayout {
                                     color: Theme.t3
                                     font.family: Theme.fontUi; font.pixelSize: 11
                                 }
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     Layout.fillWidth: true
                                     visible: veyra.hdrDisplayInfo.valid && !veyra.hdrDisplayInfo.plausible
                                     text: qsTr("这个数值是显示器的上限声明，不是实测，因此曲线未按它缩放。")
@@ -679,7 +679,7 @@ ColumnLayout {
                         open: false
                         title: qsTr("高级设置：技术参数")
                         summary: qsTr("6 项")
-                        Text {
+                        Text { renderType: Theme.textRender;
                             Layout.fillWidth: true
                             text: qsTr("这里是「基础设置」里 暗部提亮、整体观感、高光保护 这三项的精确数值版（强度与显示峰值不在此列，它们本身就是直接调节）。")
                             wrapMode: Text.WordWrap
@@ -889,7 +889,7 @@ ColumnLayout {
                             onToggled: checked => veyra.doviFollowAverage = checked
                         }
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         visible: veyra.doviFollow && !veyra.hdrCurve
                         text: qsTr("曲线当前是关闭的，跟随暂时不会改变画面。")

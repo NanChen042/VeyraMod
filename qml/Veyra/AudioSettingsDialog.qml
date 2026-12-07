@@ -15,7 +15,7 @@ DialogLayer {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 6
-        Text {
+        Text { renderType: Theme.textRender;
             visible: veyra.audioTracks.length === 0
             text: qsTr("当前源没有可选音轨。")
             color: Theme.t3
@@ -45,13 +45,13 @@ DialogLayer {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Text {
+                        Text { renderType: Theme.textRender;
                             text: modelData.label
                             color: Theme.t1
                             font.family: Theme.fontUi
                             font.pixelSize: Theme.fsBody
                         }
-                        Text {
+                        Text { renderType: Theme.textRender;
                             text: modelData.channels > 0 ? modelData.channels + qsTr(" 声道") : ""
                             color: Theme.t3
                             font.family: Theme.fontUi

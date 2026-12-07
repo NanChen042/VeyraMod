@@ -26,7 +26,7 @@ DialogLayer {
         Layout.fillWidth: true
         placeholder: "https://… / rtsp://… / rtp://… / udp://…"
     }
-    Text {
+    Text { renderType: Theme.textRender;
         Layout.fillWidth: true
         text: qsTr("请使用直接媒体地址。RTP 和 UDP 的 MPEG-TS 地址需要包含端口。")
         wrapMode: Text.Wrap

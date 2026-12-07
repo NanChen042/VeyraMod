@@ -15,7 +15,7 @@ DialogLayer {
     objectName: "software-update-dialog"
     dialogWidth: 480
     minimumBodyWidth: 0
-    glyph: "download"
+    glyph: "import"
     title: update.restarting ? qsTr("正在重启 VeyraMod")
          : update.ready ? qsTr("重启完成更新")
          : update.installing ? qsTr("正在安装更新")
@@ -53,7 +53,7 @@ DialogLayer {
         RowLayout {
             Layout.fillWidth: true
             visible: dialog.working
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 text: dialog.detail
                 wrapMode: Text.WordWrap
@@ -61,7 +61,7 @@ DialogLayer {
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsBody
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 text: dialog.update.installing
                       ? qsTr("步骤 %1/%2").arg(dialog.update.installStep + 1).arg(4)
                       : dialog.update.sizeText
@@ -95,7 +95,7 @@ DialogLayer {
             }
         }
 
-        Text {
+        Text { renderType: Theme.textRender;
             Layout.fillWidth: true
             visible: text.length > 0
             text: dialog.update.errorText.length > 0 ? dialog.update.errorText

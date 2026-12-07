@@ -8,11 +8,11 @@ Popup {
     parent: Overlay.overlay
     modal: true
     focus: true
-    width: Math.min(760, Math.max(1, parent ? parent.width - 32 : 640))
-    height: Math.min(680, Math.max(1, parent ? parent.height - 32 : 480))
+    width: Math.min(720, Math.max(1, parent ? parent.width - 32 : 640))
+    height: Math.min(640, Math.max(1, parent ? parent.height - 32 : 480))
     x: parent ? Math.round((parent.width - width) / 2) : 0
     y: parent ? Math.round((parent.height - height) / 2) : 0
-    padding: 18
+    padding: 0
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     onOpened: {
         reader.contentY = 0
@@ -21,40 +21,75 @@ Popup {
 
     background: Rectangle {
         readonly property bool videoCover: guide.visible
-        readonly property real coverRadius: 14
-        color: Theme.bgOuter
-        radius: coverRadius
-        border.color: Theme.stroke
+        readonly property real coverRadius: 10
+        color: Theme.dialog
+        radius: 10
+        border.width: 1
+        border.color: Theme.stroke2
     }
 
     contentItem: ColumnLayout {
-        spacing: 12
-        RowLayout {
+        spacing: 0
+        // Unified DialogLayer header (24px grid, inline Phosphor icon, x close button)
+        Item {
             Layout.fillWidth: true
-            Text {
-                Layout.fillWidth: true
-                text: qsTr("采集格式与补帧指南")
-                color: Theme.t1
-                font.family: Theme.fontUi
-                font.pixelSize: Theme.fsH2
-                font.bold: true
-                wrapMode: Text.Wrap
-            }
-            VButton {
-                objectName: "capture-guide-close"
-                text: qsTr("关闭")
-                ghost: true
-                onClicked: guide.close()
+            implicitHeight: guideHeaderRow.implicitHeight + 30
+            RowLayout {
+                id: guideHeaderRow
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 24
+                anchors.rightMargin: 20
+                spacing: 10
+                VIcon { name: "info"; size: 18; color: Theme.accent }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("采集格式与补帧指南")
+                        color: Theme.t1
+                        font.family: Theme.fontUi
+                        font.pixelSize: Theme.fsH2
+                        font.weight: Font.DemiBold
+                        renderType: Theme.textRender
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("采集格式、帧率去重与补帧/超分档位参考")
+                        color: Theme.t3
+                        font.family: Theme.fontUi
+                        font.pixelSize: Theme.fsSmall
+                        renderType: Theme.textRender
+                    }
+                }
+                VButton {
+                    objectName: "capture-guide-close"
+                    icon: true
+                    iconName: "x"
+                    ghost: true
+                    tip: qsTr("关闭")
+                    onClicked: guide.close()
+                }
             }
         }
+
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.stroke }
 
         Flickable {
             id: reader
             objectName: "capture-guide-scroll"
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.leftMargin: 24
+            Layout.rightMargin: 24
+            Layout.topMargin: 16
+            Layout.bottomMargin: 16
             contentWidth: width
-            contentHeight: article.height + 8
+            contentHeight: article.implicitHeight + 16
+            flickableDirection: Flickable.VerticalFlick
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             activeFocusOnTab: true
@@ -80,7 +115,9 @@ Popup {
                 wrapMode: Text.Wrap
                 color: Theme.t1
                 font.family: Theme.fontUi
-                font.pixelSize: 14
+                font.pixelSize: Theme.fsBody
+                lineHeight: 1.55
+                renderType: Theme.textRender
                 text: guide.visible ? [
                     "## " + qsTr("先选对采集格式"),
                     qsTr("普通 SDR 游戏，我会先试 **1440p60 · NV12 · SDR · 709**。1080p 屏就从 1080p60 开始。先确认基础画面和帧率稳定，再开补帧和超分。"),
@@ -116,11 +153,32 @@ Popup {
             }
         }
 
-        VButton {
-            Layout.alignment: Qt.AlignRight
-            text: qsTr("阅读 Reddit 原帖")
-            ghost: true
-            onClicked: Qt.openUrlExternally("https://www.reddit.com/r/GTA6unmoderated/comments/1xy9xff/how_to_properly_use_frame_generation_for_gta_6/")
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.stroke }
+
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: guideFooterRow.implicitHeight + 28
+            RowLayout {
+                id: guideFooterRow
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 24
+                anchors.rightMargin: 24
+                spacing: 8
+                VButton {
+                    iconName: "external"
+                    text: qsTr("阅读 Reddit 原帖")
+                    ghost: true
+                    onClicked: Qt.openUrlExternally("https://www.reddit.com/r/GTA6unmoderated/comments/1xy9xff/how_to_properly_use_frame_generation_for_gta_6/")
+                }
+                Item { Layout.fillWidth: true }
+                VButton {
+                    text: qsTr("知道了")
+                    primary: true
+                    onClicked: guide.close()
+                }
+            }
         }
     }
 }

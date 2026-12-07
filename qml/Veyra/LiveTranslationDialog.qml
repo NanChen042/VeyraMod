@@ -154,7 +154,7 @@ DialogLayer {
             }
         }
         // What the last read found, so it is visible whether the area holds the subtitles.
-        Text {
+        Text { renderType: Theme.textRender;
             objectName: "live-translation-reading"
             Layout.fillWidth: true
             visible: root.supported && root.screenSource && root.translation !== null && root.translation.enabled
@@ -326,7 +326,7 @@ DialogLayer {
                 }
             }
         }
-        Text {
+        Text { renderType: Theme.textRender;
             visible: root.showRecognitionFiles && root.recognitionDirectoryOpenFailed
             Layout.fillWidth: true
             color: Theme.t2
@@ -352,7 +352,7 @@ DialogLayer {
                 onPicked: id => { root.translation.recognitionThreads = Number(id) }
             }
         }
-        Text {
+        Text { renderType: Theme.textRender;
             objectName: "live-translation-recognition-status"
             Layout.fillWidth: true
             text: root.translation ? root.translation.recognitionStatus : ""
@@ -433,7 +433,7 @@ DialogLayer {
             }
         }
     }
-    Text {
+    Text { renderType: Theme.textRender;
         objectName: "live-translation-status"
         Layout.fillWidth: true
         visible: text.length > 0
@@ -443,7 +443,7 @@ DialogLayer {
         font.pixelSize: Theme.fsBody
         wrapMode: Text.Wrap
     }
-    Text {
+    Text { renderType: Theme.textRender;
         Layout.fillWidth: true
         visible: root.translation && root.translation.enabled &&
             (root.translation.recognitionRtf > 0 || root.translation.averageTranslationMs > 0 || root.translation.skippedSentences > 0)
@@ -469,7 +469,7 @@ DialogLayer {
             border.width: 1
             border.color: Theme.stroke
             clip: true
-            Text {
+            Text { renderType: Theme.textRender;
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: root.subtitleShadow
                 anchors.verticalCenterOffset: root.subtitleShadow
@@ -487,7 +487,7 @@ DialogLayer {
                 GradientStop { position: 0; color: "#6c7685" }
                 GradientStop { position: 1; color: "#404b60" }
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 id: sample
                 objectName: "live-subtitle-sample"
                 anchors.centerIn: parent

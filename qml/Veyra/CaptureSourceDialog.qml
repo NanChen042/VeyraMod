@@ -94,7 +94,7 @@ DialogLayer {
             spacing: 8
             visible: capturePreviewCard.showPoster && !capturePoster.visible
             VIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "video"; size: 22; color: Theme.t3 }
-            Text {
+            Text { renderType: Theme.textRender;
                 text: captureDialog.live ? qsTr("画面在主窗口播放") : qsTr("连接后在主窗口显示画面")
                 color: Theme.t3
                 font.family: Theme.fontUi
@@ -116,7 +116,7 @@ DialogLayer {
                 kind: veyra.captureSignalLevel === "ok" ? "ok"
                       : veyra.captureSignalLevel === "warn" || veyra.captureQueryTimedOut ? "warn" : ""
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 text: captureDialog.live
                       ? veyra.sourceSummary.replace("x", "×") + " · " + veyra.captureFps.toFixed(2) + " fps"
@@ -167,7 +167,7 @@ DialogLayer {
             Layout.fillWidth: true
             spacing: 8
             VIcon { name: "gamepad"; size: 18; color: Theme.accent }
-            Text {
+            Text { renderType: Theme.textRender;
                 text: qsTr("手柄控制")
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsBody
@@ -189,7 +189,7 @@ DialogLayer {
             ControllerPanelButton {
                 objectName: "controller-panel-capture-entry"
                 text: qsTr("手柄映射")
-                trailingIcon: "chevronRight"
+                trailingIcon: "right"
                 onClicked: dialogHost.openPs5Mapping(captureDialog.xboxControllerSelected)
             }
         }
@@ -509,7 +509,7 @@ DialogLayer {
         RowLayout {
             visible: virtualAudioGuide.removalBlocked
             Layout.fillWidth: true
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 text: qsTr("请先断开采集并等待连接结束")
                 color: Theme.t2
@@ -529,7 +529,7 @@ DialogLayer {
                 }
             }
         }
-        Text {
+        Text { renderType: Theme.textRender;
             objectName: "capture-virtual-audio-follow-up"
             visible: virtualAudioGuide.operation !== 2
             Layout.fillWidth: true

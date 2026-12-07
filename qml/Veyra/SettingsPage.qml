@@ -197,7 +197,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "look"
                     VH1 { text: qsTr("外观") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("界面随时可调，不影响播放和增强设置。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -392,7 +392,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "window"
                     VH1 { text: qsTr("启动与窗口") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("程序启动时的页面、窗口和恢复行为。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -494,7 +494,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "play"
                     VH1 { text: qsTr("播放与解码") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("解码方式、网络流缓冲、按片源记忆预设与截图目录。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -640,7 +640,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "record"
                     VH1 { text: qsTr("录制与回放") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("实时录制增强后的画面与声音，或随时保存最近一段精彩回放。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -711,7 +711,7 @@ VPage {
                                     validator: IntValidator { bottom: 0; top: 86400 }
                                     onEdited: veyra.setPreference("recordSplitSeconds", Number(text))
                                 }
-                                Text { text: qsTr("秒"); color: Theme.t3; font.pixelSize: Theme.fsSmall }
+                                Text { renderType: Theme.textRender;  text: qsTr("秒"); color: Theme.t3; font.pixelSize: Theme.fsSmall }
                                 DialogHost.VTextField {
                                     objectName: "record-split-mib"
                                     implicitWidth: 88
@@ -719,7 +719,7 @@ VPage {
                                     validator: IntValidator { bottom: 0; top: 1048576 }
                                     onEdited: veyra.setPreference("recordSplitMiB", Number(text))
                                 }
-                                Text { text: "MiB"; color: Theme.t3; font.pixelSize: Theme.fsSmall }
+                                Text { renderType: Theme.textRender;  text: "MiB"; color: Theme.t3; font.pixelSize: Theme.fsSmall }
                             }
                         }
                         VRow {
@@ -923,7 +923,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "sub"
                     VH1 { text: qsTr("字幕与实时翻译") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("配置视频外挂/内嵌字幕外观，以及采集卡主机游戏、外语视频的画面文字 OCR 与语音实时翻译。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -979,7 +979,7 @@ VPage {
                     readonly property bool lyricsEnabled: Number(veyra.preferences.gameSubLyricsEnabled ?? 1) !== 0
                     readonly property bool policeEnabled: Number(veyra.preferences.gameSubPoliceEnabled ?? 1) !== 0
                     VH1 { text: qsTr("游戏字幕增强") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("实时监听游戏音频，为原本缺少字幕的电台播客、音乐歌词、街头路人对话和警用电台补充字幕与战术 HUD。4 类字幕可独立开关并分别调整样式。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -1233,7 +1233,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "audio"
                     VH1 { text: qsTr("音频") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("声音同步、音量与输出设备。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -1291,7 +1291,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "perf"
                     VH1 { text: qsTr("性能与诊断") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("一键卡顿诊断、显卡调度优先级、送显缩放与全屏帧率。默认设置适合绝大多数电脑。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -1437,7 +1437,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "compat"
                     VH1 { text: qsTr("兼容") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("界面绘制、OBS、监控软件兼容需重启；HDR 补帧兼容可在播放中切换。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -1610,7 +1610,7 @@ VPage {
                                 onClicked: smoothHelp.visible = !smoothHelp.visible
                             }
                         }
-                        Text {
+                        Text { renderType: Theme.textRender;
                             id: smoothHelp
                             visible: false
                             Layout.fillWidth: true
@@ -1633,7 +1633,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "ps5"
                     VH1 { text: qsTr("PS5 串流") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("主机配对凭据加密保存在用户数据目录。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -1694,7 +1694,7 @@ VPage {
                         implicitHeight: psNote.implicitHeight + 20
                         radius: 9
                         color: Qt.rgba(0.961, 0.784, 0.294, 0.06)
-                        Text {
+                        Text { renderType: Theme.textRender;
                             id: psNote
                             anchors.fill: parent
                             anchors.margins: 10
@@ -1768,7 +1768,7 @@ VPage {
                     spacing: 12
                     visible: root.section === "keys"
                     VH1 { text: qsTr("快捷键") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("点击右侧按键，再按下新的组合键即可重新绑定；Esc 取消。")
                         color: Theme.t2
                         font.family: Theme.fontUi
@@ -1820,7 +1820,7 @@ VPage {
                                     color: capturing ? Theme.accentSoft : Theme.tint(0.06)
                                     border.width: 1
                                     border.color: capturing ? Theme.accent : Theme.stroke
-                                    Text {
+                                    Text { renderType: Theme.textRender;
                                         id: keyText
                                         anchors.centerIn: parent
                                         text: parent.capturing ? qsTr("按下新按键…") : (veyra.shortcuts[keyRow.modelData.id] || qsTr("未设置"))
@@ -1900,7 +1900,7 @@ VPage {
                     visible: root.section === "comp"
                     onVisibleChanged: if (visible) veyra.refreshComponentList()
                     VH1 { text: qsTr("组件与许可") }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         text: qsTr("运行组件均为实验运行时，非 NVIDIA 官方合作或认证。详细哈希见 release-runtime-manifest.json。")
                         color: Theme.t2
@@ -1975,14 +1975,14 @@ VPage {
                             Layout.minimumWidth: 0
                             spacing: 4
                             VH1 { text: "VeyraMod" }
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
                                 text: qsTr("版本 ") + veyra.version
                                 color: Theme.t2
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsBody
                             }
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
                                 text: qsTr("基于 Likely7/Veyra-NRVideo 与 liusihang/Veyra-LocalizationPlus 修改整合的 GPL-3.0 衍生版（无担保）")
                                 color: Theme.t3
@@ -2115,7 +2115,7 @@ VPage {
                             boundsBehavior: Flickable.StopAtBounds
                             clip: true
                             ScrollBar.vertical: VScrollBar { }
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 id: diagText
                                 width: diagScroll.width
                                 text: veyra.diagnosticsReport()

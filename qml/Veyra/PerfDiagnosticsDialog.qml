@@ -13,10 +13,10 @@ Popup {
     // Implicit, not explicit, size: a window popup re-sizes itself from its
     // implicit size when it is opened again, which would drop a width binding.
     implicitWidth: Math.min(560, parent ? parent.width - 32 : 560)
-    implicitHeight: body.implicitHeight + 36
+    implicitHeight: body.implicitHeight + 48
     x: parent ? (parent.width - width) / 2 : 0
     y: parent ? (parent.height - height) / 2 : 0
-    padding: 18
+    padding: 24
     modal: true
     dim: true
     focus: true
@@ -43,29 +43,36 @@ Popup {
 
     background: Rectangle {
         objectName: "videoCover"
-        property real coverRadius: 16
-        radius: 16; color: Theme.dialog
+        property real coverRadius: 10
+        radius: 10; color: Theme.dialog
         border.width: 1; border.color: Theme.stroke2
     }
 
     contentItem: ColumnLayout {
         id: body
-        // Wrapped texts below use preferredWidth 0 so their single-line width
-        // never widens the dialog; the body takes the popup's width.
         width: dialog.availableWidth
         spacing: 14
 
-        Text {
-            text: qsTr("性能诊断")
-            color: Theme.t1; font.family: Theme.fontUi; font.pixelSize: Theme.fsH2; font.weight: Font.DemiBold
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            VIcon { name: "activity"; size: 18; color: Theme.accent }
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("性能诊断")
+                color: Theme.t1; font.family: Theme.fontUi; font.pixelSize: Theme.fsH2; font.weight: Font.DemiBold
+                renderType: Theme.textRender
+            }
+            VButton { icon: true; iconName: "x"; ghost: true; tip: qsTr("关闭"); onClicked: dialog.close() }
         }
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.stroke }
 
         // --- idle: choose and start -----------------------------------------
         ColumnLayout {
             visible: dialog.state === "idle"
             Layout.fillWidth: true
             spacing: 12
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0
                 wrapMode: Text.WordWrap
@@ -75,7 +82,7 @@ Popup {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
-                Text { text: qsTr("时长"); color: Theme.t1; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody }
+                Text { renderType: Theme.textRender;  text: qsTr("时长"); color: Theme.t1; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody }
                 VSeg {
                     objectName: "perf-diagnostics-minutes"
                     options: [{ id: "3", label: qsTr("3 分钟") }, { id: "5", label: qsTr("5 分钟") }, { id: "10", label: qsTr("10 分钟") }]
@@ -83,14 +90,14 @@ Popup {
                     onPicked: id => dialog.minutes = Number(id)
                 }
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0
                 wrapMode: Text.WrapAnywhere
                 color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
                 text: qsTr("保存到：%1").arg(dialog.diag ? dialog.diag.outputRoot : "")
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0
                 visible: dialog.diag && !dialog.diag.analyzerAvailable
@@ -105,7 +112,7 @@ Popup {
             visible: dialog.state === "recording"
             Layout.fillWidth: true
             spacing: 10
-            Text {
+            Text { renderType: Theme.textRender;
                 text: qsTr("记录中 %1 / %2").arg(dialog.clock(dialog.diag ? dialog.diag.elapsedSeconds : 0))
                                           .arg(dialog.clock(dialog.diag ? dialog.diag.durationSeconds : 0))
                 color: Theme.t1; font.family: Theme.fontMono; font.pixelSize: 18
@@ -119,7 +126,7 @@ Popup {
                                            ? Math.min(1, dialog.diag.elapsedSeconds / dialog.diag.durationSeconds) : 0)
                 }
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0
                 wrapMode: Text.WordWrap
@@ -133,7 +140,7 @@ Popup {
             visible: dialog.state === "analyzing"
             spacing: 10
             VSpinner { size: 22 }
-            Text { text: qsTr("正在分析并打包，通常需要几秒到半分钟…"); color: Theme.t2; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody }
+            Text { renderType: Theme.textRender;  text: qsTr("正在分析并打包，通常需要几秒到半分钟…"); color: Theme.t2; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody }
         }
 
         // --- result ----------------------------------------------------------
@@ -141,7 +148,7 @@ Popup {
             visible: dialog.state === "done" || dialog.state === "failed"
             Layout.fillWidth: true
             spacing: 10
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0
                 visible: dialog.diag && dialog.diag.headline.length > 0
@@ -149,7 +156,7 @@ Popup {
                 color: Theme.t1; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody
                 text: dialog.diag ? dialog.diag.headline : ""
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0
                 visible: dialog.diag && dialog.diag.message.length > 0
@@ -178,7 +185,7 @@ Popup {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
-                        Text {
+                        Text { renderType: Theme.textRender;
                             Layout.fillWidth: true
                             Layout.preferredWidth: 0
                             elide: Text.ElideRight
@@ -196,7 +203,7 @@ Popup {
                             radius: 6
                             color: dialog.scanoutBadgeBg(dialog.scanout.verdict || "")
                             Layout.alignment: Qt.AlignVCenter
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 id: scanoutBadgeText
                                 anchors.centerIn: parent
                                 text: dialog.scanout.verdictText || ""
@@ -210,7 +217,7 @@ Popup {
                             }
                         }
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         objectName: "perf-diagnostics-scanout-metrics"
                         Layout.fillWidth: true
                         Layout.preferredWidth: 0
@@ -221,7 +228,7 @@ Popup {
                         font.family: dialog.scanout.supported ? Theme.fontMono : Theme.fontUi
                         font.pixelSize: Theme.fsSmall
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         objectName: "perf-diagnostics-scanout-detail"
                         Layout.fillWidth: true
                         Layout.preferredWidth: 0
@@ -248,16 +255,16 @@ Popup {
                         id: findingColumn
                         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 20; rightMargin: 12; topMargin: 10 }
                         spacing: 4
-                        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: modelData.title; color: Theme.t1
+                        Text { renderType: Theme.textRender;  Layout.fillWidth: true; wrapMode: Text.WordWrap; text: modelData.title; color: Theme.t1
                                font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; font.weight: Font.DemiBold }
-                        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: modelData.advice; color: Theme.t2
+                        Text { renderType: Theme.textRender;  Layout.fillWidth: true; wrapMode: Text.WordWrap; text: modelData.advice; color: Theme.t2
                                font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall }
-                        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: modelData.evidence.length > 0
+                        Text { renderType: Theme.textRender;  Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: modelData.evidence.length > 0
                                text: modelData.evidence; color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall }
                     }
                 }
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0
                 visible: dialog.diag && dialog.diag.zipPath.length > 0

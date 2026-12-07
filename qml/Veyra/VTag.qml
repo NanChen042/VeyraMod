@@ -28,5 +28,6 @@ Rectangle {
         font.family: Theme.fontUi
         font.pixelSize: 11
         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+        renderType: Theme.textRender
     }
 }

@@ -76,14 +76,14 @@ DialogLayer {
         Layout.fillWidth: true
         Layout.topMargin: 4
         spacing: 6
-        Text { text: qsTr("预设名称"); color: Theme.t2; font.family: Theme.fontUi; font.pixelSize: 12 }
+        Text { renderType: Theme.textRender;  text: qsTr("预设名称"); color: Theme.t2; font.family: Theme.fontUi; font.pixelSize: 12 }
         DialogTextField {
             id: presetNameField
             objectName: "preset-name"
             Layout.fillWidth: true
             placeholder: qsTr("例如：夜间游戏")
         }
-        Text {
+        Text { renderType: Theme.textRender;
             objectName: "preset-name-hint"
             Layout.fillWidth: true
             text: saveDialog.nameTaken ? qsTr("已有同名预设，换一个名称才能保存")
@@ -120,7 +120,7 @@ DialogLayer {
                         implicitWidth: 7; implicitHeight: 7; radius: 3.5
                         color: modelData.enabled ? Theme.ok : Theme.tint(0.25)
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.preferredWidth: 110
                         text: saveDialog.nodeLabel(modelData)
                         color: modelData.enabled ? Theme.t1 : Theme.t3
@@ -128,7 +128,7 @@ DialogLayer {
                         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                         elide: Text.ElideRight
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         text: saveDialog.nodeSummary(modelData)
                         color: Theme.t3
@@ -167,7 +167,7 @@ DialogLayer {
             VSwitch { id: saveAsDefault; objectName: "preset-save-default"; checked: false; onToggled: v => checked = v }
         }
     }
-    Text {
+    Text { renderType: Theme.textRender;
         id: saveNote
         objectName: "preset-save-error"
         Layout.fillWidth: true

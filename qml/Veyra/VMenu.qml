@@ -16,6 +16,8 @@ Popup {
     property string title: ""
     property var items: []
     property Item anchorItem: null
+    property Item lastAnchor: null
+    property double lastHideMs: 0
     property string placement: "up"
     property bool above: false
     // Optional local-window bottom boundary for upward menus. The fullscreen
@@ -76,14 +78,20 @@ Popup {
         x = p.x; y = p.y
     }
     // place: "up" (the design's default), "down" (selects) or "at" (context
-    // menus, at the pointer).
+    // menus, at the pointer). Clicking the same anchor while open (or right as
+    // PressOutside closes it) toggles the menu closed cleanly instead of re-opening.
     function openAt(anchor, place) {
+        const now = Date.now()
+        if (place !== "at" && ((pop.visible && anchorItem === anchor)
+                               || (lastAnchor === anchor && (now - lastHideMs) < 260))) {
+            lastAnchor = null
+            pop.close()
+            return
+        }
         anchorItem = anchor
+        lastAnchor = anchor
         placement = place
         checks = items.map(o => o.checked === true)
-        // Finish the nested row/column layouts before the approved spring
-        // starts. Otherwise the first option moves when the title's implicit
-        // height arrives on the first render (14 -> 42 in the regression).
         contentItem.width = width - leftPadding - rightPadding
         contentItem.ensurePolished()
         col.ensurePolished()
@@ -135,7 +143,11 @@ Popup {
         pickTimer.restart()
     }
     function pickKey() { if (keyIndex >= 0 && keyIndex < items.length) pick(keyIndex) }
-    onAboutToHide: { motion.opening = false; motion.landed = false }
+    onAboutToHide: {
+        lastHideMs = Date.now()
+        motion.opening = false
+        motion.landed = false
+    }
 
     parent: Overlay.overlay
     padding: 0
@@ -148,16 +160,16 @@ Popup {
 
     enter: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.d(150) }
-            NumberAnimation { target: motion; property: "s"; from: 0.9; to: 1; duration: Theme.d(450); easing.bezierCurve: Theme.spring }
-            NumberAnimation { target: motion; property: "dy"; from: 8; to: 0; duration: Theme.d(450); easing.bezierCurve: Theme.spring }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.d(120); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "s"; from: 0.98; to: 1; duration: Theme.d(120); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "dy"; from: 4; to: 0; duration: Theme.d(120); easing.type: Easing.OutCubic }
         }
     }
     exit: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; to: 0; duration: Theme.d(150) }
-            NumberAnimation { target: motion; property: "s"; to: 0.9; duration: Theme.d(450); easing.bezierCurve: Theme.spring }
-            NumberAnimation { target: motion; property: "dy"; to: 8; duration: Theme.d(450); easing.bezierCurve: Theme.spring }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.d(90); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "s"; to: 0.98; duration: Theme.d(90); easing.type: Easing.OutCubic }
+            NumberAnimation { target: motion; property: "dy"; to: 3; duration: Theme.d(90); easing.type: Easing.OutCubic }
         }
     }
     QtObject {

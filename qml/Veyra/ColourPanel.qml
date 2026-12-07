@@ -78,7 +78,7 @@ ColumnLayout {
             selectByMouse: true; clip: true; maximumLength: 48
             onAccepted: parent.accepted()
         }
-        Text {
+        Text { renderType: Theme.textRender;
             id: placeholderLabel
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left; anchors.leftMargin: 10
@@ -101,7 +101,7 @@ ColumnLayout {
                 readonly property var spec:panel.descriptor(key)
                 Layout.fillWidth:true
                 implicitHeight: Math.max(Theme.rowMinHeight, parameterLabel.implicitHeight + 6)
-                Text {
+                Text { renderType: Theme.textRender;
                     id: parameterLabel
                     anchors.left: parent.left
                     anchors.right: paramSlider.left
@@ -173,12 +173,12 @@ ColumnLayout {
                 ColumnLayout {
                     Layout.fillWidth:true
                     spacing:2
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text:panel.state.index<0?qsTr("没有调色节点"):veyra.nodeMode===1?qsTr("调色 · 实例 ")+(panel.state.index+1):qsTr("调色")
                         color:Theme.t1;font.family:Theme.fontUi;font.pixelSize:13
                         font.weight:Font.DemiBold;font.variableAxes:Theme.axesDemiBold
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth:true
                         text:panel.state.enabled?qsTr("关闭时这条链路不存在，零开销"):qsTr("已关闭 · 参数保留但不生效")
                         color:Theme.t3;font.family:Theme.fontUi;font.pixelSize:11
@@ -364,7 +364,7 @@ ColumnLayout {
                 keys:section.index===0?panel.light:section.index===1?panel.colour:
                     section.index===7?["texture","clarity","dehaze"]:[]
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth:true;visible:section.index===1
                 text:qsTr("色温为相对值；采集卡没有拍摄白平衡。")
                 color:Theme.t3;font.pixelSize:11;wrapMode:Text.WordWrap
@@ -450,7 +450,7 @@ ColumnLayout {
                     current:String(panel.state.lutInputSpace)
                     onPicked:id=>panel.api.setColourOption("lutInputSpace",Number(id))
                 }
-                Text {
+                Text { renderType: Theme.textRender;
                     Layout.fillWidth:true;text:qsTr("导入的 .cube 保存在程序目录 runtime_local/luts，导出也使用同一份。")
                     color:Theme.t3;font.pixelSize:11;wrapMode:Text.WordWrap
                 }

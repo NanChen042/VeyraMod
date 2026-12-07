@@ -56,7 +56,7 @@ DialogLayer {
                 onClicked: presetExportMenu.openAt(presetExportBtn, "down")
             }
         }
-        Text {
+        Text { renderType: Theme.textRender;
             visible: presetRows.count === 0
             text: qsTr("这个模式还没有预设。")
             color: Theme.t3
@@ -119,7 +119,7 @@ DialogLayer {
                                 }
                             }
                         }
-                        Text {
+                        Text { renderType: Theme.textRender;
                             Layout.fillWidth: true
                             text: modelData.note.length > 0 ? modelData.note
                                   : (modelData.nodeMode ? qsTr("节点预设") : qsTr("列表预设"))
@@ -161,7 +161,7 @@ DialogLayer {
                 .map(p => ({ label: p.name, note: p.note, icon: "upload", preset: p.index }))
             onPicked: (i, o) => veyra.exportPresetDialog(o.preset)
         }
-        Text {
+        Text { renderType: Theme.textRender;
             objectName: "preset-manage-feedback"
             Layout.fillWidth: true
             visible: manageDialog.feedback.length > 0

@@ -507,14 +507,14 @@ VPage {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("继续上次")
                         color: Theme.t1
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
                         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         text: resume.last.summary || ""
                         color: Theme.t2
@@ -555,7 +555,7 @@ VPage {
                 anchors.rightMargin: 12
                 anchors.top: parent.top
                 spacing: 8
-                Text {
+                Text { renderType: Theme.textRender;
                     height: 28
                     verticalAlignment: Text.AlignVCenter
                     text: qsTr("最近")
@@ -587,7 +587,7 @@ VPage {
                             size: 14
                             color: chipText.color
                         }
-                        Text {
+                        Text { renderType: Theme.textRender;
                             id: chipText
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
@@ -628,7 +628,7 @@ VPage {
         anchors.bottom: parent.bottom
         anchors.margins: 16
         spacing: 4
-        Text {
+        Text { renderType: Theme.textRender;
             anchors.verticalCenter: parent.verticalCenter
             text: qsTr("第一次使用？")
             color: Theme.t2

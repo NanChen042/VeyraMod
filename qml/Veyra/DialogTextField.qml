@@ -16,11 +16,11 @@ Rectangle {
     // Every keystroke. editingFinished alone needs Enter or a focus change: typing a
     // value and clicking 连接 (which takes no focus) or closing the dialog lost it.
     signal typed(string text)
-    implicitHeight: 30
-    radius: 9
-    color: Theme.tint(0.04)
-    border.width: 1
-    border.color: field.activeFocus ? Theme.accent : Theme.stroke
+    implicitHeight: 32
+    radius: Theme.rCtl
+    color: Theme.light ? "#F3F4F6" : Theme.tint(0.06)
+    border.width: field.activeFocus ? 1 : 0
+    border.color: Theme.accent
     TextInput {
         id: field
         anchors.fill: parent
@@ -30,6 +30,7 @@ Rectangle {
         color: Theme.t1
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsBody
+        renderType: Theme.textRender
         selectByMouse: true
         onEditingFinished: parent.edited(text)
         onTextEdited: parent.typed(text)
@@ -43,5 +44,6 @@ Rectangle {
         color: Theme.t3
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsBody
+        renderType: Theme.textRender
     }
 }

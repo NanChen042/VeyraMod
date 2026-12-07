@@ -207,7 +207,7 @@ VPage {
         headerLeadingActions: Rectangle {
             implicitWidth: 20; implicitHeight: 20; radius: 5
             color: card.layerData.enabled ? Theme.accentSoft : Theme.card3
-            Text {
+            Text { renderType: Theme.textRender;
                 anchors.centerIn: parent
                 text: card.layerNumber
                 color: card.layerData.enabled ? Theme.accent : Theme.t2
@@ -261,7 +261,7 @@ VPage {
         headerLeadingActions: Rectangle {
             implicitWidth: 22; implicitHeight: 22; radius: 7
             color: Qt.rgba(1, 143 / 255, 191 / 255, 0.16)
-            Text {
+            Text { renderType: Theme.textRender;
                 anchors.centerIn: parent
                 text: card.layerNumber
                 color: "#FF8FBF"
@@ -392,7 +392,7 @@ VPage {
                 implicitWidth: Math.max(68, Math.min(144, loadingLabel.implicitWidth, sourceInfo.width * 0.36))
                 implicitHeight: loadingLabel.implicitHeight + 3 + loadingProgress.height
 
-                Text {
+                Text { renderType: Theme.textRender;
                     id: loadingLabel
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -545,7 +545,7 @@ VPage {
                             NumberAnimation { to: 1.0; duration: veyra.recording ? 700 : 380; easing.type: Easing.InOutQuad }
                         }
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         id: recordLabel
                         width: head.compactActions ? Math.min(96, implicitWidth) : implicitWidth
                         elide: Text.ElideRight
@@ -607,7 +607,7 @@ VPage {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 6
                 VIcon { visible: head.compactActions; name: "video"; size: 14 }
-                Text {
+                Text { renderType: Theme.textRender;
                     visible: !head.compactActions
                     text: qsTr("虚拟摄像机")
                     color: veyra.virtualCameraEnabled ? Theme.accent : Theme.t2
@@ -628,7 +628,7 @@ VPage {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 6
                 VIcon { visible: head.compactActions; name: "clock"; size: 14 }
-                Text {
+                Text { renderType: Theme.textRender;
                     visible: !head.compactActions
                     text: qsTr("即时回放")
                     color: Theme.t2
@@ -791,7 +791,7 @@ VPage {
                          veyra.protectionDrawShape.length > 0
                 onActivated: veyra.beginProtectionDraw("")
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 anchors.centerIn: parent
                 visible: !veyra.hasSource
                 text: veyra.statusText
@@ -849,7 +849,7 @@ VPage {
                     ToolTip.visible: nextHover.hovered; ToolTip.text: qsTr("下一集"); ToolTip.delay: 350
                     TapHandler { onTapped: veyra.playAdjacentTrack(1) }
                 }
-                Text {
+                Text { renderType: Theme.textRender;
                     text: veyra.positionText
                     color: Theme.t2
                     font.family: Theme.fontMono
@@ -927,7 +927,7 @@ VPage {
                         onCanceled: { proScrubSeek.stop(); proSeekArea.scrubbing = false }
                     }
                 }
-                Text {
+                Text { renderType: Theme.textRender;
                     text: veyra.durationText
                     visible: !veyra.liveTimeshift.available
                     color: Theme.t2
@@ -1074,8 +1074,8 @@ VPage {
                     columns: 2
                     columnSpacing: 14
                     rowSpacing: 4
-                    Text { text: qsTr("输入"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
-                    Text {
+                    Text { renderType: Theme.textRender;  text: qsTr("输入"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         text: veyra.sourceSummary.length > 0
                               ? veyra.sourceSummary + " · " + veyra.sourceFps.toFixed(2)
@@ -1083,22 +1083,22 @@ VPage {
                         color: Theme.t1; font.family: Theme.fontMono; font.pixelSize: 12
                         horizontalAlignment: Text.AlignRight
                     }
-                    Text { text: qsTr("输出"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
-                    Text {
+                    Text { renderType: Theme.textRender;  text: qsTr("输出"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         text: veyra.outputSummary.length > 0 ? veyra.outputSummary : "—"
                         color: Theme.t1; font.family: Theme.fontMono; font.pixelSize: 12
                         horizontalAlignment: Text.AlignRight
                     }
-                    Text { text: qsTr("光流"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
-                    Text {
+                    Text { renderType: Theme.textRender;  text: qsTr("光流"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         text: veyra.flowBackend.length > 0 ? veyra.flowBackend : qsTr("未执行")
                         color: Theme.t1; font.family: Theme.fontMono; font.pixelSize: 12
                         horizontalAlignment: Text.AlignRight
                     }
-                    Text { text: qsTr("色彩"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
-                    Text {
+                    Text { renderType: Theme.textRender;  text: qsTr("色彩"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         text: veyra.colorStatus.length > 0 ? veyra.colorStatus : "—"
                         color: Theme.t1; font.family: Theme.fontMono; font.pixelSize: 12
@@ -1106,16 +1106,16 @@ VPage {
                         elide: Text.ElideRight
                     }
                     // The shown monitor: the video's while playing, otherwise the window's.
-                    Text { text: qsTr("系统 HDR"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
-                    Text {
+                    Text { renderType: Theme.textRender;  text: qsTr("系统 HDR"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { renderType: Theme.textRender;
                         objectName: "pro-display-hdr"
                         Layout.fillWidth: true
                         text: veyra.displayHdr > 0 ? qsTr("开") : veyra.displayHdr === 0 ? qsTr("关") : qsTr("未知")
                         color: Theme.t1; font.family: Theme.fontMono; font.pixelSize: 12
                         horizontalAlignment: Text.AlignRight
                     }
-                    Text { text: qsTr("可变刷新"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
-                    Text {
+                    Text { renderType: Theme.textRender;  text: qsTr("可变刷新"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { renderType: Theme.textRender;
                         objectName: "pro-display-vrr"
                         Layout.fillWidth: true
                         text: veyra.vrrSummary + (veyra.displayRefreshHz > 0 ? " · " + veyra.displayRefreshHz.toFixed(0) + " Hz" : "")
@@ -1124,8 +1124,8 @@ VPage {
                         elide: Text.ElideRight
                     }
                     // Network / server playback (#48): buffer, download speed, reconnects.
-                    Text { visible: veyra.networkActive; text: qsTr("网络"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
-                    Text {
+                    Text { renderType: Theme.textRender;  visible: veyra.networkActive; text: qsTr("网络"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { renderType: Theme.textRender;
                         objectName: "pro-network-summary"
                         visible: veyra.networkActive
                         Layout.fillWidth: true
@@ -1166,7 +1166,7 @@ VPage {
                 RowLayout {
                     Layout.fillWidth: true
                     VEyebrow { text: qsTr("GPU 阶段耗时 · 最近一秒平均"); Layout.fillWidth: true }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         visible: !meter2.narrow
                         text: qsTr("预算 ") + veyra.stageBudgetMs.toFixed(1) + qsTr(" ms / 源帧")
                         color: Theme.t3
@@ -1179,7 +1179,7 @@ VPage {
                     visible: !meter1.visible
                     Layout.fillWidth: true
                     spacing: 6
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         color: Theme.t3
@@ -1224,7 +1224,7 @@ VPage {
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         spacing: 8
-                        Text {
+                        Text { renderType: Theme.textRender;
                             Layout.preferredWidth: stageGrid.stageLabelWidth
                             Layout.minimumWidth: Math.min(stageGrid.stageLabelWidth, Math.max(0, stageRow.width - stageGrid.stageValueWidth - 16))
                             text: modelData.label
@@ -1261,7 +1261,7 @@ VPage {
                                 }
                             }
                         }
-                        Text {
+                        Text { renderType: Theme.textRender;
                             Layout.preferredWidth: stageRow.parent ? stageRow.parent.stageValueWidth : 48
                             Layout.minimumWidth: Math.min(stageGrid.stageValueWidth, stageRow.width * 0.54)
                             elide: Text.ElideRight
@@ -1321,7 +1321,7 @@ VPage {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
                                 spacing: 1
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     objectName: "fps-submit"
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
@@ -1331,7 +1331,7 @@ VPage {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                                 }
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                     text: veyra.submitFpsLabel
@@ -1348,7 +1348,7 @@ VPage {
                                 HoverHandler { id: scanoutFpsHover }
                                 ToolTip.visible: scanoutFpsHover.hovered && veyra.scanoutFpsHint.length > 0
                                 ToolTip.text: veyra.scanoutFpsHint
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     objectName: "fps-scanout"
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
@@ -1358,7 +1358,7 @@ VPage {
                                     font.pixelSize: 16
                                     font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                                 }
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                     text: qsTr("上屏")
@@ -1375,7 +1375,7 @@ VPage {
                                 HoverHandler { id: lowFpsHover }
                                 ToolTip.visible: lowFpsHover.hovered && veyra.scanoutLowFpsHint.length > 0
                                 ToolTip.text: veyra.scanoutLowFpsHint
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     objectName: "fps-low1"
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
@@ -1385,7 +1385,7 @@ VPage {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                                 }
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                     text: qsTr("1% low")
@@ -1435,15 +1435,15 @@ VPage {
                             columns: 2
                             columnSpacing: 14
                             rowSpacing: 3
-                            Text { text: qsTr("进程内待呈现"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
-                            Text {
+                            Text { renderType: Theme.textRender;  text: qsTr("进程内待呈现"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
+                            Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
                                 text: veyra.queuedFramesKnown ? veyra.queuedFrames.toFixed(0) + qsTr(" 帧") : qsTr("未测")
                                 color: Theme.t1; font.family: Theme.fontMono; font.pixelSize: 12
                                 horizontalAlignment: Text.AlignRight
                             }
-                            Text { text: qsTr("跳过源帧"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
-                            Text {
+                            Text { renderType: Theme.textRender;  text: qsTr("跳过源帧"); color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12 }
+                            Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
                                 text: String(veyra.skippedFrames)
                                 color: Theme.t1; font.family: Theme.fontMono; font.pixelSize: 12
@@ -1491,7 +1491,7 @@ VPage {
                 spacing: 8
                 ColumnLayout {
                     spacing: 0
-                    Text {
+                    Text { renderType: Theme.textRender;
                         objectName: "pro-compact-fps-submit"
                         text: veyra.submitFpsKnown ? veyra.submitFps.toFixed(1) : qsTr("未测")
                         color: veyra.submitFpsKnown ? Theme.t1 : Theme.t3
@@ -1499,7 +1499,7 @@ VPage {
                         font.pixelSize: 13
                         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: veyra.submitFpsLabel
                         color: Theme.t3
                         font.family: Theme.fontUi
@@ -1512,7 +1512,7 @@ VPage {
                     HoverHandler { id: compactScanoutHover }
                     ToolTip.visible: compactScanoutHover.hovered && veyra.scanoutFpsHint.length > 0
                     ToolTip.text: veyra.scanoutFpsHint
-                    Text {
+                    Text { renderType: Theme.textRender;
                         objectName: "pro-compact-fps-scanout"
                         text: veyra.scanoutFpsKnown ? veyra.scanoutFps.toFixed(1) : "—"
                         color: veyra.scanoutFpsKnown ? Theme.ok : Theme.t3
@@ -1520,7 +1520,7 @@ VPage {
                         font.pixelSize: 14
                         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("上屏")
                         color: Theme.t3
                         font.family: Theme.fontUi
@@ -1533,7 +1533,7 @@ VPage {
                     HoverHandler { id: compactLowHover }
                     ToolTip.visible: compactLowHover.hovered && veyra.scanoutLowFpsHint.length > 0
                     ToolTip.text: veyra.scanoutLowFpsHint
-                    Text {
+                    Text { renderType: Theme.textRender;
                         objectName: "pro-compact-fps-low1"
                         text: veyra.scanoutLowFpsKnown ? veyra.scanoutLowFps.toFixed(1) : "—"
                         color: veyra.scanoutLowFpsKnown ? Theme.t1 : Theme.t3
@@ -1541,7 +1541,7 @@ VPage {
                         font.pixelSize: 13
                         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                     }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("1% low")
                         color: Theme.t3
                         font.family: Theme.fontUi
@@ -1561,7 +1561,7 @@ VPage {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
-                    Text {
+                    Text { renderType: Theme.textRender;
                         objectName: "pro-compact-signal"
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
@@ -1847,7 +1847,7 @@ VPage {
                             anchors.fill: parent
                             spacing: 6
                             VEyebrow { text: qsTr("实时画质管线"); Layout.fillWidth: true; Layout.minimumWidth: 0; wrapMode: Text.Wrap }
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 readonly property bool hasBudget: veyra.chainTotalMsKnown === true && veyra.stageBudgetMs > 0
                                 readonly property real headroom: hasBudget ? (veyra.stageBudgetMs - veyra.chainTotalMs) : 0
                                 visible: hasBudget
@@ -1855,7 +1855,7 @@ VPage {
                                 color: headroom < 0 ? Theme.err : headroom < 2.0 ? Theme.warn : Theme.ok
                                 font.family: Theme.fontMono; font.pixelSize: 11; font.weight: Font.Medium
                             }
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 visible: !(veyra.chainTotalMsKnown === true && veyra.stageBudgetMs > 0)
                                 text: chainCard.expanded ? qsTr("收起") : qsTr("展开查看")
                                 color: chainHdrHover.hovered ? Theme.accent : Theme.t3
@@ -1884,7 +1884,7 @@ VPage {
                             color: "transparent"
                             border.width: 1
                             border.color: Theme.stroke
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 id: inChip
                                 anchors.centerIn: parent
                                 text: veyra.sourceSummary && veyra.sourceSummary.length > 0 ? veyra.sourceSummary : qsTr("输入")
@@ -1900,7 +1900,7 @@ VPage {
                                 readonly property var nodeTiming: (veyra.nodeTimings || ({}))[String(modelData.id)] || ({})
                                 readonly property string msBadge: nodeTiming.state === "measured" ? (" " + Number(nodeTiming.ms).toFixed(1) + "ms") : ""
                                 spacing: 2
-                                Text { text: "→"; color: Theme.t3; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
+                                Text { renderType: Theme.textRender;  text: "→"; color: Theme.t3; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
                                 Rectangle {
                                     width: chipLabel.implicitWidth + 18
                                     height: 24
@@ -1909,7 +1909,7 @@ VPage {
                                     border.width: 1
                                     border.color: nodeTiming.state === "failed" ? Theme.err : Theme.stroke
                                     opacity: modelData.enabled ? 1.0 : 0.4
-                                    Text {
+                                    Text { renderType: Theme.textRender;
                                         id: chipLabel
                                         anchors.centerIn: parent
                                         text: modelData.label + parent.parent.msBadge
@@ -1928,7 +1928,7 @@ VPage {
                         Layout.fillWidth: true
                         spacing: 6
                         visible: chainCard.expanded && (veyra.flowBackend || "").length > 0
-                        Text {
+                        Text { renderType: Theme.textRender;
                             visible: (veyra.flowBackend || "").length > 0
                             text: qsTr("光流：") + (veyra.flowBackend || "")
                             color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 11
@@ -2190,7 +2190,7 @@ VPage {
                                         Layout.fillWidth: true
                                         spacing: 8
                                         VSpinner {}
-                                        Text {
+                                        Text { renderType: Theme.textRender;
                                             Layout.fillWidth: true
                                             text: qsTr("正在准备 AMD NR · 已等待 %1").arg(veyra.formatTime(nrWarmup.seconds))
                                             color: Theme.t1
@@ -2200,7 +2200,7 @@ VPage {
                                             elide: Text.ElideRight
                                         }
                                     }
-                                    Text {
+                                    Text { renderType: Theme.textRender;
                                         Layout.fillWidth: true
                                         text: qsTr("首次使用可能要为这张显卡编译 GPU 内核，需要几分钟；完成后自动应用，之后启动约 1 秒。期间显示未应用 NR 的画面。")
                                         color: Theme.t2
@@ -2277,7 +2277,7 @@ VPage {
                                          : qsTr("默认关闭 · 只稳住没变化的画面，动的地方不拖影")
                                 on: veyra.nrHoldStrength > 0
                                 onToggled: on => veyra.nrHoldStrength = on ? 0.8 : 0
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     Layout.fillWidth: true
                                     text: qsTr("比较源画面与上一帧：没有明显变化的像素沿用上一帧输出，明显变化的位置直接用新结果。") +
                                           qsTr("不重投影、不用光流，所以运动区域不会拖影。放在最后一层 NR 之后、超分与补帧之前。")
@@ -2333,7 +2333,7 @@ VPage {
                                          : qsTr("已开启 · 每 ") + veyra.nrReuseMode + qsTr(" 帧复用 1 帧")
                                 on: veyra.nrReuseMode !== 0
                                 onToggled: on => veyra.nrReuseMode = on ? 1 : 0
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     Layout.fillWidth: true
                                     text: qsTr("画面变化不大时借用上一帧 AI 增强结果并按运动对齐叠加，大幅降低显卡压力。60fps 以上或 4K 掉帧时推荐开启；高速甩镜头若觉有残影可关闭。导出和暂停单帧始终逐帧完整处理。")
                                     wrapMode: Text.WordWrap
@@ -2437,7 +2437,7 @@ VPage {
                         }
 
                         // A refused edit explains itself here rather than in a modal.
-                        Text {
+                        Text { renderType: Theme.textRender;
                             Layout.fillWidth: true
                             visible: !veyra.chainValid
                             text: veyra.chainError
@@ -2605,7 +2605,7 @@ VPage {
                                         Layout.fillWidth: true
                                         spacing: 6
                                         VIcon { name: "alert"; size: 13; color: Theme.warn }
-                                        Text {
+                                        Text { renderType: Theme.textRender;
                                             Layout.fillWidth: true
                                             text: qsTr("已记录 VFG 中档显存故障锁")
                                             color: Theme.warn
@@ -2621,7 +2621,7 @@ VPage {
                                             onClicked: if (veyra.clearVfgAdaMediumLock) veyra.clearVfgAdaMediumLock()
                                         }
                                     }
-                                    Text {
+                                    Text { renderType: Theme.textRender;
                                         Layout.fillWidth: true
                                         wrapMode: Text.WordWrap
                                         text: qsTr("此前检测到当前显卡和驱动运行 VFG 中档时触发 CUDA 显存访问错误，已自动避开中档（保留高档或改用低档）。更新驱动或重启显卡设备后可清除记录重试。")
@@ -2650,7 +2650,7 @@ VPage {
                                     RowLayout {
                                         spacing: 6
                                         VIcon { name: "info"; size: 13; color: Theme.warn }
-                                        Text {
+                                        Text { renderType: Theme.textRender;
                                             text: qsTr("RTX 40（Ada）VFG 中档兼容提示")
                                             color: Theme.warn
                                             font.family: Theme.fontUi
@@ -2658,7 +2658,7 @@ VPage {
                                             font.weight: Font.DemiBold
                                         }
                                     }
-                                    Text {
+                                    Text { renderType: Theme.textRender;
                                         Layout.fillWidth: true
                                         wrapMode: Text.WordWrap
                                         text: qsTr("NVIDIA VFG SDK 1.3.0 的中档模型在部分 RTX 40 冷启动驱动状态下可能触发 CUDA 700 显存故障。建议优先选用「高」「高+低」或「低」档；若中档异常，可在设备管理器重启显卡设备或重启 Veyra 后改用高/低档。")
@@ -2687,7 +2687,7 @@ VPage {
                                     RowLayout {
                                         spacing: 6
                                         VIcon { name: "alert"; size: 13; color: Theme.warn }
-                                        Text {
+                                        Text { renderType: Theme.textRender;
                                             text: veyra.fgEffectiveBadge || ""
                                             color: Theme.warn
                                             font.family: Theme.fontUi
@@ -2695,7 +2695,7 @@ VPage {
                                             font.weight: Font.DemiBold
                                         }
                                     }
-                                    Text {
+                                    Text { renderType: Theme.textRender;
                                         Layout.fillWidth: true
                                         wrapMode: Text.WordWrap
                                         text: veyra.fgEffectiveDetail || ""
@@ -2899,7 +2899,7 @@ VPage {
                 Layout.margins: insp.height < 240 ? 6 : 10
                 spacing: 8
                 VDot { Layout.alignment: Qt.AlignTop; Layout.topMargin: 5; off: !veyra.running; warn: veyra.captureRecovering; err: veyra.failed }
-                Text {
+                Text { renderType: Theme.textRender;
                     id: inspectorStatus
                     objectName: "pro-inspector-status"
                     Layout.fillWidth: true
@@ -3153,13 +3153,13 @@ VPage {
                 color: Theme.tint(0.06)
                 VIcon { anchors.centerIn: parent; name: mc.glyph; size: 14 }
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 text: mc.heading
                 color: Theme.t1
                 font.family: Theme.fontUi; font.pixelSize: 13
                 font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 text: mc.detail
                 color: Theme.t3
@@ -3175,7 +3175,7 @@ VPage {
         Layout.fillWidth: true
         spacing: 8
         Rectangle { Layout.alignment: Qt.AlignTop; Layout.topMargin: 7; implicitWidth: 4; implicitHeight: 4; radius: 2; color: Theme.t3 }
-        Text {
+        Text { renderType: Theme.textRender;
             Layout.fillWidth: true
             text: bl.text
             color: Theme.t2

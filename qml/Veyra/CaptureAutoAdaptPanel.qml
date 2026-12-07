@@ -53,7 +53,7 @@ ColumnLayout {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
-                Text {
+                Text { renderType: Theme.textRender;
                     text: qsTr("一键适配")
                     color: Theme.t1
                     font.family: Theme.fontUi; font.pixelSize: Theme.fsH3; font.weight: Font.DemiBold
@@ -65,7 +65,7 @@ ColumnLayout {
                     onClicked: panel.open = false
                 }
             }
-            Text {
+            Text { renderType: Theme.textRender;
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: qsTr("按这张采集卡支持的格式和你的屏幕给出几套采集方案。不选 MJPEG，优先 60 帧采集；选好后点「连接并开始」。")
@@ -78,7 +78,7 @@ ColumnLayout {
                 visible: panel.chooseDevice
                 Layout.fillWidth: true
                 spacing: 6
-                Text {
+                Text { renderType: Theme.textRender;
                     text: qsTr("检测到 %1 张采集卡，先选择要适配的一张：").arg(panel.deviceCount)
                     color: Theme.t1
                     font.family: Theme.fontUi; font.pixelSize: Theme.fsBody
@@ -115,7 +115,7 @@ ColumnLayout {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
-                    Text {
+                    Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         text: qsTr("采集卡：") + (veyra.captureDeviceLabel || "—")
@@ -130,14 +130,14 @@ ColumnLayout {
                         onClicked: panel.deviceChosen = false
                     }
                 }
-                Text {
+                Text { renderType: Theme.textRender;
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     text: qsTr("当前屏幕：") + (panel.result.display ? panel.result.display.label : "—")
                     color: Theme.t2
                     font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
                 }
-                Text {
+                Text { renderType: Theme.textRender;
                     Layout.fillWidth: true
                     visible: !!panel.result.ready
                     wrapMode: Text.WordWrap
@@ -145,7 +145,7 @@ ColumnLayout {
                     color: Theme.t2
                     font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
                 }
-                Text {
+                Text { renderType: Theme.textRender;
                     Layout.topMargin: 4
                     text: qsTr("游戏帧率（决定去除重复帧的方式）")
                     color: Theme.t1
@@ -162,7 +162,7 @@ ColumnLayout {
                     visible: !!panel.result.busy
                     spacing: 6
                     VSpinner {}
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("正在读取采集卡支持的格式…")
                         color: Theme.t2
                         font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
@@ -200,7 +200,7 @@ ColumnLayout {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 6
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     text: card.modelData.title
                                     color: Theme.t1
                                     font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; font.weight: Font.DemiBold
@@ -224,14 +224,14 @@ ColumnLayout {
                                     onClicked: veyra.applyCaptureAutoAdapt(card.modelData.key, card.modelData.colorSpace, card.modelData.contentRate)
                                 }
                             }
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
                                 text: card.modelData.format + "   ·   " + card.modelData.contentLabel
                                 color: Theme.t1
                                 font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
                             }
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
                                 text: card.modelData.note

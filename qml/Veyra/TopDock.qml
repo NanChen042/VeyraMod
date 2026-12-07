@@ -263,7 +263,7 @@ Item {
                                 transformOrigin: Item.Top
                                 Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
                                 Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     id: tipText
                                     anchors.centerIn: parent
                                     text: btn.modelData.tip
@@ -319,7 +319,7 @@ Item {
                     opacity: on ? 1 : 0
                     visible: opacity > 0
                     Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         id: pillTipText
                         anchors.centerIn: parent
                         text: dockRoot.pillHidden ? qsTr("显示播放条") : qsTr("隐藏播放条")
@@ -400,7 +400,7 @@ Item {
                         transformOrigin: Item.Top
                         Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
                         Behavior on scale { NumberAnimation { duration: Theme.d(300); easing.bezierCurve: Theme.spring } }
-                        Text {
+                        Text { renderType: Theme.textRender;
                             id: wtipText
                             anchors.centerIn: parent
                             text: wbtn.modelData.tip

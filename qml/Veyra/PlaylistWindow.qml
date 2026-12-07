@@ -221,12 +221,12 @@ Window {
                 RowLayout {
                     anchors.fill: parent; spacing: 8
                     VIcon { name: "list"; size: 19; color: Theme.accent }
-                    Text {
+                    Text { renderType: Theme.textRender;
                         text: qsTr("播放列表")
                         font.family: Theme.fontUi; font.pixelSize: 16; font.weight: Font.DemiBold
                         color: Theme.t1
                     }
-                    Text { text: qsTr("%1 项").arg(win.playlist.count); font.pixelSize: 11; color: Theme.t3 }
+                    Text { renderType: Theme.textRender;  text: qsTr("%1 项").arg(win.playlist.count); font.pixelSize: 11; color: Theme.t3 }
                     Item { Layout.fillWidth: true }
                     VButton {
                         objectName: "playlist-pin"
@@ -359,12 +359,12 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter; spacing: 4
                             RowLayout {
                                 Layout.fillWidth: true; spacing: 6
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     Layout.fillWidth: true
                                     text: row.entryName; elide: Text.ElideRight; color: row.entryCurrent ? Theme.accent : Theme.t1
                                     font.family: Theme.fontUi; font.pixelSize: 12
                                 }
-                                Text {
+                                Text { renderType: Theme.textRender;
                                     objectName: "playlist-state-" + row.index
                                     visible: row.entryCurrent
                                     text: {
@@ -382,7 +382,7 @@ Window {
                                     font.pixelSize: 10
                                 }
                             }
-                            Text {
+                            Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
                                 visible: !row.entryNetwork
                                 text: row.entrySize + " · " + row.entryModified
@@ -399,7 +399,7 @@ Window {
                         }
                     }
                 }
-                Text {
+                Text { renderType: Theme.textRender;
                     anchors.centerIn: parent; width: parent.width - 32
                     visible: win.playlist.count === 0
                     text: win.playlist.busy ? qsTr("正在扫描文件夹…") : qsTr("导入文件夹，或将文件 / 文件夹拖到这里\n支持子文件夹 · 双击播放 · 拖动左侧手柄调整顺序")
@@ -420,7 +420,7 @@ Window {
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: 8
-                Text { text: qsTr("播完后播放下一项"); color: Theme.t2; font.pixelSize: 11 }
+                Text { renderType: Theme.textRender;  text: qsTr("播完后播放下一项"); color: Theme.t2; font.pixelSize: 11 }
                 VSwitch { objectName: "playlist-auto-advance"; checked: win.playlist.autoAdvance; onToggled: checked => win.playlist.autoAdvance = checked }
                 Item { Layout.fillWidth: true }
                 VButton {
@@ -434,7 +434,7 @@ Window {
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: 8
-                Text {
+                Text { renderType: Theme.textRender;
                     objectName: "playlist-status"
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
@@ -467,7 +467,7 @@ Window {
             anchors.fill: parent; anchors.margins: 2; radius: Theme.rWindow
             visible: filesDrop.containsDrag; color: Theme.accentSoft
             border.width: 2; border.color: Theme.accent
-            Text { anchors.centerIn: parent; text: qsTr("松开以追加到播放列表"); color: Theme.t1; font.pixelSize: 16 }
+            Text { renderType: Theme.textRender;  anchors.centerIn: parent; text: qsTr("松开以追加到播放列表"); color: Theme.t1; font.pixelSize: 16 }
         }
     }
     Repeater {

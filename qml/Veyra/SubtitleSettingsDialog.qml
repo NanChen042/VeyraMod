@@ -93,7 +93,7 @@ DialogLayer {
                     height: line.implicitHeight + 2
                     radius: 4
                     color: subtitleDialog.pref("subtitleBackground", false) ? Qt.rgba(0, 0, 0, 0.6) : "transparent"
-                    Text {
+                    Text { renderType: Theme.textRender;
                         id: line
                         anchors.centerIn: parent
                         text: modelData

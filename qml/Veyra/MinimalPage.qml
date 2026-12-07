@@ -62,7 +62,7 @@ VPage {
         color: Theme.videoBlack
         clip: true
 
-        Text {
+        Text { renderType: Theme.textRender;
             anchors.centerIn: parent
             visible: stageTap.enabled
             text: qsTr("点击画面选择片源")
@@ -101,7 +101,7 @@ VPage {
                 anchors.centerIn: parent
                 spacing: 10
                 VSpinner { anchors.verticalCenter: parent.verticalCenter }
-                Text {
+                Text { renderType: Theme.textRender;
                     anchors.verticalCenter: parent.verticalCenter
                     text: veyra.liveOpeningText
                     color: Theme.t1
@@ -134,7 +134,7 @@ VPage {
                 anchors.centerIn: parent
                 spacing: 10
                 VSpinner { anchors.verticalCenter: parent.verticalCenter }
-                Text {
+                Text { renderType: Theme.textRender;
                     id: bufferingText
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, bufferingPill.maxTextWidth)
