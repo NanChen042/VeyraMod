@@ -75,8 +75,7 @@ VPage {
         width: 196
         radius: Theme.rCard
         color: Theme.light ? "#FFFFFF" : Theme.card
-        border.width: Theme.light ? 1 : 0
-        border.color: Theme.stroke
+        border.width: 0
 
         Flickable {
             id: navScroll
@@ -104,24 +103,15 @@ VPage {
                     readonly property bool active: root.section === modelData.id
                     Layout.fillWidth: true
                     implicitHeight: 34
-                    radius: Theme.rCtl
+                    radius: 7
                     color: active ? Theme.accentSoft
-                         : navHover.hovered ? Theme.tint(0.04) : "transparent"
-                    Behavior on color { ColorAnimation { duration: Theme.d(160) } }
-                    // Crisp left accent bar on the active item
-                    Rectangle {
-                        visible: parent.active
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 3
-                        height: 16
-                        radius: 1.5
-                        color: Theme.accent
-                    }
+                         : navHover.hovered ? (Theme.light ? "#F4F6F9" : Theme.card2)
+                         : (Theme.light ? "#FFFFFF" : Theme.card)
+                    Behavior on color { ColorAnimation { duration: Theme.d(140) } }
                     RowLayout {
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: 10
                         anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 10
@@ -139,8 +129,8 @@ VPage {
                             text: modelData.label
                             color: parent.parent.active ? Theme.accent : Theme.t2
                             font.family: Theme.fontUi
-                            font.pixelSize: 13
-                            font.weight: parent.parent.active ? Font.DemiBold : Font.Medium
+                            font.pixelSize: Theme.fsBody
+                            font.weight: parent.parent.active ? Font.Medium : Font.Normal
                             renderType: Theme.textRender
                         }
                     }
@@ -167,8 +157,7 @@ VPage {
         anchors.bottomMargin: 14
         radius: Theme.rCard
         color: Theme.card
-        border.width: Theme.light ? 1 : 0
-        border.color: Theme.stroke
+        border.width: 0
         clip: true
 
         Flickable {

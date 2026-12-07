@@ -15,7 +15,7 @@ Basic.ScrollBar {
         implicitHeight: 4
         radius: 2
         visible: bar.size < 1
-        color: bar.pressed ? Theme.t2 : bar.hovered ? Theme.tint(0.32) : Theme.tint(0.16)
+        color: bar.pressed ? Theme.t2 : bar.hovered ? Theme.tint(0.24) : Theme.tint(0.10)
         Behavior on color { ColorAnimation { duration: Theme.d(150) } }
     }
     background: Item {}
