@@ -10,9 +10,9 @@ Rectangle {
     height: Theme.switchHeight
     radius: height / 2
     antialiasing: true
-    // A disabled switch reads as such (callers may still set their own opacity).
-    opacity: enabled ? 1 : 0.4
-    color: checked ? Theme.accent : Theme.tint(Theme.light ? 0.18 : 0.14)
+    // A disabled switch reads as such without disappearing into white surfaces.
+    opacity: enabled ? 1 : 0.48
+    color: checked ? Theme.accent : (Theme.light ? "#D1D5DB" : Theme.tint(0.14))
     Behavior on color { ColorAnimation { duration: Theme.d(250) } }
     // The dusk palette's sunset accent: the on track is the gradient, faded in
     // and out with the colour.

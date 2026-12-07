@@ -38,19 +38,19 @@ QtObject {
     readonly property bool classic: !light && !dusk
     readonly property bool dark: !light
 
-    // --- surfaces (GTA VI midnight-indigo in Dusk; crisp Apple/Linear paper in Light) --
-    readonly property color card: light ? "#F7F8FA" : dusk ? "#171528" : "#131317"
+    // --- surfaces (GTA VI midnight-indigo in Dusk; crisp enterprise alabaster/white in Light) --
+    readonly property color card: light ? "#F3F5F8" : dusk ? "#171528" : "#131317"
     readonly property color card2: light ? "#FFFFFF" : dusk ? "#1D1B31" : "#19191E"
-    readonly property color card3: light ? "#EFF1F5" : dusk ? "#26243D" : "#24242A"
+    readonly property color card3: light ? "#EBEEF3" : dusk ? "#26243D" : "#24242A"
     readonly property color popover: light ? "#FFFFFF" : dusk ? "#22203A" : "#1B1B20"
     readonly property color dialog: light ? "#FFFFFF" : dusk ? "#18162B" : "#141418"
-    readonly property color stroke: light ? "#E8EBF0"
+    readonly property color stroke: light ? Qt.rgba(0.059, 0.090, 0.165, 0.065)
                                   : dusk ? Qt.rgba(0.72, 0.70, 0.96, 0.055) : Qt.rgba(1, 1, 1, 0.04)
-    readonly property color stroke2: light ? "#DCE1E8"
+    readonly property color stroke2: light ? Qt.rgba(0.059, 0.090, 0.165, 0.12)
                                    : dusk ? Qt.rgba(0.72, 0.70, 0.96, 0.11) : Qt.rgba(1, 1, 1, 0.09)
-    // Airy clean near-white canvas in light mode, GTA VI #11111e in dusk.
-    readonly property color bgOuter: light ? "#F4F6F9" : dusk ? "#11111E" : "#070709"
-    readonly property color bgMid: light ? "#F8F9FB" : dusk ? "#151326" : "#0C0C10"
+    // Calm studio alabaster canvas in light mode so borderless white cards float cleanly.
+    readonly property color bgOuter: light ? "#EFF2F6" : dusk ? "#11111E" : "#070709"
+    readonly property color bgMid: light ? "#F4F6F9" : dusk ? "#151326" : "#0C0C10"
     readonly property color bgInner: light ? "#FFFFFF" : dusk ? "#1E1B33" : "#17171C"
     readonly property color videoBlack: "#000000"
 
@@ -193,20 +193,21 @@ QtObject {
         [0.25, 1.01], [0.31, 1.025], [0.45, 1.004], [1, 1]])
     readonly property var easeOut: [0.2, 0.8, 0.2, 1.0, 1.0, 1.0]
 
-    // --- type: native ClearType-hinted CJK UI font + crisp integer pixel sizes ---
+    // --- type: smooth anti-aliased CJK UI font + disciplined 4-step enterprise scale ---
     readonly property string fontUi: Qt.uiLanguage === "ja" ? "Yu Gothic UI"
                                    : Qt.uiLanguage === "ko" ? "Malgun Gothic"
                                    : Qt.uiLanguage === "zh-TW" ? "Microsoft JhengHei UI" : "Microsoft YaHei UI"
     readonly property var axesDemiBold: ({})
     readonly property var axesMedium: ({})
     readonly property string fontMono: "Consolas"
-    readonly property int textRender: Text.NativeRendering
-    readonly property real fsEyebrow: 11
+    // QtRendering avoids jagged 1-bit GDI bitmap aliasing in Qt Quick Software UI mode.
+    readonly property int textRender: Text.QtRendering
+    readonly property real fsEyebrow: 12
     readonly property real fsSmall: 12
     readonly property real fsBody: 13
-    readonly property real fsH3: 15
-    readonly property real fsH2: 18
-    readonly property real fsH1: 24
+    readonly property real fsH3: 14
+    readonly property real fsH2: 16
+    readonly property real fsH1: 22
 
     // --- component metrics from the CSS -----------------------------------
     readonly property int ctlHeight: 32

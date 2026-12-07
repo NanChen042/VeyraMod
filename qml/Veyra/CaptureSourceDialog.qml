@@ -16,6 +16,7 @@ DialogLayer {
     title: qsTr("采集卡")
     sub: qsTr("选择设备与信号格式后直接连接")
     dialogWidth: 640
+    dialogHeight: 590
     foot: qsTr("请关闭其他占用同一采集卡的软件")
     actions: [
         { label: captureDialog.live ? qsTr("断开") : qsTr("取消") },
@@ -352,6 +353,13 @@ DialogLayer {
         subtitle: qsTr("自定义尺寸、范围、缓冲与驱动属性")
         open: captureDialog.advancedOpen
         onOpenChanged: captureDialog.advancedOpen = open
+        onToggled: isOpen => {
+            if (!isOpen) return
+            Qt.callLater(() => {
+                const target = Math.min(Math.max(0, bodyViewport.contentHeight - bodyViewport.height), advancedSection.y - 12)
+                if (target > bodyViewport.contentY) bodyViewport.contentY = target
+            })
+        }
         VRow {
             label: qsTr("自定义分辨率")
             hint: qsTr("仅接受驱动尺寸范围与步进支持的值；连接时核对实际格式")

@@ -8,6 +8,7 @@ DialogLayer {
     glyph: "music"
     title: qsTr("音频设置")
     dialogWidth: 560
+    dialogHeight: 520
     actions: [{ label: qsTr("完成"), primary: true }]
     onActionTriggered: dialogHost.close()
 

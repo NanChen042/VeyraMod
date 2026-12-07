@@ -9,6 +9,7 @@ DialogLayer {
     title: qsTr("实时翻译")
     glyph: "type"
     dialogWidth: 580
+    dialogHeight: 560
     actions: root.supported
         ? [{ label: qsTr("字幕样式") }, { label: qsTr("完成"), primary: true }]
         : [{ label: qsTr("完成"), primary: true }]

@@ -10,6 +10,7 @@ DialogLayer {
     title: qsTr("管理预设")
     sub: qsTr("导出页和极简模式都从这里的预设中选择")
     dialogWidth: 620
+    dialogHeight: 560
     property string mode: "list"
     property string feedback: ""
     property bool feedbackError: false

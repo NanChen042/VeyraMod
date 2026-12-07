@@ -7,11 +7,12 @@ Rectangle {
     property string title: qsTr("高级选项")
     property string subtitle: ""
     property bool open: false
+    signal toggled(bool isOpen)
     default property alias content: bodyColumn.data
 
     Layout.fillWidth: true
     Layout.topMargin: 12
-    implicitHeight: layout.implicitHeight + 12
+    implicitHeight: layout.implicitHeight + 8
     radius: 0
     color: "transparent"
     border.width: 0
@@ -30,28 +31,32 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.topMargin: 10
-        spacing: section.open ? 8 : 0
+        spacing: section.open ? 6 : 0
 
         Item {
             id: header
             Layout.fillWidth: true
-            implicitHeight: Math.max(30, headerRow.implicitHeight)
+            implicitHeight: Math.max(32, headerRow.implicitHeight)
             RowLayout {
                 id: headerRow
                 anchors.fill: parent
-                spacing: 8
+                spacing: 12
                 ColumnLayout {
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 0
                     spacing: 2
                     Text {
+                        Layout.fillWidth: true
                         text: section.title
                         color: Theme.t1
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
                         font.weight: Font.Medium
                         renderType: Theme.textRender
+                        elide: Text.ElideRight
                     }
                     Text {
+                        Layout.fillWidth: true
                         visible: section.subtitle.length > 0 && !section.open
                         text: section.subtitle
                         color: Theme.t3
@@ -59,34 +64,37 @@ Rectangle {
                         font.pixelSize: Theme.fsSmall
                         renderType: Theme.textRender
                         elide: Text.ElideRight
-                        Layout.fillWidth: true
                     }
                 }
-                Text {
-                    text: section.open ? qsTr("收起") : qsTr("展开")
-                    color: headerHover.hovered ? Theme.accent : Theme.t3
-                    font.family: Theme.fontUi
-                    font.pixelSize: Theme.fsSmall
-                    font.weight: Font.Medium
-                    renderType: Theme.textRender
-                }
-                VIcon {
-                    name: "right"
-                    size: 13
-                    color: headerHover.hovered ? Theme.accent : Theme.t3
-                    rotation: section.open ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+                Row {
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 4
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: section.open ? qsTr("收起") : qsTr("展开")
+                        color: headerHover.hovered ? Theme.accent : Theme.t3
+                        font.family: Theme.fontUi
+                        font.pixelSize: Theme.fsSmall
+                        font.weight: Font.Medium
+                        renderType: Theme.textRender
+                    }
+                    VIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "right"
+                        size: 13
+                        color: headerHover.hovered ? Theme.accent : Theme.t3
+                        rotation: section.open ? 90 : 0
+                        Behavior on rotation { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+                    }
                 }
             }
             HoverHandler { id: headerHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: section.open = !section.open }
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: 1
-            color: Theme.stroke
-            visible: section.open
+            TapHandler {
+                onTapped: {
+                    section.open = !section.open
+                    section.toggled(section.open)
+                }
+            }
         }
 
         ColumnLayout {

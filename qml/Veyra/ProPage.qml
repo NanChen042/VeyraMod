@@ -727,10 +727,10 @@ VPage {
         anchors.topMargin: 10
         width: root.videoColumnWidth
         height: root.videoCardHeight
-        radius: Theme.rCard
+        radius: 12
         color: Theme.card
-        border.width: 1
-        border.color: Theme.stroke
+        border.width: root.overlay ? 1 : 0
+        border.color: Theme.stroke2
         clip: true
 
         // The native video window sits over the top of this; the bar is its foot.
@@ -1471,10 +1471,10 @@ VPage {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 14
         width: vwrap.width
-        radius: Theme.rCard
+        radius: 12
         color: Theme.card
-        border.width: 1
-        border.color: Theme.stroke
+        border.width: root.overlay ? 1 : 0
+        border.color: Theme.stroke2
         clip: true
 
         RowLayout {
@@ -1724,10 +1724,10 @@ VPage {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 14
         width: root.overlay ? 376 : root.inspectorWidth
-        radius: Theme.rCard
+        radius: 12
         color: Theme.card
-        border.width: 1
-        border.color: Theme.stroke
+        border.width: root.overlay ? 1 : 0
+        border.color: Theme.stroke2
         clip: true
         // Quick-adjust: the same panel on the left edge of the fullscreen picture.
         states: State {

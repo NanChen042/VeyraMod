@@ -15,6 +15,7 @@ DialogLayer {
     readonly property var selectedPsnConsole: psnService ? psnService.consoles.find(x => x.id === veyra.ps5.psnDuid) : null
     readonly property bool ps4Selected: psnMode && !!selectedPsnConsole && selectedPsnConsole.ps5 === false
     dialogWidth: 680
+    dialogHeight: 560
     // Shown under the header (DialogLayer), always in view.
     status: veyra.ps5.status || ""
     statusBusy: veyra.ps5.busy === true

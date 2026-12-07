@@ -89,17 +89,14 @@ Rectangle {
     property bool bypassed: false
 
     readonly property int headerHeight: compactHeader ? 44 : 48
-    readonly property int bodyTopGap: 8
+    readonly property int bodyTopGap: 4
     implicitHeight: headerHeight + (open ? body.implicitHeight + bodyTopGap + body.Layout.bottomMargin : 0)
-    radius: Theme.rCard
-    // Nested sub-cards (compactHeader, e.g. NR 层 1) use a subtle flat tint without
-    // drawing a second border box inside their parent card.
+    radius: 10
+    // Borderless surface-elevation cards (enterprise minimalist: no nested grey wireframes).
     color: compactHeader
-         ? (Theme.light ? "#F5F6F9" : Theme.tint(0.05))
+         ? (Theme.light ? "#F3F5F8" : Theme.tint(0.05))
          : Theme.card2
-    border.width: compactHeader ? 0 : (Theme.light ? 1 : (open ? 1 : 0))
-    border.color: open ? Theme.stroke2 : Theme.stroke
-    Behavior on border.color { ColorAnimation { duration: Theme.d(250) } }
+    border.width: 0
     Behavior on implicitHeight {
         enabled: !acc.instantExpansion
         NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.springSoft }
@@ -162,7 +159,7 @@ Rectangle {
                         text: acc.summary
                         color: Theme.t3
                         font.family: Theme.fontUi
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fsSmall
                         renderType: Theme.textRender
                         Layout.minimumWidth: 0
                         elide: Text.ElideRight
@@ -251,16 +248,5 @@ Rectangle {
                 }
             }
         }
-    }
-
-    // A hairline between the header and the body, as in the design.
-    Rectangle {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        y: acc.headerHeight
-        height: acc.open ? 1 : 0
-        color: Theme.stroke
-        opacity: acc.open ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
     }
 }

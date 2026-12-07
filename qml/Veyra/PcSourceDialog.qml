@@ -11,6 +11,7 @@ DialogLayer {
     title: qsTr("PC 串流")
     sub: qsTr("串流另一台电脑（Sunshine 主机）· 增强与调色沿用软件自己的处理链")
     dialogWidth: 760
+    dialogHeight: 580
     // Shown under the header (DialogLayer), always in view.
     status: mlDialog.st.status || ""
     statusBusy: mlDialog.st.busy === true

@@ -11,6 +11,7 @@ DialogLayer {
     title: qsTr("字幕设置")
     sub: qsTr("实时预览，设置对所有文件生效")
     dialogWidth: 620
+    dialogHeight: 580
     actions: [{ label: qsTr("恢复默认") }, { label: qsTr("完成"), primary: true }]
     onActionTriggered: label => {
         if (label !== qsTr("恢复默认")) { dialogHost.close(); return }

@@ -797,7 +797,7 @@ ColumnLayout {
                     objectName: "list-hdr-dovi"
                     Layout.fillWidth: true
                     Layout.topMargin: 12
-                    glyph: "sun"
+                    glyph: "layers"
                     hue: "#A88BF0"
                     enabledSwitch: false
                     title: qsTr("杜比视界 / HDR10+ 设置")
@@ -864,7 +864,7 @@ ColumnLayout {
                         // The follow only moves where the curve's roll-off starts,
                         // so with the curve off there is nothing for it to move.
                         enabled: veyra.hdrCurve
-                        opacity: enabled ? 1 : 0.5
+                        opacity: enabled ? 1 : 0.6
                         label: qsTr("跟随动态元数据")
                         hint: veyra.hdrCurve
                             ? qsTr("杜比视界（L1）和 HDR10+ 的逐场景元数据都走这里：只按每帧亮度压低高光，暗部和中间调保持你设定的样子")

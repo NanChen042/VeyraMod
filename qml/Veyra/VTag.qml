@@ -7,7 +7,7 @@ Rectangle {
     property string kind: ""   // "" | "exp" | "acc" | "warn" | "ok"
     property bool elideText: false
     implicitWidth: tagText.implicitWidth + 14
-    implicitHeight: Theme.tagHeight
+    implicitHeight: 22
     radius: 6
     color: kind === "exp" ? Theme.expSoft
          : kind === "acc" ? Theme.accentSoft
@@ -26,8 +26,8 @@ Rectangle {
              : tag.kind === "ok" ? Theme.ok
              : Theme.t2
         font.family: Theme.fontUi
-        font.pixelSize: 11
-        font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+        font.pixelSize: Theme.fsSmall
+        font.weight: Font.Medium
         renderType: Theme.textRender
     }
 }

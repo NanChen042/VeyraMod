@@ -16,6 +16,7 @@ DialogLayer {
     title: qsTr("自动配置")
     sub: qsTr("实际跑几套补帧方案，按帧率、1% low、过期帧和显卡占用给出结果")
     dialogWidth: 660
+    dialogHeight: 560
 
     // ---- state ---------------------------------------------------------
     property string phase: "setup"          // setup | running | done

@@ -11,6 +11,9 @@ Rectangle {
     property string sub: ""
     property string glyph: ""
     property int dialogWidth: 640
+    // Optional fixed dialog height (enterprise standard: expandable sections scroll inside
+    // without ever stretching or jumping the modal frame).
+    property int dialogHeight: 0
     property real minimumBodyWidth: dialogWidth - 48
     readonly property real bodyWidth: Math.max(1, width - 48)
     property var actions: []
@@ -167,11 +170,13 @@ Rectangle {
     x: Math.round((dialogHost.width - width) / 2)
     y: Math.round((dialogHost.height - height) / 2)
     width: Math.max(1, Math.min(dialogWidth, dialogHost.width - 24))
-    // Never taller than the window: the body scrolls instead of the panel
-    // being cut off at the top and bottom of a small window.
-    implicitHeight: Math.min(720, dialogHost.height - 24,
-                             headerWrap.implicitHeight + bodyScroll.contentHeight + 22 + footerWrap.implicitHeight + 2
-                             + (statusRow.visible ? statusRow.implicitHeight + 12 : 0))
+    // Fixed height when dialogHeight > 0 so expanding drawers/sections never stretches
+    // or jumps the modal; otherwise tightly wrap content up to a balanced 600px cap.
+    implicitHeight: dialogHeight > 0
+        ? Math.min(dialogHeight, dialogHost.height - 40)
+        : Math.min(600, dialogHost.height - 40,
+                   headerWrap.implicitHeight + bodyScroll.contentHeight + 22 + footerWrap.implicitHeight + 2
+                   + (statusRow.visible ? statusRow.implicitHeight + 12 : 0))
     height: implicitHeight
     // Swallow all pointer & wheel events on the panel so nothing leaks to the scrim.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: wheel => wheel.accepted = true; z: -1 }
@@ -246,6 +251,8 @@ Rectangle {
             Layout.fillWidth: true
             implicitHeight: 1
             color: Theme.stroke
+            opacity: bodyScroll.contentY > 2 ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.d(140) } }
         }
 
         Rectangle {
@@ -315,6 +322,8 @@ Rectangle {
             Layout.fillWidth: true
             implicitHeight: 1
             color: Theme.stroke
+            opacity: bodyScroll.vScrollNeeded && (bodyScroll.contentY + bodyScroll.height < bodyScroll.contentHeight - 2) ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.d(140) } }
         }
 
         Item {

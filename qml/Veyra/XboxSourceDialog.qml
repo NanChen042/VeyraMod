@@ -13,6 +13,7 @@ DialogLayer {
     sub: chooseForCapture ? qsTr("选择用于采集卡手柄控制的 Xbox 主机")
         : qsTr("串流你自己的 Xbox 主机 · 非官方实验功能 · 增强与调色沿用软件自己的处理链")
     dialogWidth: 680
+    dialogHeight: 560
     // Shown under the header (DialogLayer), always in view.
     status: xbDialog.st.status || ""
     statusBusy: xbDialog.st.busy === true

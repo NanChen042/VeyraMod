@@ -11,6 +11,7 @@ DialogLayer {
     title: qsTr("屏幕捕获")
     sub: qsTr("把一个窗口或整块显示器作为片源")
     dialogWidth: 700
+    dialogHeight: 560
     actions: [
         { label: qsTr("取消") },
         { label: qsTr("开始捕获"), primary: true }
