@@ -330,7 +330,7 @@ VPage {
             + (9 + 7 + 24 + actionMetrics.advanceWidth(recordLabel.text))
             + (actionMetrics.advanceWidth(qsTr("即时回放")) + 6 + 34)
             + (veyra.replayEnabled ? (25 + 24 + actionMetrics.advanceWidth(replayBtn.text) + 8) : 0)
-            + 32 + 32
+            + 32 + 32 + 32 + 8
             + (25 + 24 + actionMetrics.advanceWidth(qsTr("自动配置")))
             + (68 + Math.min(180, actionMetrics.advanceWidth(presetBtn.text)))
             + 7 * 8
@@ -685,6 +685,21 @@ VPage {
                 ghost: !root.controllerPanelOpen
                 tip: qsTr("手柄控制与键鼠映射（Ctrl+Alt+F1）")
                 onClicked: root.requestControllerPanel()
+            }
+            VButton {
+                id: topCcButton
+                objectName: "pro-top-subtitles"
+                icon: true; ghost: true; iconName: "cc"
+                tip: qsTr("字幕与实时翻译")
+                onClicked: proCcMenu.openAt(topCcButton, "down")
+                // Subtle accent dot when live translation or game subtitle enhancement is active
+                Rectangle {
+                    visible: veyra.gameSubEnabled === true || (veyra.liveTranslation && veyra.liveTranslation.enabled === true)
+                    width: 6; height: 6; radius: 3
+                    anchors.top: parent.top; anchors.right: parent.right
+                    anchors.topMargin: 5; anchors.rightMargin: 5
+                    color: Theme.accent
+                }
             }
             VButton {
                 objectName: "pro-guide"
@@ -3171,16 +3186,17 @@ VPage {
     VMenu {
         id: proCcMenu
         objectName: "pro-subtitle-menu"
-        title: qsTr("字幕")
-        items: (veyra.isCapture ? [] : [{ label: qsTr("关闭", "off"), checked: veyra.subtitlePrimary < 0, track: -1 }]
+        title: qsTr("字幕与实时翻译")
+        items: ((veyra.hasSource && !veyra.isCapture) ? [{ label: qsTr("关闭", "off"), checked: veyra.subtitlePrimary < 0, track: -1 }]
             .concat(veyra.subtitleTracks.map(t => ({ label: t.label, note: t.note, track: t.index,
                                                      disabled: !t.usable, checked: t.index === veyra.subtitlePrimary })))
             .concat([{ label: qsTr("加载外部字幕…"), icon: "import", act: "load" },
-                     { sep: true }]))
-            .concat([{ label: qsTr("游戏字幕增强"), note: veyra.gameSubStatus || veyra.gameSubDatabaseName,
-                         checked: veyra.gameSubEnabled, act: "gamesub" },
-                     { label: qsTr("字幕设置…"), note: qsTr("字体、字号、描边、位置、延时"), icon: "type", act: "dlg" },
-                     { label: qsTr("实时翻译设置…"), icon: "type", act: "translation" }])
+                     { sep: true }]) : [])
+            .concat([{ label: qsTr("实时翻译设置…"), note: qsTr("语音 / 画面文字 OCR 实时翻译"), icon: "type",
+                         checked: !!(veyra.liveTranslation && veyra.liveTranslation.enabled), act: "translation" },
+                     { label: qsTr("游戏字幕增强"), note: veyra.gameSubStatus || veyra.gameSubDatabaseName || qsTr("快捷键 Shift+F7"),
+                         checked: veyra.gameSubEnabled === true, act: "gamesub" },
+                     { label: qsTr("字幕设置…"), note: qsTr("字体、字号、描边、位置、延时"), icon: "cc", act: "dlg" }])
         onPicked: (i, o) => {
             if (o.act === "load") veyra.loadSubtitleDialog()
             else if (o.act === "gamesub") veyra.gameSubEnabled = !veyra.gameSubEnabled
