@@ -46,6 +46,7 @@ DialogLayer {
     }
     function labelOf(list, id, fallback) { const f = list.find(x => String(x.id) === String(id)); return f ? f.label : fallback }
     readonly property bool live: veyra.captureSignalLevel !== "idle"
+    readonly property bool queryLoading: veyra.captureQueryBusy && !veyra.captureQueryTimedOut
     readonly property bool pcmOnlyInput: veyra.captureAudioInputs.some(input => input.id === veyra.captureAudioChoice && input.pcmOnly === true)
     readonly property var pc: veyra.ps5Control
     readonly property var xc: veyra.xboxControl ?? ({})
@@ -110,6 +111,7 @@ DialogLayer {
             VTag {
                 objectName: "capture-signal"
                 text: captureDialog.live ? veyra.captureSignalText
+                      : captureDialog.queryLoading ? qsTr("读取中")
                       : veyra.captureQueryTimedOut ? qsTr("设备查询超时")
                       : veyra.captureDeviceId.length > 0 ? qsTr("待连接")
                       : veyra.captureSignalText
@@ -121,6 +123,7 @@ DialogLayer {
                 text: captureDialog.live
                       ? veyra.sourceSummary.replace("x", "×") + " · " + veyra.captureFps.toFixed(2) + " fps"
                         + (veyra.sourceFormatText.split(" · ").length > 2 ? " · " + veyra.sourceFormatText.split(" · ")[1] : "")
+                      : captureDialog.queryLoading ? qsTr("正在读取设备与支持格式…")
                       : (veyra.captureFormatLabel.length ? veyra.captureFormatLabel : qsTr("选择设备与格式"))
                 color: Theme.t2
                 font.family: Theme.fontMono
@@ -202,8 +205,7 @@ DialogLayer {
             id: videoDeviceRow
             label: qsTr("采集设备")
             hint: veyra.captureQueryTimedOut ? veyra.captureStatus
-                  : veyra.captureQueryBusy ? qsTr("正在查询设备…")
-                  : (veyra.captureDevices.length === 0 ? qsTr("未检测到采集设备") : "")
+                  : (!captureDialog.queryLoading && veyra.captureDevices.length === 0 ? qsTr("未检测到采集设备") : "")
             RowLayout {
                 spacing: 6
                 VSelect {
@@ -218,55 +220,76 @@ DialogLayer {
                     icon: true
                     ghost: true
                     iconName: "refresh"
-                    loading: veyra.captureQueryBusy && !veyra.captureQueryTimedOut
+                    loading: captureDialog.queryLoading
                     enabled: !veyra.captureQueryBusy
                     tip: qsTr("刷新设备")
                     onClicked: veyra.refreshCaptureDevices()
                 }
             }
         }
-        VRow {
-            id: resolutionRow
-            label: qsTr("分辨率")
-            VSelect {
-                objectName: "capture-resolution"
-                enabled: !veyra.captureQueryBusy
-                opacity: enabled ? 1 : 0.5
-                implicitWidth: 260
-                value: captureDialog.labelOf(veyra.captureResolutionOptions, veyra.captureResolutionId, veyra.captureResolutionOptions.length ? qsTr("请选择分辨率") : "—")
-                options: veyra.captureResolutionOptions
-                onPicked: id => veyra.captureResolutionId = id
+        // Keep a rock-steady height while formats load: hide empty "—" rows and
+        // show a centered VLoading in place so the modal never stretches or jumps.
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: formatRowsCol.implicitHeight
+            ColumnLayout {
+                id: formatRowsCol
+                anchors.left: parent.left
+                anchors.right: parent.right
+                spacing: 2
+                opacity: captureDialog.queryLoading ? 0 : 1
+                enabled: !captureDialog.queryLoading
+                Behavior on opacity { NumberAnimation { duration: Theme.d(140) } }
+                VRow {
+                    id: resolutionRow
+                    label: qsTr("分辨率")
+                    VSelect {
+                        objectName: "capture-resolution"
+                        enabled: !veyra.captureQueryBusy
+                        opacity: enabled ? 1 : 0.5
+                        implicitWidth: 260
+                        value: captureDialog.labelOf(veyra.captureResolutionOptions, veyra.captureResolutionId, veyra.captureResolutionOptions.length ? qsTr("请选择分辨率") : "—")
+                        options: veyra.captureResolutionOptions
+                        onPicked: id => veyra.captureResolutionId = id
+                    }
+                }
+                VRow {
+                    id: captureRateRow
+                    label: qsTr("帧率")
+                    VSelect {
+                        objectName: "capture-frame-rate"
+                        enabled: !veyra.captureQueryBusy && veyra.captureResolutionId.length > 0
+                        opacity: enabled ? 1 : 0.5
+                        implicitWidth: 260
+                        value: captureDialog.labelOf(veyra.captureFrameRateOptions, veyra.captureFrameRateId, veyra.captureFrameRateOptions.length ? qsTr("请选择帧率") : "—")
+                        options: veyra.captureFrameRateOptions
+                        onPicked: id => veyra.captureFrameRateId = id
+                    }
+                }
+                VRow {
+                    id: pixelFormatRow
+                    label: qsTr("像素格式")
+                    // Never search veyra.captureFormats here: a card can list 15000+ (logs(18)).
+                    hint: veyra.captureFormatCostHint
+                        ? qsTr("该格式需额外解码转换（延迟更高）；建议优先选 NV12、YUY2 或 P010（HDR）")
+                        : ""
+                    hintColor: Theme.warn
+                    VSelect {
+                        objectName: "capture-format"
+                        enabled: !veyra.captureQueryBusy && veyra.captureResolutionId.length > 0 && veyra.captureFrameRateId.length > 0
+                        opacity: enabled ? 1 : 0.5
+                        implicitWidth: 260
+                        value: captureDialog.labelOf(veyra.capturePixelOptions, veyra.capturePixelId, veyra.captureResolutionId.length ? qsTr("请选择像素格式") : qsTr("请先选择分辨率"))
+                        options: veyra.capturePixelOptions
+                        onPicked: id => veyra.capturePixelId = id
+                    }
+                }
             }
-        }
-        VRow {
-            id: captureRateRow
-            label: qsTr("帧率")
-            VSelect {
-                objectName: "capture-frame-rate"
-                enabled: !veyra.captureQueryBusy && veyra.captureResolutionId.length > 0
-                opacity: enabled ? 1 : 0.5
-                implicitWidth: 260
-                value: captureDialog.labelOf(veyra.captureFrameRateOptions, veyra.captureFrameRateId, veyra.captureFrameRateOptions.length ? qsTr("请选择帧率") : "—")
-                options: veyra.captureFrameRateOptions
-                onPicked: id => veyra.captureFrameRateId = id
-            }
-        }
-        VRow {
-            id: pixelFormatRow
-            label: qsTr("像素格式")
-            // Never search veyra.captureFormats here: a card can list 15000+ (logs(18)).
-            hint: veyra.captureFormatCostHint
-                ? qsTr("该格式需额外解码转换（延迟更高）；建议优先选 NV12、YUY2 或 P010（HDR）")
-                : ""
-            hintColor: Theme.warn
-            VSelect {
-                objectName: "capture-format"
-                enabled: !veyra.captureQueryBusy && veyra.captureResolutionId.length > 0 && veyra.captureFrameRateId.length > 0
-                opacity: enabled ? 1 : 0.5
-                implicitWidth: 260
-                value: captureDialog.labelOf(veyra.capturePixelOptions, veyra.capturePixelId, veyra.captureResolutionId.length ? qsTr("请选择像素格式") : qsTr("请先选择分辨率"))
-                options: veyra.capturePixelOptions
-                onPicked: id => veyra.capturePixelId = id
+            VLoading {
+                anchors.centerIn: parent
+                visible: captureDialog.queryLoading
+                size: "md"
+                text: qsTr("正在读取设备支持的格式…")
             }
         }
     }
@@ -542,7 +565,7 @@ DialogLayer {
         }
     }
     DialogNote {
-        visible: veyra.captureStatus.length > 0 && !veyra.captureQueryTimedOut
+        visible: !veyra.captureQueryBusy && veyra.captureStatus.length > 0 && !veyra.captureQueryTimedOut
                  && veyra.captureStatus.indexOf("先选择分辨率") < 0
         text: veyra.captureStatus
     }
