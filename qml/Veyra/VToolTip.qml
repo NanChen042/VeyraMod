@@ -11,32 +11,22 @@ ToolTip {
     margins: 8
 
     background: Rectangle {
+        z: -1
         radius: 7
         color: Theme.light ? "#18181B" : Theme.dusk ? "#24213A" : "#222228"
         border.width: 1
-        border.color: Theme.light ? Qt.rgba(1, 1, 1, 0.08) : Theme.stroke2
+        border.color: Theme.light ? Qt.rgba(1, 1, 1, 0.10) : Theme.stroke2
     }
 
-    contentItem: Item {
-        implicitWidth: Math.min(320, Math.ceil(tipMeasure.implicitWidth))
-        implicitHeight: Math.ceil(tipLabel.implicitHeight)
-        Text {
-            id: tipMeasure
-            visible: false
-            text: tip.text
-            font: tipLabel.font
-        }
-        Text {
-            id: tipLabel
-            width: parent.width
-            text: tip.text
-            color: Theme.light ? "#F9FAFB" : Theme.t1
-            font.family: Theme.fontUi
-            font.pixelSize: Theme.fsSmall
-            font.weight: Font.Normal
-            renderType: Theme.textRender
-            wrapMode: Text.Wrap
-        }
+    contentItem: Text {
+        z: 2
+        text: tip.text
+        color: Theme.light ? "#F9FAFB" : Theme.t1
+        font.family: Theme.fontUi
+        font.pixelSize: Theme.fsSmall
+        font.weight: Font.Normal
+        renderType: Theme.textRender
+        wrapMode: Text.Wrap
     }
 
     enter: Transition {

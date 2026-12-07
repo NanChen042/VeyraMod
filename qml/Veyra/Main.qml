@@ -324,35 +324,11 @@ Window {
     Component {
         id: globalToolTipBg
         Rectangle {
+            z: -1
             radius: 7
             color: Theme.light ? "#18181B" : Theme.dusk ? "#24213A" : "#222228"
             border.width: 1
-            border.color: Theme.light ? Qt.rgba(1, 1, 1, 0.08) : Theme.stroke2
-        }
-    }
-    Component {
-        id: globalToolTipContent
-        Item {
-            required property var tipOwner
-            implicitWidth: Math.min(320, Math.ceil(gTipMeasure.implicitWidth))
-            implicitHeight: Math.ceil(gTipLabel.implicitHeight)
-            Text {
-                id: gTipMeasure
-                visible: false
-                text: tipOwner ? tipOwner.text : ""
-                font: gTipLabel.font
-            }
-            Text {
-                id: gTipLabel
-                width: parent.width
-                text: tipOwner ? tipOwner.text : ""
-                color: Theme.light ? "#F9FAFB" : Theme.t1
-                font.family: Theme.fontUi
-                font.pixelSize: Theme.fsSmall
-                font.weight: Font.Normal
-                renderType: Theme.textRender
-                wrapMode: Text.Wrap
-            }
+            border.color: Theme.light ? Qt.rgba(1, 1, 1, 0.10) : Theme.stroke2
         }
     }
     Component {
@@ -382,9 +358,17 @@ Window {
                 tt.topPadding = 6
                 tt.bottomPadding = 6
                 tt.margins = 8
-                const hostItem = tt.popupItem || pages
-                tt.background = globalToolTipBg.createObject(hostItem)
-                tt.contentItem = globalToolTipContent.createObject(hostItem, { tipOwner: tt })
+                tt.font.family = Qt.binding(() => Theme.fontUi)
+                tt.font.pixelSize = Qt.binding(() => Theme.fsSmall)
+                tt.palette.toolTipText = Qt.binding(() => Theme.light ? "#F9FAFB" : Theme.t1)
+                if (tt.contentItem) {
+                    tt.contentItem.z = 2
+                    tt.contentItem.color = Qt.binding(() => Theme.light ? "#F9FAFB" : Theme.t1)
+                    tt.contentItem.renderType = Qt.binding(() => Theme.textRender)
+                    tt.contentItem.wrapMode = Text.Wrap
+                }
+                const bg = globalToolTipBg.createObject(pages)
+                if (bg) tt.background = bg
                 tt.enter = globalToolTipEnter.createObject(tt)
                 tt.exit = globalToolTipExit.createObject(tt)
             }
