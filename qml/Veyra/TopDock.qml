@@ -342,15 +342,26 @@ Item {
                 onClicked: dockRoot.requestControllerPanel()
             }
 
-            // .dock-live: the engine-running lamp. Lit only when the engine really
-            // reports running; no decorative lamp.
+            // .dock-live: the engine-running lamp. Shown only while actively running or recovering,
+            // avoiding an unexplained grey dot trapped between dividers when idle.
             Item {
-                implicitWidth: 19
+                id: liveLamp
+                visible: veyra.running || veyra.captureRecovering
+                implicitWidth: visible ? 19 : 0
                 implicitHeight: 30
                 VDot { anchors.centerIn: parent; off: !veyra.running; warn: veyra.captureRecovering }
+                HoverHandler { id: liveLampHover }
+                ToolTip.visible: liveLampHover.hovered
+                ToolTip.delay: 300
+                ToolTip.text: veyra.captureRecovering ? qsTr("采集信号重连中") : qsTr("画质引擎运行中")
             }
 
-            Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.tint(0.14) }
+            Rectangle {
+                visible: dockRoot.pillToggleVisible || dockRoot.controllerPanelAvailable || liveLamp.visible
+                implicitWidth: 1
+                implicitHeight: 16
+                color: Theme.tint(0.14)
+            }
 
             // Window controls: minimize, maximize/restore, close.
             Repeater {
