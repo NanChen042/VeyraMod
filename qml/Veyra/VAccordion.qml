@@ -92,18 +92,18 @@ Rectangle {
     readonly property int bodyTopGap: 4
     implicitHeight: headerHeight + (open ? body.implicitHeight + bodyTopGap + body.Layout.bottomMargin : 0)
     radius: 6
-    // Figma-style architectural inspector row: flat transparent row when closed,
-    // soft recessed tint when expanded, crisp card surface for nested sub-cards.
+    // Figma-style architectural inspector row: pure inspector surface when closed (no ugly
+    // grey hover mask or transparent-to-white RGB flash), subtle calm tint only when expanded.
     color: compactHeader
-         ? (accHeaderHover.hovered && !open ? Theme.tint(0.04) : Theme.card2)
+         ? Theme.card2
          : open
-         ? (Theme.light ? "#F5F7FA" : Theme.tint(0.045))
-         : (accHeaderHover.hovered ? Theme.tint(0.035) : "transparent")
-    Behavior on color { ColorAnimation { duration: Theme.d(160) } }
+         ? (Theme.light ? "#F7F8FA" : Theme.dusk ? "#23203A" : "#1F1F26")
+         : Theme.card2
+    Behavior on color { ColorAnimation { duration: Theme.d(180) } }
     border.width: 0
     Behavior on implicitHeight {
         enabled: !acc.instantExpansion
-        NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.springSoft }
+        NumberAnimation { duration: Theme.d(240); easing.type: Easing.OutCubic }
     }
     clip: true
 
@@ -186,12 +186,12 @@ Rectangle {
                 }
 
                 // .chev rotates 90 degrees when the card is open.
-            VIcon {
+                VIcon {
                     name: "right"
                     size: 13
-                    color: Theme.t3
+                    color: accHeaderHover.hovered ? Theme.accent : Theme.t3
                     rotation: acc.open ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+                    Behavior on rotation { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
                 }
             }
 
@@ -230,15 +230,11 @@ Rectangle {
             visible: acc.open || acc.height > acc.headerHeight
             // .acc-b .inner: opacity .2s and translateY(-6px) -> 0 over .45s --spring,
             // delayed .06s when opening; closing starts at once.
-            property real dy: acc.open ? 0 : -6
+            property real dy: acc.open ? 0 : -4
             opacity: acc.open ? (acc.bypassed ? 0.45 : 1) : 0
             transform: Translate { y: body.dy }
-            Behavior on opacity { enabled: !acc.instantExpansion; SequentialAnimation {
-                PauseAnimation { duration: acc.open ? Theme.d(60) : 0 }
-                NumberAnimation { duration: Theme.d(200) } } }
-            Behavior on dy { enabled: !acc.instantExpansion; SequentialAnimation {
-                PauseAnimation { duration: acc.open ? Theme.d(60) : 0 }
-                NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.spring } } }
+            Behavior on opacity { enabled: !acc.instantExpansion; NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+            Behavior on dy { enabled: !acc.instantExpansion; NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
 
             Repeater {
                 model: acc.groups

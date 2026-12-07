@@ -713,9 +713,13 @@ VPage {
     readonly property real expandedMetersHeight: Math.max(176, stageGrid.implicitHeight + 66)
     readonly property real compactMetersHeight: 56
     readonly property real metersGap: 12
-    readonly property real metersHeight: metersCollapsed ? compactMetersHeight : expandedMetersHeight
+    property real animatedMetersHeight: metersCollapsed ? compactMetersHeight : expandedMetersHeight
+    Behavior on animatedMetersHeight {
+        NumberAnimation { duration: Theme.d(240); easing.type: Easing.OutCubic }
+    }
+    readonly property real metersHeight: animatedMetersHeight
     readonly property real pictureSpace: root.height - 14 * 2 - root.topChromeInset - head.height - 10 - transport.height
-    readonly property bool showMeters: root.onboardingActive || pictureSpace >= metersHeight + metersGap + 80
+    readonly property bool showMeters: root.onboardingActive || pictureSpace >= (metersCollapsed ? compactMetersHeight : expandedMetersHeight) + metersGap + 80
     readonly property real videoCardHeight: Math.max(transport.height + 1,
         pictureSpace + transport.height - (showMeters ? metersHeight + metersGap : 0))
     readonly property rect videoViewport: Qt.rect(14, 14 + root.topChromeInset + head.height + 10,
@@ -1026,7 +1030,10 @@ VPage {
     RowLayout {
         id: meters
         objectName: "pro-meters-expanded"
-        visible: !root.overlay && root.showMeters && !root.metersCollapsed
+        visible: !root.overlay && root.showMeters && opacity > 0.01
+        opacity: !root.metersCollapsed ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+        clip: true
         anchors.left: vwrap.left
         anchors.top: vwrap.bottom
         anchors.topMargin: root.metersGap
@@ -1463,7 +1470,9 @@ VPage {
     Rectangle {
         id: metersCompactBar
         objectName: "pro-meters-compact"
-        visible: !root.overlay && root.showMeters && root.metersCollapsed
+        visible: !root.overlay && root.showMeters && opacity > 0.01
+        opacity: root.metersCollapsed ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
         anchors.left: vwrap.left
         anchors.top: vwrap.bottom
         anchors.topMargin: root.metersGap
