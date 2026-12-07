@@ -320,12 +320,75 @@ Window {
         }
     }
 
+    // Global enterprise ToolTip styling for every attached ToolTip.* across the window.
+    Component {
+        id: globalToolTipBg
+        Rectangle {
+            radius: 7
+            color: Theme.light ? "#18181B" : Theme.dusk ? "#24213A" : "#222228"
+            border.width: 1
+            border.color: Theme.light ? Qt.rgba(1, 1, 1, 0.08) : Theme.stroke2
+        }
+    }
+    Component {
+        id: globalToolTipContent
+        Item {
+            required property var tipOwner
+            implicitWidth: Math.min(320, Math.ceil(gTipMeasure.implicitWidth))
+            implicitHeight: Math.ceil(gTipLabel.implicitHeight)
+            Text {
+                id: gTipMeasure
+                visible: false
+                text: tipOwner ? tipOwner.text : ""
+                font: gTipLabel.font
+            }
+            Text {
+                id: gTipLabel
+                width: parent.width
+                text: tipOwner ? tipOwner.text : ""
+                color: Theme.light ? "#F9FAFB" : Theme.t1
+                font.family: Theme.fontUi
+                font.pixelSize: Theme.fsSmall
+                font.weight: Font.Normal
+                renderType: Theme.textRender
+                wrapMode: Text.Wrap
+            }
+        }
+    }
+    Component {
+        id: globalToolTipEnter
+        Transition {
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: Theme.d(110); easing.type: Easing.OutCubic }
+        }
+    }
+    Component {
+        id: globalToolTipExit
+        Transition {
+            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: Theme.d(80); easing.type: Easing.OutCubic }
+        }
+    }
+
     // Pages live for the whole session so switching never loses a half-edited
     // chain; only the visible page owns the video window.
     Item {
         id: pages
         anchors.fill: parent
         anchors.rightMargin: root.controllerInset
+        Component.onCompleted: {
+            const tt = ToolTip.toolTip
+            if (tt) {
+                tt.leftPadding = 10
+                tt.rightPadding = 10
+                tt.topPadding = 6
+                tt.bottomPadding = 6
+                tt.margins = 8
+                const hostItem = tt.popupItem || pages
+                tt.background = globalToolTipBg.createObject(hostItem)
+                tt.contentItem = globalToolTipContent.createObject(hostItem, { tipOwner: tt })
+                tt.enter = globalToolTipEnter.createObject(tt)
+                tt.exit = globalToolTipExit.createObject(tt)
+            }
+        }
         // Disable underlying page input whenever any modal dialog or onboarding is open
         // so Qt Quick TapHandlers behind the modal can never be penetrated.
         enabled: !dialogs.anyModalOpen && !onboarding.visible

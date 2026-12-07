@@ -222,11 +222,13 @@ VPage {
                 id: captureHeroCard
                 objectName: "home-source-capture"
                 Layout.fillWidth: true
-                implicitHeight: root.compact ? 62 : 76
-                radius: Theme.rCard
+                implicitHeight: root.compact ? 66 : 80
+                radius: 12
                 color: heroHover.hovered ? (Theme.light ? "#FFFFFF" : Theme.card3) : Theme.card2
-                border.width: 1
-                border.color: (activeFocus || heroHover.hovered) ? Theme.accent : (Theme.light ? Theme.stroke2 : Theme.stroke)
+                border.width: (activeFocus || heroHover.hovered || !Theme.light) ? 1 : 0
+                border.color: (activeFocus || heroHover.hovered)
+                    ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.55 : 0.60)
+                    : Theme.stroke
                 Behavior on color { ColorAnimation { duration: Theme.d(160) } }
                 Behavior on border.color { ColorAnimation { duration: Theme.d(160) } }
                 scale: heroTap.pressed ? 0.99 : 1.0
@@ -244,17 +246,62 @@ VPage {
                     anchors.rightMargin: 16
                     spacing: 14
 
-                    Rectangle {
-                        implicitWidth: 3
-                        implicitHeight: 32
-                        radius: 2
-                        color: Theme.accent
-                    }
-
-                    VIcon {
-                        name: "video"
-                        size: 22
-                        color: Theme.accent
+                    // Layered glass-tinted studio icon squircle with hardware signal indicator
+                    Item {
+                        implicitWidth: root.compact ? 40 : 46
+                        implicitHeight: root.compact ? 40 : 46
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 12
+                            gradient: Gradient {
+                                GradientStop {
+                                    position: 0.0
+                                    color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b,
+                                                   Theme.light ? 0.16 : 0.24)
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b,
+                                                   Theme.light ? 0.06 : 0.08)
+                                }
+                            }
+                            border.width: 1
+                            border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b,
+                                                  heroHover.hovered ? (Theme.light ? 0.36 : 0.48)
+                                                                    : (Theme.light ? 0.18 : 0.26))
+                            Behavior on border.color { ColorAnimation { duration: Theme.d(180) } }
+                            // Subtle top inner sheen for dimensional studio finish
+                            Rectangle {
+                                anchors.top: parent.top
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.topMargin: 1
+                                anchors.leftMargin: 8
+                                anchors.rightMargin: 8
+                                height: 1
+                                color: Qt.rgba(1, 1, 1, Theme.light ? 0.65 : 0.18)
+                            }
+                            VIcon {
+                                anchors.centerIn: parent
+                                name: "video_fill"
+                                size: root.compact ? 20 : 22
+                                color: Theme.accent
+                            }
+                        }
+                        // Live / ready hardware signal dot tucked at top-right corner
+                        Rectangle {
+                            width: 10
+                            height: 10
+                            radius: 5
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.topMargin: -2
+                            anchors.rightMargin: -2
+                            color: veyra.hasCaptureSession ? Theme.ok : Theme.accent
+                            border.width: 2
+                            border.color: captureHeroCard.color
+                            opacity: veyra.hasCaptureSession ? 1.0 : 0.85
+                        }
                     }
 
                     ColumnLayout {
@@ -292,7 +339,7 @@ VPage {
 
                     VButton {
                         primary: true
-                        iconName: "play"
+                        iconName: "playfill"
                         text: veyra.hasCaptureSession ? qsTr("配置采集卡") : qsTr("连接采集卡")
                         onClicked: veyra.openCaptureDialog()
                     }
@@ -310,9 +357,9 @@ VPage {
                 Repeater {
                     id: sourceCards
                     model: [
-                        { glyph: "folder", title: qsTr("打开视频"), sub: qsTr("MP4 · MKV · 图片"), act: "file" },
-                        { glyph: "monitor", title: qsTr("屏幕捕获"), sub: qsTr("窗口或显示器"), act: "screen" },
-                        { glyph: "cast", title: qsTr("播放地址"), sub: qsTr("网络流 / URL"), act: "network" }
+                        { glyph: "folder_fill", title: qsTr("打开视频"), sub: qsTr("MP4 · MKV · 图片"), act: "file" },
+                        { glyph: "monitor_fill", title: qsTr("屏幕捕获"), sub: qsTr("窗口或显示器"), act: "screen" },
+                        { glyph: "cast_fill", title: qsTr("播放地址"), sub: qsTr("网络流 / URL"), act: "network" }
                     ]
                     delegate: Rectangle {
                         id: srcCard
@@ -321,11 +368,13 @@ VPage {
                         objectName: "home-source-" + modelData.act
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        implicitHeight: root.compact ? 54 : 62
-                        radius: Theme.rCard
+                        implicitHeight: root.compact ? 56 : 64
+                        radius: 12
                         color: cardHover.hovered ? (Theme.light ? "#FFFFFF" : Theme.card3) : Theme.card2
-                        border.width: 1
-                        border.color: (activeFocus || cardHover.hovered) ? Theme.accent : (Theme.light ? Theme.stroke2 : Theme.stroke)
+                        border.width: (activeFocus || cardHover.hovered || !Theme.light) ? 1 : 0
+                        border.color: (activeFocus || cardHover.hovered)
+                            ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.50 : 0.55)
+                            : Theme.stroke
                         Behavior on color { ColorAnimation { duration: Theme.d(160) } }
                         Behavior on border.color { ColorAnimation { duration: Theme.d(160) } }
                         scale: cardTap.pressed ? 0.98 : 1.0
@@ -345,13 +394,21 @@ VPage {
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 14
+                            anchors.leftMargin: 12
                             anchors.rightMargin: 12
                             spacing: 10
-                            VIcon {
-                                name: srcCard.modelData.glyph
-                                size: 18
-                                color: cardHover.hovered ? Theme.accent : Theme.t2
+                            Rectangle {
+                                implicitWidth: 34
+                                implicitHeight: 34
+                                radius: 9
+                                color: cardHover.hovered ? Theme.accentSoft : Theme.tint(Theme.light ? 0.05 : 0.07)
+                                Behavior on color { ColorAnimation { duration: Theme.d(160) } }
+                                VIcon {
+                                    anchors.centerIn: parent
+                                    name: srcCard.modelData.glyph
+                                    size: 16
+                                    color: cardHover.hovered ? Theme.accent : Theme.t2
+                                }
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -373,7 +430,7 @@ VPage {
                                     text: srcCard.modelData.sub
                                     color: Theme.t3
                                     font.family: Theme.fontUi
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fsSmall
                                     renderType: Theme.textRender
                                 }
                             }

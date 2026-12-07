@@ -60,20 +60,13 @@ RowLayout {
             Accessible.description: veyra.runStatusHint
         }
         HoverHandler { id: statusHover }
-        ToolTip {
+        VToolTip {
             id: statusTip
             objectName: "run-status-tooltip"
             visible: statusHover.hovered && text.length > 0
             delay: 400
             width: Math.min(360, Math.max(0, light.Window.width - 24))
             text: light.description + (veyra.runStatusHint.length > 0 ? "\n\n" + veyra.runStatusHint : "")
-            contentItem: Text { renderType: Theme.textRender; 
-                text: statusTip.text
-                color: Theme.t1
-                font.family: Theme.fontUi
-                font.pixelSize: 12
-                wrapMode: Text.Wrap
-            }
         }
     }
 }

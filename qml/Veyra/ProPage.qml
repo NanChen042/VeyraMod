@@ -1704,7 +1704,7 @@ VPage {
             Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
         }
         // Beside the pointer: the attached tip sat at the top of this full-height strip.
-        ToolTip {
+        VToolTip {
             visible: inspectorSplit.containsMouse && !inspectorSplit.pressed
             delay: 600
             x: -implicitWidth - 6
