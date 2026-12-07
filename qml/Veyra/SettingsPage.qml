@@ -89,56 +89,90 @@ VPage {
             clip: true
             ScrollBar.vertical: VScrollBar { }
         }
-        ColumnLayout {
-            id: navColumn
+        Item {
             parent: navScroll.contentItem
             width: navScroll.width - (navScroll.contentHeight > navScroll.height ? 8 : 0)
-            spacing: 2
-            VH2 { text: qsTr("设置"); Layout.margins: 8 }
-            Item { implicitHeight: 4 }
-            Repeater {
-                model: root.sections
-                delegate: Rectangle {
-                    required property var modelData
-                    readonly property bool active: root.section === modelData.id
-                    Layout.fillWidth: true
-                    implicitHeight: 34
-                    radius: 7
-                    color: active ? Theme.accentSoft
-                         : navHover.hovered ? (Theme.light ? "#F4F6F9" : Theme.card2)
-                         : (Theme.light ? "#FFFFFF" : Theme.card)
-                    Behavior on color { ColorAnimation { duration: Theme.d(140) } }
-                    RowLayout {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 10
-                        VIcon {
-                            name: modelData.icon
-                            size: 15
-                            color: parent.parent.active ? Theme.accent
-                                 : (modelData.tint !== undefined ? modelData.tint : navLabel.color)
+            height: navColumn.implicitHeight
+
+            // Smooth sliding active pill behind sidebar items (eliminates Qt non-premultiplied
+            // alpha-color flash when switching between semi-transparent accentSoft and solid surface).
+            Rectangle {
+                id: navIndicator
+                readonly property int activeIndex: {
+                    for (let i = 0; i < root.sections.length; ++i)
+                        if (root.sections[i].id === root.section) return i
+                    return -1
+                }
+                readonly property Item activeItem: (activeIndex >= 0 && activeIndex < navRepeater.count)
+                    ? navRepeater.itemAt(activeIndex) : null
+                visible: activeItem !== null
+                x: 0
+                y: activeItem ? activeItem.y : 0
+                width: parent.width
+                height: activeItem ? activeItem.height : 34
+                radius: 7
+                color: Theme.accentSoft
+                Behavior on y { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+            }
+
+            ColumnLayout {
+                id: navColumn
+                anchors.left: parent.left
+                anchors.right: parent.right
+                spacing: 2
+                VH2 { text: qsTr("设置"); Layout.margins: 8 }
+                Item { implicitHeight: 4 }
+                Repeater {
+                    id: navRepeater
+                    model: root.sections
+                    delegate: Item {
+                        required property var modelData
+                        readonly property bool active: root.section === modelData.id
+                        Layout.fillWidth: true
+                        implicitHeight: 34
+
+                        // Separate hover plate animated via opacity (zero muddy RGBA color interpolation)
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 7
+                            color: Theme.light ? "#F3F5F8" : Theme.card2
+                            opacity: navHover.hovered && !parent.active ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.d(120); easing.type: Easing.OutCubic } }
                         }
-                        Text {
-                            id: navLabel
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            elide: Text.ElideRight
-                            text: modelData.label
-                            color: parent.parent.active ? Theme.accent : Theme.t2
-                            font.family: Theme.fontUi
-                            font.pixelSize: Theme.fsBody
-                            font.weight: parent.parent.active ? Font.Medium : Font.Normal
-                            renderType: Theme.textRender
+
+                        RowLayout {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 10
+                            VIcon {
+                                name: modelData.icon
+                                size: 15
+                                color: parent.parent.active ? Theme.accent
+                                     : (modelData.tint !== undefined ? modelData.tint : navLabel.color)
+                            }
+                            Text {
+                                id: navLabel
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                elide: Text.ElideRight
+                                text: modelData.label
+                                color: parent.parent.active ? Theme.accent : (navHover.hovered ? Theme.t1 : Theme.t2)
+                                Behavior on color { ColorAnimation { duration: Theme.d(160) } }
+                                font.family: Theme.fontUi
+                                font.pixelSize: Theme.fsBody
+                                font.weight: parent.parent.active ? Font.Medium : Font.Normal
+                                renderType: Theme.textRender
+                            }
                         }
+                        ToolTip.visible: navHover.hovered && navLabel.truncated
+                        ToolTip.text: navLabel.text
+                        ToolTip.delay: 500
+                        HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: root.section = modelData.id }
                     }
-                    ToolTip.visible: navHover.hovered && navLabel.truncated
-                    ToolTip.text: navLabel.text
-                    ToolTip.delay: 500
-                    HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: root.section = modelData.id }
                 }
             }
         }
