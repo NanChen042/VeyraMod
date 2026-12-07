@@ -477,11 +477,11 @@ VPage {
             height: actionViewport.height
             spacing: 8
 
-            // View toggle. Choosing 节点 asks first, because switching rebuilds the
-            // whole processing chain (design note: 切换需要确认，会重建处理链).
+            // Node mode toggle hidden in VeyraMod (list mode only).
             VSeg {
                 id: modeSwitch
                 objectName: "pro-mode-switch"
+                visible: false
                 options: [{ id: "list", label: qsTr("列表"), icon: "list" }, { id: "node", label: qsTr("节点"), icon: "nodes" }]
                 current: veyra.nodeMode === 1 ? "node" : "list"
                 onPicked: id => {
@@ -2333,12 +2333,11 @@ VPage {
                             }
                         }
 
-                        // Beauty: face restore and skin smoothing, after the whole NR group
-                        // (and its protection). Layers run in order; one face detection
-                        // serves all of them.
+                        // Beauty stage hidden in VeyraMod.
                         VAccordion {
                             id: beautyStage
                             objectName: "list-beauty-stage"
+                            visible: false
                             Layout.fillWidth: true
                             glyph: "heart"
                             hue: "#FF8FBF"
@@ -2987,9 +2986,6 @@ VPage {
                      checked: true, icon: "video", act: "" }] : [])
             .concat([{ label: qsTr("打开文件…"), icon: "folder", act: "file" },
                 { label: qsTr("播放地址…"), icon: "cast", act: "network" },
-                     { label: qsTr("PS5 串流…"), icon: "gamepad", act: "ps5" },
-                     { label: qsTr("PC 串流…"), icon: "cast", act: "moonlight" },
-                     { label: qsTr("Xbox 串流…"), icon: "gamepad", act: "xbox" },
                      { label: qsTr("屏幕捕获…"), icon: "monitor", act: "screen" },
                      { sep: true },
                      { label: qsTr("采集卡设置…"), icon: "settings", act: "capture" }])

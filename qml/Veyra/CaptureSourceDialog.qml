@@ -162,7 +162,7 @@ DialogLayer {
 
     DialogGroup {
         objectName: "controller-panel-capture-summary"
-        visible: !!veyra.ps5Input && (captureDialog.pc.available === true || captureDialog.xc.available === true)
+        visible: false // Streaming controller bar hidden in VeyraMod
         RowLayout {
             Layout.fillWidth: true
             spacing: 8

@@ -207,15 +207,14 @@ VPage {
             onClicked: veyra.showPlaylist()
         }
 
-        // .srcgrid: 164px cards, gap 12. Six cards since PC and Xbox streaming (1044 wide,
-        // fits a 1280 window); a narrower window wraps them onto a second row.
+        // .srcgrid: 3 core source cards (file, capture, screen), centered cleanly.
         Flow {
             id: srcGrid
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.min(1044, root.width - 48)
-            spacing: root.compact ? 8 : 12
             readonly property int cardWidth: root.compact
-                ? Math.max(1, Math.min(164, Math.floor((Layout.preferredWidth - 5 * spacing) / 6))) : 164
+                ? Math.max(1, Math.min(184, Math.floor((root.width - 48 - 2 * spacing) / 3))) : 184
+            Layout.preferredWidth: Math.min(3 * cardWidth + 2 * spacing, root.width - 48)
+            spacing: root.compact ? 8 : 12
             readonly property int cardHeight: root.compact ? 80 : 124
             // Capture subtitles name the last device. Remote Play always names
             // both supported transports, including before a console is saved.
@@ -238,9 +237,6 @@ VPage {
                 model: [
                     { glyph: "folder", title: qsTr("打开视频"), act: "file" },
                     { glyph: "video", title: qsTr("采集卡"), act: "capture" },
-                    { glyph: "gamepad", title: qsTr("PS5 / PS4 串流"), act: "ps5" },
-                    { glyph: "cast", title: qsTr("PC 串流"), act: "moonlight" },
-                    { glyph: "gamepad", title: qsTr("Xbox 串流"), act: "xbox" },
                     { glyph: "monitor", title: qsTr("屏幕捕获"), act: "screen" }
                 ]
                 // The layout owns the slot's position, so the card inside it is free to
@@ -347,12 +343,12 @@ VPage {
                             }
                         }
                     }
-                    // PS5 手柄控制 is switched on for the capture card.
+                    // Streaming controller tag hidden in VeyraMod.
                     VTag {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: 12
-                        visible: modelData.act === "capture" && veyra.ps5Control.enabled === true
+                        visible: false
                         text: qsTr("PS5 手柄")
                         kind: "acc"
                     }

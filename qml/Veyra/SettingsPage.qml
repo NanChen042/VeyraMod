@@ -55,8 +55,6 @@ VPage {
         { id: "audio",  label: qsTr("音频"), icon: "vol" },
         { id: "perf",   label: qsTr("性能与诊断"), icon: "gauge" },
         { id: "compat", label: qsTr("兼容"), icon: "monitor" },
-        { id: "ps5",   label: qsTr("PS5 串流"), icon: "gamepad" },
-        { id: "xbox",  label: qsTr("Xbox 串流"), icon: "gamepad" },
         { id: "keys",  label: qsTr("快捷键"), icon: "zap" },
         { id: "comp",  label: qsTr("组件与许可"), icon: "box" },
         { id: "about", label: qsTr("关于"), icon: "info" }
@@ -389,13 +387,14 @@ VPage {
                             VSelect {
                                 objectName: "set-window-size"
                                 readonly property var sizes: [
+                                    { id: "1100x700", label: "1100 × 700" },
                                     { id: "1280x800", label: "1280 × 800" },
                                     { id: "1600x1000", label: "1600 × 1000" },
                                     { id: "1920x1200", label: "1920 × 1200" },
                                     { id: "last", label: qsTr("记住上次大小") }
                                 ]
                                 options: sizes
-                                value: (sizes.find(o => o.id === (veyra.preferences.windowSize || "1600x1000")) || sizes[1]).label
+                                value: (sizes.find(o => o.id === (veyra.preferences.windowSize || "1100x700")) || sizes[0]).label
                                 onPicked: id => veyra.setPreference("windowSize", id)
                             }
                         }

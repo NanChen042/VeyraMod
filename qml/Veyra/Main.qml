@@ -20,8 +20,8 @@ import "Keyboard.js" as K
 
 Window {
     id: root
-    width: 1600
-    height: 1000
+    width: 1100
+    height: 700
     // 极简 follows the film, and a portrait film needs a narrow window (the dock is
     // about 330px wide).
     minimumWidth: cinema ? 360 : 720
@@ -44,9 +44,8 @@ Window {
     onTopChromeInsetChanged: Qt.callLater(videoHost.syncRect)
     // The node page splitter: height of its video card (picture + 40px bar).
     property real nodeVideoHeight: 330
-    // Every navigation goes through here: "专业" means the node page while the
-    // node configuration is active, so the dock never drops into the list UI.
-    function goPageTarget(p) { return p === "pro" && veyra.nodeMode === 1 ? "node" : p }
+    // Node mode is hidden in VeyraMod; always stay in list pro view.
+    function goPageTarget(p) { return p === "node" ? "pro" : p }
     function goPage(p) { page = goPageTarget(p) }
     property string settingsSection: "look"
     property string pendingProTab: ""
@@ -1580,8 +1579,8 @@ Window {
     // 设置 → 启动窗口大小: a fixed size or the last one, clamped to the screen
     // and centred. A --size test switch resizes after this, so tests keep theirs.
     function applyStartupSize() {
-        const choice = veyra.preferences.windowSize || "1600x1000"
-        const text = choice === "last" ? (veyra.preferences.lastWindow || "1600x1000") : choice
+        const choice = veyra.preferences.windowSize || "1100x700"
+        const text = choice === "last" ? (veyra.preferences.lastWindow || "1100x700") : choice
         const wh = text.split("x").map(Number)
         if (wh.length !== 2 || !(wh[0] > 0) || !(wh[1] > 0)) return
         // Centred on the monitor the pointer is on when Veyra starts (the one it was
@@ -1690,7 +1689,7 @@ Window {
         // Open on the configured page: the user's saved preference, or the
         // override a test passes on the command line.
         if (veyra.initialPage.length > 0)
-            root.page = veyra.initialPage === "pro" && veyra.nodeMode === 1 ? "node" : veyra.initialPage
+            root.page = veyra.initialPage === "node" ? "pro" : veyra.initialPage
         if (root.test.tab !== undefined) {
             root.pendingProTab = root.test.tab
             if (root.proPage) { root.proPage.tab = root.test.tab; root.pendingProTab = "" }
