@@ -1,5 +1,9 @@
 # Third-party dependencies
 
+## Phosphor Icons (MIT)
+
+VeyraMod's UI vector icons (`qml/Veyra/IconData.js`) use [Phosphor Icons v2.1.1](https://phosphoricons.com/) (`@phosphor-icons/core`, MIT License, Copyright (c) 2020 Phosphor Icons).
+
 ## Audio fingerprints for optional radio/podcast subtitles
 
 The optional GameSub worker uses the landmark analyzer and STFT adapted from

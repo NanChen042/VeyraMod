@@ -9,8 +9,27 @@
 //                (VAccentFill.qml) and twilight backdrop (make-backdrop-dusk.py).
 pragma Singleton
 import QtQuick
+import QtCore
 
 QtObject {
+    id: themeRoot
+
+    // Persistent QML-side store so new VeyraMod UI preferences (6 accents, meters state,
+    // and last window screen position) work immediately and persist across restarts.
+    property Settings modStore: Settings {
+        category: "VeyraModUi"
+        property alias accentName: themeRoot.accentName
+        property bool proMetersExpanded: false
+        property bool hasWindowPos: false
+        property int windowX: 0
+        property int windowY: 0
+    }
+
+    function setAccent(id) {
+        accentName = id
+        if (typeof veyra !== "undefined" && veyra && veyra.setPreference)
+            veyra.setPreference("accent", id)
+    }
     // --- palette ------------------------------------------------------------
     // VeyraMod defaults to Dusk twilight ("dusk") with selectable accent themes.
     property string paletteName: "dusk"

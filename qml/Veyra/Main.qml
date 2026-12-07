@@ -76,7 +76,6 @@ Window {
         veyra.logUi("ui-window", "maximized=" + (visibility === Window.Maximized))
     }
     Binding { target: Theme; property: "reduced"; value: veyra.reducedMotion || root.test.reducedMotion === true }
-    Binding { target: Theme; property: "accentName"; value: veyra.preferences.accent || "orange" }
     Binding { target: Theme; property: "paletteName"; value: veyra.preferences.palette || "dusk" }
     Binding { target: Theme; property: "backdropLevel"; value: veyra.preferences.backdrop !== undefined ? veyra.preferences.backdrop : 2 }
 
@@ -1668,20 +1667,43 @@ Window {
         }
     }
 
-    // 设置 → 启动窗口大小: a fixed size or the last one, clamped to the screen
-    // and centred. A --size test switch resizes after this, so tests keep theirs.
+    property bool startupPositioned: false
+    function saveWindowPosition() {
+        if (!root.startupPositioned || root.fullscreen || root.maximized || root.cinema) return
+        Theme.modStore.windowX = Math.round(root.x)
+        Theme.modStore.windowY = Math.round(root.y)
+        Theme.modStore.hasWindowPos = true
+    }
+    onXChanged: saveWindowPosition()
+    onYChanged: saveWindowPosition()
+
+    // 设置 → 启动窗口大小: a fixed size or the last one, restoring the last window
+    // position (so restarts stay on the monitor where the user placed it) or centring
+    // on the launch monitor on first run.
     function applyStartupSize() {
         const choice = veyra.preferences.windowSize || "1100x700"
         const text = choice === "last" ? (veyra.preferences.lastWindow || "1100x700") : choice
         const wh = text.split("x").map(Number)
         if (wh.length !== 2 || !(wh[0] > 0) || !(wh[1] > 0)) return
-        // Centred on the monitor the pointer is on when Veyra starts (the one it was
-        // launched from), not across the whole desktop.
+        if (Theme.modStore.hasWindowPos) {
+            const sx = Theme.modStore.windowX
+            const sy = Theme.modStore.windowY
+            const sa = veyra.screenAvailableAt(sx + Math.round(wh[0] / 2), sy + 40)
+            if (sa.width > 0 && sa.height > 0) {
+                root.width = Math.max(root.minimumWidth, Math.min(wh[0], sa.width - 40))
+                root.height = Math.max(root.minimumHeight, Math.min(wh[1], sa.height - 40))
+                root.x = Math.max(sa.x, Math.min(sx, sa.x + sa.width - root.width))
+                root.y = Math.max(sa.y, Math.min(sy, sa.y + sa.height - root.height))
+                root.startupPositioned = true
+                return
+            }
+        }
         const a = veyra.launchScreenAvailable()
         root.width = Math.max(root.minimumWidth, Math.min(wh[0], a.width - 40))
         root.height = Math.max(root.minimumHeight, Math.min(wh[1], a.height - 40))
         root.x = a.x + Math.round((a.width - root.width) / 2)
         root.y = a.y + Math.round((a.height - root.height) / 2)
+        root.startupPositioned = true
     }
     onClosing: function(event) {
         if (veyra.updates.portable.installing) {
@@ -1777,7 +1799,7 @@ Window {
     }
     Component.onCompleted: {
         veyra.updates.startAutomaticCheck()
-        veyra.gameSubUpdates.automaticCheck()
+        if (veyra.gameSubUpdates) veyra.gameSubUpdates.automaticCheck()
         applyStartupSize()
         // Open on the configured page: the user's saved preference, or the
         // override a test passes on the command line.

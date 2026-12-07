@@ -1,4 +1,4 @@
-// Shared dialog presentation; extracted without changing geometry or motion.
+// Shared dialog section label; aligned with unified studio dialog spacing.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,13 +6,9 @@ import QtQuick.Layouts
 RowLayout {
     property string text: ""
     Layout.fillWidth: true
-    Layout.topMargin: 14
-    Layout.bottomMargin: 4
+    Layout.topMargin: 12
+    Layout.bottomMargin: 5
     spacing: 8
     VEyebrow { text: parent.text }
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: 1
-        color: Theme.stroke
-    }
+    Item { Layout.fillWidth: true }
 }

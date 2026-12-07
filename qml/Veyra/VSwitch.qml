@@ -8,7 +8,8 @@ Rectangle {
     signal toggled(bool checked)
     width: Theme.switchWidth
     height: Theme.switchHeight
-    radius: 99
+    radius: height / 2
+    antialiasing: true
     // A disabled switch reads as such (callers may still set their own opacity).
     opacity: enabled ? 1 : 0.4
     color: checked ? Theme.accent : Theme.tint(Theme.light ? 0.18 : 0.14)
@@ -28,6 +29,7 @@ Rectangle {
         width: tap.pressed ? 18 : Theme.switchKnob
         height: Theme.switchKnob
         radius: height / 2
+        antialiasing: true
         color: sw.checked ? Theme.accentInk : "#FFFFFF"
         anchors.verticalCenter: parent.verticalCenter
         x: sw.checked ? (parent.width - width - 3) : 3

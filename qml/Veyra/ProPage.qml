@@ -704,7 +704,7 @@ VPage {
     // One geometry contract for this layout and Main's native video HWND.
     // These are available before the first layout pass when a source is opened.
     // Default to compact 56px telemetry bar in VeyraMod so the video preview gets maximum area.
-    readonly property bool metersCollapsed: !root.onboardingActive && veyra.preferences.proMetersExpanded !== true
+    readonly property bool metersCollapsed: !root.onboardingActive && !Theme.modStore.proMetersExpanded
     readonly property real videoColumnWidth: Math.max(1, root.width - root.inspectorWidth - 14 * 2 - 10)
     readonly property real expandedMetersHeight: Math.max(176, stageGrid.implicitHeight + 66)
     readonly property real compactMetersHeight: 56
@@ -1649,14 +1649,14 @@ VPage {
         }
         HoverHandler { id: metersToggleHover; cursorShape: Qt.PointingHandCursor }
         TapHandler {
-            onTapped: veyra.setPreference("proMetersExpanded", root.metersCollapsed)
+            onTapped: Theme.modStore.proMetersExpanded = root.metersCollapsed
         }
         ToolTip.visible: metersToggleHover.hovered
         ToolTip.delay: 300
         ToolTip.text: root.metersCollapsed ? qsTr("展开监控面板") : qsTr("收起监控面板")
         Accessible.role: Accessible.Button
         Accessible.name: root.metersCollapsed ? qsTr("展开监控面板") : qsTr("收起监控面板")
-        Accessible.onPressAction: veyra.setPreference("proMetersExpanded", root.metersCollapsed)
+        Accessible.onPressAction: Theme.modStore.proMetersExpanded = root.metersCollapsed
     }
 
     // --- inspector (348px compact default, draggable 320..max) -------------

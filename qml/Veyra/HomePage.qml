@@ -8,6 +8,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
 import QtQuick.Window
+import QtQuick.Shapes
 
 VPage {
     id: root
@@ -409,27 +410,37 @@ VPage {
                     delegate: Item {
                         id: homeSwatch
                         required property var modelData
-                        readonly property bool active: (veyra.preferences.accent || "orange") === modelData.id
+                        readonly property bool active: Theme.accentName === modelData.id
                         readonly property color dotColor: Theme.light ? modelData.lightHex : Theme.dusk ? modelData.duskHex : modelData.darkHex
                         anchors.verticalCenter: parent.verticalCenter
                         width: 18; height: 18
-                        Rectangle {
+                        Shape {
                             anchors.fill: parent
-                            radius: 9
-                            color: "transparent"
-                            border.width: homeSwatch.active ? 1.5 : 0
-                            border.color: homeSwatch.dotColor
-                            opacity: 0.55
+                            visible: homeSwatch.active
+                            preferredRendererType: Shape.CurveRenderer
+                            opacity: 0.65
+                            ShapePath {
+                                fillColor: "transparent"
+                                strokeColor: homeSwatch.dotColor
+                                strokeWidth: 1.4
+                                PathAngleArc { centerX: 9; centerY: 9; radiusX: 8; radiusY: 8; startAngle: 0; sweepAngle: 360 }
+                            }
                         }
-                        Rectangle {
+                        Shape {
                             anchors.centerIn: parent
-                            width: 12; height: 12; radius: 6
-                            color: homeSwatch.dotColor
+                            width: 12; height: 12
+                            preferredRendererType: Shape.CurveRenderer
                             scale: homeSwatch.active ? 1.05 : hsHover.hovered ? 1.15 : 1.0
                             Behavior on scale { NumberAnimation { duration: Theme.d(200); easing.bezierCurve: Theme.spring } }
+                            ShapePath {
+                                fillColor: homeSwatch.dotColor
+                                strokeColor: "transparent"
+                                strokeWidth: 0
+                                PathAngleArc { centerX: 6; centerY: 6; radiusX: 5.5; radiusY: 5.5; startAngle: 0; sweepAngle: 360 }
+                            }
                         }
                         HoverHandler { id: hsHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: veyra.setPreference("accent", modelData.id) }
+                        TapHandler { onTapped: Theme.setAccent(modelData.id) }
                         ToolTip.visible: hsHover.hovered
                         ToolTip.text: modelData.label
                     }

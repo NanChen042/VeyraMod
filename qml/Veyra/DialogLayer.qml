@@ -161,7 +161,7 @@ Rectangle {
     // not the objectName: each dialog below names itself for tests.
     objectName: "videoCover"
     readonly property bool videoCover: true
-    property real coverRadius: 16
+    property real coverRadius: 10
 
     // Centred by position, not anchors: the parent is null while closed.
     x: Math.round((dialogHost.width - width) / 2)
@@ -169,16 +169,14 @@ Rectangle {
     width: Math.max(1, Math.min(dialogWidth, dialogHost.width - 24))
     // Never taller than the window: the body scrolls instead of the panel
     // being cut off at the top and bottom of a small window.
-    // Header and footer each carry 16px margins top and bottom (64 in all); the
-    // old +40 left every body 24px short, so short dialogs hid their last row.
     implicitHeight: Math.min(720, dialogHost.height - 24,
-                             header.implicitHeight + bodyScroll.contentHeight + footer.implicitHeight + 64
-                             + (statusNote.visible ? statusNote.implicitHeight + 8 : 0))
+                             header.implicitHeight + 28 + bodyScroll.contentHeight + 20 + footer.implicitHeight + 26 + 2
+                             + (statusNote.visible ? statusNote.implicitHeight + 10 : 0))
     height: implicitHeight
     // Swallow presses on the panel itself so they never reach the scrim
     // below (a passive tap on a control used to close the whole dialog).
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; z: -1 }
-    radius: 16
+    radius: 10
     color: Theme.dialog
     border.width: 1
     border.color: Theme.stroke2
@@ -190,12 +188,16 @@ Rectangle {
         RowLayout {
             id: header
             Layout.fillWidth: true
-            Layout.margins: 16
-            spacing: 12
-            Rectangle {
-                implicitWidth: 34; implicitHeight: 34; radius: 10
-                color: Theme.tint(0.06)
-                VIcon { anchors.centerIn: parent; name: dlg.glyph }
+            Layout.leftMargin: 20
+            Layout.rightMargin: 16
+            Layout.topMargin: 15
+            Layout.bottomMargin: 13
+            spacing: 10
+            VIcon {
+                visible: dlg.glyph.length > 0
+                name: dlg.glyph
+                size: 18
+                color: Theme.accent
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -225,12 +227,18 @@ Rectangle {
             VButton { icon: true; iconName: "x"; ghost: true; tip: qsTr("关闭"); onClicked: dialogHost.close() }
         }
 
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Theme.stroke
+        }
+
         DialogNote {
             id: statusNote
             objectName: dlg.objectName + "-status"
             visible: dlg.status.length > 0
-            Layout.topMargin: 0
-            Layout.bottomMargin: 8
+            Layout.topMargin: 10
+            Layout.bottomMargin: 0
             Layout.leftMargin: 20
             Layout.rightMargin: 20
             text: (dlg.statusBusy ? qsTr("处理中 · ") : "") + dlg.status
@@ -240,6 +248,8 @@ Rectangle {
             id: bodyScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.topMargin: 12
+            Layout.bottomMargin: 8
             Layout.leftMargin: 20
             Layout.rightMargin: 20
             // Very narrow film windows still need access to fixed-width device
@@ -254,15 +264,24 @@ Rectangle {
             ColumnLayout {
                 id: bodyCol
                 // Keep the groups clear of the overlaid scroll bar.
-                width: Math.max(1, bodyScroll.contentWidth - 12)
+                width: Math.max(1, bodyScroll.contentWidth - 10)
                 spacing: 0
             }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Theme.stroke
         }
 
         RowLayout {
             id: footer
             Layout.fillWidth: true
-            Layout.margins: 16
+            Layout.leftMargin: 20
+            Layout.rightMargin: 20
+            Layout.topMargin: 12
+            Layout.bottomMargin: 14
             spacing: 8
             Text {
                 objectName: "dialog-foot"

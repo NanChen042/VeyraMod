@@ -11,6 +11,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
+import QtQuick.Shapes
 
 VPage {
     id: root
@@ -268,29 +269,37 @@ VPage {
                                     delegate: Item {
                                         id: swatchWrap
                                         required property var modelData
-                                        readonly property bool on: (veyra.preferences.accent || "orange") === modelData.id
+                                        readonly property bool on: Theme.accentName === modelData.id
                                         readonly property color dotColor: Theme.light ? modelData.lightHex : Theme.dusk ? modelData.duskHex : modelData.darkHex
                                         objectName: "set-accent-" + modelData.id
                                         width: 28; height: 28
-                                        Rectangle {
+                                        Shape {
                                             anchors.fill: parent
-                                            radius: 14
-                                            color: "transparent"
-                                            border.width: swatchWrap.on ? 2 : 0
-                                            border.color: swatchWrap.dotColor
-                                            opacity: swatchWrap.on ? 0.45 : 0
+                                            visible: swatchWrap.on
+                                            preferredRendererType: Shape.CurveRenderer
+                                            opacity: 0.55
+                                            ShapePath {
+                                                fillColor: "transparent"
+                                                strokeColor: swatchWrap.dotColor
+                                                strokeWidth: 1.8
+                                                PathAngleArc { centerX: 14; centerY: 14; radiusX: 12.8; radiusY: 12.8; startAngle: 0; sweepAngle: 360 }
+                                            }
                                         }
-                                        Rectangle {
+                                        Shape {
                                             anchors.centerIn: parent
-                                            width: 20; height: 20; radius: 10
-                                            color: swatchWrap.dotColor
-                                            border.width: 1
-                                            border.color: Theme.light ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22)
+                                            width: 20; height: 20
+                                            preferredRendererType: Shape.CurveRenderer
                                             scale: swatchWrap.on ? 1.06 : swHover.hovered ? 1.08 : 1.0
                                             Behavior on scale { NumberAnimation { duration: Theme.d(260); easing.bezierCurve: Theme.spring } }
+                                            ShapePath {
+                                                fillColor: swatchWrap.dotColor
+                                                strokeColor: Theme.light ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22)
+                                                strokeWidth: 1
+                                                PathAngleArc { centerX: 10; centerY: 10; radiusX: 9.2; radiusY: 9.2; startAngle: 0; sweepAngle: 360 }
+                                            }
                                         }
                                         HoverHandler { id: swHover; cursorShape: Qt.PointingHandCursor }
-                                        TapHandler { onTapped: veyra.setPreference("accent", modelData.id) }
+                                        TapHandler { onTapped: Theme.setAccent(modelData.id) }
                                         ToolTip.visible: swHover.hovered
                                         ToolTip.text: modelData.label
                                     }

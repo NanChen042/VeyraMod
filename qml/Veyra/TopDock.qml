@@ -10,6 +10,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Shapes
 
 Item {
     id: dockRoot
@@ -41,6 +42,37 @@ Item {
     property string forcedTip: ""
     // The pill's top edge, read by the motion probe (G0.5).
     readonly property real barY: bar.y
+
+    // Analytical GPU curve-rendered pill: eliminates Qt Quick Rectangle's coarse
+    // corner polygon tessellation and non-MSAA stair-stepping on high-contrast pills.
+    component PillShape: Shape {
+        id: pill
+        property color fillColor: "transparent"
+        readonly property int devGen: (typeof veyra !== "undefined" && veyra) ? (veyra.uiDeviceGeneration || 0) : 0
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: pill.fillColor
+            strokeColor: "transparent"
+            strokeWidth: 0
+            Behavior on fillColor { ColorAnimation { duration: Theme.d(200) } }
+            PathSvg {
+                path: {
+                    const w = Math.max(1, pill.width)
+                    const h = Math.max(1, pill.height)
+                    const r = Math.min(w, h) / 2
+                    return "M " + r + " 0 H " + (w - r)
+                        + " A " + r + " " + r + " 0 0 1 " + w + " " + r
+                        + " V " + (h - r)
+                        + " A " + r + " " + r + " 0 0 1 " + (w - r) + " " + h
+                        + " H " + r
+                        + " A " + r + " " + r + " 0 0 1 0 " + (h - r)
+                        + " V " + r
+                        + " A " + r + " " + r + " 0 0 1 " + r + " 0 Z"
+                        + (pill.devGen % 2 ? " " : "")
+                }
+            }
+        }
+    }
 
     // --- page definitions (order and tooltips from core.js) ---------------
     readonly property var items: [
@@ -143,12 +175,10 @@ Item {
                 implicitHeight: 30
                 scale: logoTap.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
-                Rectangle {
+                PillShape {
                     anchors.fill: parent
-                    radius: height / 2
-                    color: dockRoot.currentPage === "home" ? Theme.accent
-                         : (logoHover.hovered ? Theme.dockHover : "transparent")
-                    Behavior on color { ColorAnimation { duration: Theme.d(200) } }
+                    fillColor: dockRoot.currentPage === "home" ? Theme.accent
+                             : (logoHover.hovered ? Theme.dockHover : "transparent")
                 }
                 VIcon {
                     anchors.centerIn: parent
@@ -174,12 +204,11 @@ Item {
             Item {
                 implicitWidth: itemsRow.implicitWidth
                 implicitHeight: 30
-                Rectangle {
+                PillShape {
                     id: indicator
                     width: 32
                     height: 30
-                    radius: 999
-                    color: Theme.accent
+                    fillColor: Theme.accent
                     x: {
                         let idx = 0
                         for (let i = 0; i < dockRoot.items.length; ++i)
