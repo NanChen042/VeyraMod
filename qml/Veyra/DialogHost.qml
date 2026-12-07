@@ -16,6 +16,7 @@ Item {
     property bool onboardingActive: false
     readonly property var captureSettings: captureDialogLoader.item
     readonly property bool captureGuideOpen: captureGuideLoader.item ? captureGuideLoader.item.visible : false
+    readonly property bool anyModalOpen: dialog !== "" || captureGuideOpen || sharedConfirm.shown || gameSubUpdateConfirm.shown
     property bool pendingGuideOpen: false
     function ensureCaptureLoaded() { captureDialogLoader.keepLoaded = true }
     function openCaptureGuide() {
@@ -95,7 +96,9 @@ Item {
             anchors.fill: parent
             enabled: host.dialog !== "" && !host.onboardingActive
             acceptedButtons: Qt.AllButtons
+            hoverEnabled: true
             onClicked: host.close()
+            onWheel: wheel => wheel.accepted = true
         }
     }
     // For the motion probe: the open dialog's scale.
@@ -127,7 +130,8 @@ Item {
     }
 
     Connections {
-        target: veyra.gameSubUpdates
+        target: veyra.gameSubUpdates || null
+        enabled: !!veyra.gameSubUpdates
         function onUpdateOffered() {
             if (host.dialog !== "" || host.onboardingActive || sharedConfirm.shown)
                 return

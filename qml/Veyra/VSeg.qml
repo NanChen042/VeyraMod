@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Effects
 import "Keyboard.js" as K
 Rectangle {
     id: seg
@@ -32,45 +31,17 @@ Rectangle {
     // .5s --spring), instead of each button lighting its own background.
     Rectangle {
         id: indicator
-        visible: seg.currentItem !== null
+        visible: seg.currentItem !== null && seg.currentItem.width > 0
         x: seg.currentItem ? segRow.x + seg.currentItem.x : 3
         y: 3
         width: seg.currentItem ? seg.currentItem.width : 0
         height: 26
         radius: 4
         color: Theme.light ? "#FFFFFF" : Theme.card3
-        Behavior on x { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
-        Behavior on width { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }
-        // The drop shadow below is not drawn with software rendering (the
-        // default), and card3 alone is 1.02:1 against the group: an outline
-        // keeps the chosen option visible either way.
+        Behavior on x { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
         border.width: 1
-        border.color: Theme.light ? Theme.stroke : Theme.stroke2
-        // box-shadow 0 1px 0 rgba(255,255,255,.06) inset: the lit top edge.
-        Rectangle {
-            visible: !Theme.light
-            anchors.left: parent.left; anchors.right: parent.right
-            anchors.leftMargin: 4; anchors.rightMargin: 4
-            height: 1
-            color: Qt.rgba(1, 1, 1, 0.06)
-        }
-    }
-
-    // Skip MultiEffect in software UI mode; use a crisp subtle border instead.
-    Loader {
-        active: !(typeof vySoftwareUi !== "undefined" && vySoftwareUi)
-        anchors.fill: indicator
-        sourceComponent: MultiEffect {
-            source: indicator
-            anchors.fill: parent
-            visible: indicator.visible
-            shadowEnabled: true
-            shadowColor: Qt.rgba(0, 0, 0, 0.35)
-            shadowVerticalOffset: 4
-            shadowHorizontalOffset: 0
-            blurMax: 16
-            shadowBlur: 0.625
-        }
+        border.color: Theme.light ? Theme.stroke2 : Theme.stroke2
     }
 
     RowLayout {
@@ -111,7 +82,7 @@ Rectangle {
                     }
                 }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
-                TapHandler { enabled: parent.enabled; gesturePolicy: TapHandler.WithinBounds; longPressThreshold: 0; onTapped: seg.picked(modelData.id) }
+                TapHandler { enabled: parent.enabled; gesturePolicy: TapHandler.WithinBounds; grabPermissions: PointerHandler.TakeOverForbidden; longPressThreshold: 0; onTapped: seg.picked(modelData.id) }
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: modelData.label
                 Accessible.checkable: true

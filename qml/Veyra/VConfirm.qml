@@ -135,7 +135,17 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
-                VIcon { name: box.glyph; size: 18; color: Theme.accent }
+                Rectangle {
+                    implicitWidth: 34; implicitHeight: 34; radius: 8
+                    color: Theme.accentSoft
+                    border.width: 1; border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, Theme.light ? 0.18 : 0.24)
+                    VIcon {
+                        anchors.centerIn: parent
+                        readonly property bool hasFill: ["video","info","list","gauge","music","monitor","cast","trash","settings","import","activity"].indexOf(box.glyph) >= 0
+                        name: hasFill ? (box.glyph + "_fill") : box.glyph
+                        size: 18; color: Theme.accent
+                    }
+                }
                 Text {
                     Layout.fillWidth: true
                     text: box.title

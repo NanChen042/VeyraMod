@@ -326,6 +326,9 @@ Window {
         id: pages
         anchors.fill: parent
         anchors.rightMargin: root.controllerInset
+        // Disable underlying page input whenever any modal dialog or onboarding is open
+        // so Qt Quick TapHandlers behind the modal can never be penetrated.
+        enabled: !dialogs.anyModalOpen && !onboarding.visible
         // In fullscreen the picture covers the page, and the native video window
         // passes the pointer through: a hidden page control must not take a click
         // meant for the picture.
@@ -519,6 +522,7 @@ Window {
     // The dock floats above every page and retracts on its own.
     TopDock {
         id: dock
+        enabled: !dialogs.anyModalOpen && !onboarding.visible
         width: root.videoAreaWidth
         controllerPanelAvailable: root.controllerEntryAvailable
         controllerPanelOpen: controllerPanel.opened

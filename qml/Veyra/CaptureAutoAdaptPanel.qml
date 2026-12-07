@@ -39,39 +39,15 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: body.implicitHeight + 24
-        radius: 12
-        color: Theme.card2
-        border.width: 1
-        border.color: Theme.stroke2
+        radius: Theme.rCard
+        color: Theme.light ? "#F4F6F9" : Theme.card2
+        border.width: 0
 
         ColumnLayout {
             id: body
             anchors.fill: parent
             anchors.margins: 12
             spacing: 8
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-                Text { renderType: Theme.textRender;
-                    text: qsTr("一键适配")
-                    color: Theme.t1
-                    font.family: Theme.fontUi; font.pixelSize: Theme.fsH3; font.weight: Font.DemiBold
-                }
-                Item { Layout.fillWidth: true }
-                VButton {
-                    objectName: "capture-auto-adapt-close"
-                    ghost: true; icon: true; iconName: "x"; tip: qsTr("收起")
-                    onClicked: panel.open = false
-                }
-            }
-            Text { renderType: Theme.textRender;
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                text: qsTr("按这张采集卡支持的格式和你的屏幕给出几套采集方案。不选 MJPEG，优先 60 帧采集；选好后点「连接并开始」。")
-                color: Theme.t2
-                font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
-            }
 
             // Step 1 (two or more cards): pick the card to adapt.
             ColumnLayout {
@@ -145,28 +121,27 @@ ColumnLayout {
                     color: Theme.t2
                     font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
                 }
-                Text { renderType: Theme.textRender;
-                    Layout.topMargin: 4
-                    text: qsTr("游戏帧率（决定去除重复帧的方式）")
-                    color: Theme.t1
-                    font.family: Theme.fontUi; font.pixelSize: Theme.fsBody
-                }
-                VSeg {
-                    objectName: "capture-auto-adapt-game"
-                    options: [{id: "2", label: qsTr("稳定 30 帧")}, {id: "3", label: qsTr("30 帧但会掉帧")},
-                              {id: "1", label: qsTr("60 帧")}, {id: "0", label: qsTr("不确定")}]
-                    current: String(panel.game)
-                    onPicked: id => panel.game = Number(id)
-                }
                 RowLayout {
-                    visible: !!panel.result.busy
-                    spacing: 6
-                    VSpinner {}
+                    Layout.fillWidth: true
+                    spacing: 10
                     Text { renderType: Theme.textRender;
-                        text: qsTr("正在读取采集卡支持的格式…")
-                        color: Theme.t2
-                        font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall
+                        text: qsTr("游戏帧率")
+                        color: Theme.t1
+                        font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; font.weight: Font.Medium
                     }
+                    Item { Layout.fillWidth: true }
+                    VSeg {
+                        objectName: "capture-auto-adapt-game"
+                        options: [{id: "2", label: qsTr("锁 30 帧")}, {id: "3", label: qsTr("30 帧波动")},
+                                  {id: "1", label: qsTr("60 帧")}, {id: "0", label: qsTr("自动")}]
+                        current: String(panel.game)
+                        onPicked: id => panel.game = Number(id)
+                    }
+                }
+                VLoading {
+                    visible: !!panel.result.busy
+                    size: "sm"
+                    text: qsTr("正在读取采集卡支持的格式…")
                 }
                 DialogNote {
                     visible: !panel.result.busy && !panel.result.ready
@@ -187,10 +162,10 @@ ColumnLayout {
                         objectName: "capture-auto-adapt-plan-" + modelData.id
                         Layout.fillWidth: true
                         implicitHeight: cardBody.implicitHeight + 20
-                        radius: 10
-                        color: modelData.selected ? Theme.accentSoft : Theme.card3
-                        border.width: 1
-                        border.color: modelData.selected ? Theme.accent : Theme.stroke
+                        radius: Theme.rCtl
+                        color: modelData.selected ? Theme.accentSoft : (Theme.light ? "#FFFFFF" : Theme.card3)
+                        border.width: modelData.selected ? 1 : 0
+                        border.color: Theme.accent
                         opacity: modelData.available ? 1 : 0.6
                         ColumnLayout {
                             id: cardBody
@@ -221,7 +196,10 @@ ColumnLayout {
                                     text: card.modelData.selected ? qsTr("已应用") : qsTr("应用")
                                     primary: !card.modelData.selected && card.modelData.recommended
                                     enabled: card.modelData.available && !veyra.captureQueryBusy
-                                    onClicked: veyra.applyCaptureAutoAdapt(card.modelData.key, card.modelData.colorSpace, card.modelData.contentRate)
+                                    onClicked: {
+                                        veyra.applyCaptureAutoAdapt(card.modelData.key, card.modelData.colorSpace, card.modelData.contentRate)
+                                        panel.open = false
+                                    }
                                 }
                             }
                             Text { renderType: Theme.textRender;

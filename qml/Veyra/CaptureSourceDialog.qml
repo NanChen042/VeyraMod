@@ -47,6 +47,20 @@ DialogLayer {
     function labelOf(list, id, fallback) { const f = list.find(x => String(x.id) === String(id)); return f ? f.label : fallback }
     readonly property bool live: veyra.captureSignalLevel !== "idle"
     readonly property bool queryLoading: veyra.captureQueryBusy && !veyra.captureQueryTimedOut
+    readonly property string idleSummaryText: {
+        if (veyra.captureFormatLabel.length > 0)
+            return (veyra.captureDeviceLabel ? veyra.captureDeviceLabel + " · " : "") + veyra.captureFormatLabel
+        const parts = []
+        if (veyra.captureDeviceLabel.length > 0) parts.push(veyra.captureDeviceLabel)
+        const res = labelOf(veyra.captureResolutionOptions, veyra.captureResolutionId, "")
+        if (res.length > 0) parts.push(res)
+        const fps = labelOf(veyra.captureFrameRateOptions, veyra.captureFrameRateId, "")
+        if (fps.length > 0) parts.push(fps)
+        const pix = labelOf(veyra.capturePixelOptions, veyra.capturePixelId, "")
+        if (pix.length > 0) parts.push(pix)
+        else if (res.length > 0 && fps.length > 0) parts.push(qsTr("待选像素格式"))
+        return parts.length > 0 ? parts.join(" · ") : qsTr("请选择采集设备与信号格式")
+    }
     readonly property bool pcmOnlyInput: veyra.captureAudioInputs.some(input => input.id === veyra.captureAudioChoice && input.pcmOnly === true)
     readonly property var pc: veyra.ps5Control
     readonly property var xc: veyra.xboxControl ?? ({})
@@ -124,10 +138,10 @@ DialogLayer {
                       ? veyra.sourceSummary.replace("x", "×") + " · " + veyra.captureFps.toFixed(2) + " fps"
                         + (veyra.sourceFormatText.split(" · ").length > 2 ? " · " + veyra.sourceFormatText.split(" · ")[1] : "")
                       : captureDialog.queryLoading ? qsTr("正在读取设备与支持格式…")
-                      : (veyra.captureFormatLabel.length ? veyra.captureFormatLabel : qsTr("选择设备与格式"))
+                      : captureDialog.idleSummaryText
                 color: Theme.t2
-                font.family: Theme.fontMono
-                font.pixelSize: 11
+                font.family: Theme.fontUi
+                font.pixelSize: Theme.fsSmall
                 elide: Text.ElideRight
             }
             VButton {
@@ -401,17 +415,17 @@ DialogLayer {
         }
         VRow {
             label: qsTr("输入范围")
-            hint: qsTr("画面发灰选「有限」，暗部全黑/亮部过曝选「完全」")
+            hint: qsTr("发灰选有限，过曝或死黑选完全")
             VSeg {
                 objectName: "capture-color-range"
-                options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: qsTr("有限 · Limited") }, { id: "2", label: qsTr("完全 · Full") }]
+                options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: qsTr("有限") }, { id: "2", label: qsTr("完全") }]
                 current: String(veyra.captureColorRange)
                 onPicked: id => veyra.captureColorRange = Number(id)
             }
         }
         VRow {
             label: qsTr("设备缓冲")
-            hint: qsTr("自动：1080p 及以下 2 帧，更高 3 帧；最小 1 帧延迟最低但可能丢帧")
+            hint: qsTr("自动为 2–3 帧；最小延迟最低但可能丢帧")
             VSeg {
                 objectName: "capture-buffer-mode"
                 options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: qsTr("最小") }, { id: "2", label: qsTr("驱动默认") }]

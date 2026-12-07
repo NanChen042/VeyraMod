@@ -92,10 +92,8 @@ Rectangle {
         ColumnLayout {
             id: bodyColumn
             Layout.fillWidth: true
-            Layout.leftMargin: 4
-            Layout.rightMargin: 4
             visible: section.open
-            spacing: 0
+            spacing: 2
         }
     }
 }
