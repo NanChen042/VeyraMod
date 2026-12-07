@@ -35,9 +35,10 @@ Rectangle {
         }
         return true
     }
-    readonly property int topPad: edgeIsRow(false) ? 3 : 10
-    readonly property int bottomPad: edgeIsRow(true) ? 3 : 10
-    implicitHeight: inner2.height + topPad + bottomPad
+    readonly property int topPad: edgeIsRow(false) ? 6 : 10
+    readonly property int bottomPad: edgeIsRow(true) ? 6 : 10
+    implicitHeight: inner2.implicitHeight + topPad + bottomPad
+    Layout.preferredHeight: implicitHeight
 
     ColumnLayout {
         id: inner2
@@ -47,6 +48,7 @@ Rectangle {
         anchors.rightMargin: 14
         anchors.top: parent.top
         anchors.topMargin: group.topPad
-        spacing: 0
+        height: implicitHeight
+        spacing: 2
     }
 }

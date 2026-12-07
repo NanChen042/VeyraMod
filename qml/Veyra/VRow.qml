@@ -43,8 +43,8 @@ Item {
     // row is only ever placed inside a layout.
     // A hint that wraps (narrow panels) grows the row instead of running into
     // the next one.
-    implicitHeight: Math.max(Theme.rowMinHeight, mainRow.implicitHeight + 8)
-        + (hintUnder ? belowHint.implicitHeight + 6 : 0)
+    implicitHeight: Math.max(Theme.rowMinHeight, mainRow.implicitHeight + 10)
+        + (hintUnder ? belowHint.implicitHeight + 8 : 0)
     Layout.preferredHeight: implicitHeight
     Layout.fillWidth: true
     Layout.minimumWidth: 0
@@ -52,12 +52,13 @@ Item {
         id: mainRow
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: parent.top
+        y: row.hintUnder ? 5 : Math.round((row.height - height) / 2)
         columns: row.stacked ? 2 : 3
         columnSpacing: 12
         rowSpacing: 6
         ColumnLayout {
             id: textColumn
+            Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.columnSpan: row.stacked ? 2 : 1
@@ -123,11 +124,13 @@ Item {
                 return w
             }
             implicitHeight: childrenRect.height
+            Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: visibleControlWidth
             Layout.preferredHeight: childrenRect.height
         }
         // A row whose control is a slider: its number can be clicked and typed.
         VSliderValue {
+            Layout.alignment: Qt.AlignVCenter
             visible: row.value.length > 0
             text: row.value
             slider: row.valueSlider

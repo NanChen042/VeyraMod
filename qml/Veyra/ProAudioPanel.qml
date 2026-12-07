@@ -63,14 +63,19 @@ ColumnLayout {
             hint: veyra.audioOutputStatus || qsTr("选择播放设备、强制立体声下混或 HDMI 直通")
             VButton {
                 objectName: "pro-audio-more"
-                text: qsTr("更多音频设置…")
-                ghost: true
+                text: qsTr("音频设置")
+                iconName: "settings"
                 onClicked: veyra.openAudioDialog()
             }
         }
     }
-    VEyebrow { text: qsTr("音轨") }
+    VEyebrow {
+        Layout.topMargin: 8
+        Layout.leftMargin: 2
+        text: qsTr("音轨")
+    }
     Text { renderType: Theme.textRender;
+        Layout.leftMargin: 2
         visible: veyra.audioTracks.length === 0
         text: qsTr("当前源没有可选音轨。")
         color: Theme.t3
@@ -83,7 +88,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             implicitHeight: 44
-            radius: 12
+            radius: Theme.rCard
             color: Theme.card2
             border.width: 1
             border.color: veyra.selectedAudioTrack === modelData.index ? Theme.accent : Theme.stroke
