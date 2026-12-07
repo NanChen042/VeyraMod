@@ -37,6 +37,12 @@ VPage {
     property bool overlay: false
     property bool onboardingActive: false
     property bool playlistActionEnabled: true
+    // Offline pre-configuration allows pro users to tune settings before a capture source arrives;
+    // by default the inspector shows a calm empty state until a source is loaded.
+    property bool preconfigMode: false
+    readonly property bool hasSourceLive: veyra.hasSource
+    onHasSourceLiveChanged: if (hasSourceLive) preconfigMode = false
+    readonly property bool inspectorUnlocked: veyra.hasSource || root.preconfigMode || root.onboardingActive || root.overlay
     function saveOnboardingView() {
         return { tab: tab, scroll: inspFlick.contentY, fgOpen: fgCard.open,
                  flowOpen: fgFlowGroup.expanded }
@@ -495,10 +501,11 @@ VPage {
                 id: screenshotButton
                 objectName: "pro-screenshot"
                 surface: true
+                enabled: veyra.hasSource
                 iconName: "camera"
                 text: head.compactActions ? "" : qsTr("截图")
                 icon: head.compactActions
-                tip: qsTr("截图")
+                tip: veyra.hasSource ? qsTr("截图") : qsTr("打开片源后可截图")
                 Accessible.name: screenshotButton.tip
                 onClicked: veyra.takeScreenshot()
             }
@@ -510,6 +517,8 @@ VPage {
             Rectangle {
                 id: recordControl
                 objectName: "pro-record-control"
+                enabled: veyra.hasSource || veyra.recording || recordControl.countdown > 0
+                opacity: enabled ? 1.0 : 0.42
                 Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: recordRow.implicitWidth + 24
                 Layout.preferredHeight: Theme.ctlHeight
@@ -799,13 +808,52 @@ VPage {
                          veyra.protectionDrawShape.length > 0
                 onActivated: veyra.beginProtectionDraw("")
             }
-            Text { renderType: Theme.textRender;
+            ColumnLayout {
                 anchors.centerIn: parent
                 visible: !veyra.hasSource
-                text: veyra.statusText
-                color: Theme.t3
-                font.family: Theme.fontUi
-                font.pixelSize: Theme.fsH3
+                spacing: 12
+                CaptureCardIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    size: 46
+                    live: false
+                }
+                ColumnLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: 4
+                    Text {
+                        renderType: Theme.textRender
+                        Layout.alignment: Qt.AlignHCenter
+                        text: qsTr("尚未打开片源")
+                        color: Theme.t1
+                        font.family: Theme.fontUi
+                        font.pixelSize: Theme.fsH3
+                        font.weight: Font.Medium
+                    }
+                    Text {
+                        renderType: Theme.textRender
+                        Layout.alignment: Qt.AlignHCenter
+                        text: qsTr("连接采集卡、打开本地视频或拖入文件开始实时增强")
+                        color: Theme.t3
+                        font.family: Theme.fontUi
+                        font.pixelSize: Theme.fsSmall
+                    }
+                }
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 2
+                    spacing: 8
+                    VButton {
+                        primary: true
+                        iconName: "playfill"
+                        text: qsTr("连接采集卡")
+                        onClicked: veyra.openCaptureDialog()
+                    }
+                    VButton {
+                        iconName: "folder"
+                        text: qsTr("打开视频…")
+                        onClicked: veyra.openFileDialog()
+                    }
+                }
             }
         }
 
@@ -813,6 +861,9 @@ VPage {
         Item {
             id: transport
             objectName: "pro-transport"
+            enabled: veyra.hasSource
+            opacity: veyra.hasSource ? 1.0 : 0.42
+            Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -1741,11 +1792,68 @@ VPage {
         // A click on the panel's own background is not a click on the picture.
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: wheel => wheel.accepted = true }
 
+        // Calm empty state when no source is loaded (Figma/Premiere style), with a discreet
+        // offline pre-configuration unlock button for pro capture-card users.
+        Item {
+            id: inspEmptyState
+            objectName: "pro-inspector-empty"
+            anchors.fill: parent
+            opacity: !root.inspectorUnlocked ? 1 : 0
+            visible: opacity > 0.01
+            Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+
+            ColumnLayout {
+                anchors.centerIn: parent
+                width: Math.min(248, parent.width - 40)
+                spacing: 10
+                VIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    name: "sliders"
+                    size: 28
+                    color: Theme.t3
+                    opacity: 0.50
+                }
+                Text {
+                    renderType: Theme.textRender
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: qsTr("连接片源后调节参数")
+                    color: Theme.t1
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsBody
+                    font.weight: Font.Medium
+                }
+                Text {
+                    renderType: Theme.textRender
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    lineHeight: 1.35
+                    text: qsTr("画质增强、AI 补帧、色彩与显示参数会在加载视频或采集卡后实时生效")
+                    color: Theme.t3
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsSmall
+                }
+                VButton {
+                    objectName: "pro-inspector-preconfig"
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 6
+                    iconName: "sliders"
+                    text: qsTr("离线预配置参数")
+                    onClicked: root.preconfigMode = true
+                }
+            }
+        }
+
         ColumnLayout {
             anchors.fill: parent
             anchors.leftMargin: root.tab === "color" ? insp.border.width : 0
             anchors.rightMargin: root.tab === "color" ? insp.border.width : 0
             spacing: 0
+            opacity: root.inspectorUnlocked ? 1 : 0
+            visible: opacity > 0.01
+            enabled: root.inspectorUnlocked
+            Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
 
             // .insp-tabs: clean flat studio tab strip with bottom accent underline.
             Rectangle {
@@ -1819,6 +1927,46 @@ VPage {
                             HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: root.tab = modelData.id }
                         }
+                    }
+                }
+            }
+
+            // Compact notice banner when user unlocks offline pre-configuration without a source.
+            Rectangle {
+                id: preconfigBanner
+                visible: !veyra.hasSource && root.preconfigMode && !root.onboardingActive
+                Layout.fillWidth: true
+                Layout.leftMargin: 10
+                Layout.rightMargin: 10
+                Layout.topMargin: 2
+                Layout.bottomMargin: 4
+                implicitHeight: 30
+                radius: 6
+                color: Theme.accentSoft
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 8
+                    spacing: 6
+                    VIcon { name: "info"; size: 13; color: Theme.accent }
+                    Text {
+                        renderType: Theme.textRender
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        text: qsTr("离线预配置 · 连接片源后生效")
+                        color: Theme.t2
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                    }
+                    Text {
+                        renderType: Theme.textRender
+                        text: qsTr("退出")
+                        color: exitPreconfigHover.hovered ? Theme.t1 : Theme.accent
+                        font.family: Theme.fontUi
+                        font.pixelSize: 11
+                        font.weight: Font.Medium
+                        HoverHandler { id: exitPreconfigHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: root.preconfigMode = false }
                     }
                 }
             }
