@@ -16,13 +16,13 @@ Rectangle {
     signal picked(string id)
 
     implicitWidth: 150
-    implicitHeight: compactLabel ? 30 : Math.max(30, valueLabel.implicitHeight + 8)
+    implicitHeight: compactLabel ? 32 : Math.max(32, valueLabel.implicitHeight + 10)
     radius: Theme.rCtl
-    // A disabled select reads as such (callers may still set their own opacity).
-    opacity: enabled ? 1 : 0.4
-    color: Theme.light ? (hover.hovered ? "#F3F4F6" : "#FFFFFF") : (hover.hovered ? Theme.tint(0.09) : Theme.tint(0.05))
-    border.width: 1
-    border.color: Theme.light ? Theme.stroke2 : Theme.stroke
+    // Soft filled input surface: borderless at rest, crisp outline only on hover/focus.
+    opacity: enabled ? 1 : 0.45
+    color: Theme.light ? (hover.hovered ? "#EAECEF" : "#F3F4F6") : (hover.hovered ? Theme.tint(0.10) : Theme.tint(0.06))
+    border.width: (hover.hovered || activeFocus) ? 1 : 0
+    border.color: activeFocus ? Theme.accent : Theme.stroke2
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     function openMenu() { menu.openAt(sel, "down") }
     TapHandler { gesturePolicy: TapHandler.WithinBounds; longPressThreshold: 0; onTapped: sel.openMenu() }

@@ -11,8 +11,8 @@ Rectangle {
     property string sub: ""
     property string glyph: ""
     property int dialogWidth: 640
-    property real minimumBodyWidth: dialogWidth - 40
-    readonly property real bodyWidth: Math.max(1, width - 40)
+    property real minimumBodyWidth: dialogWidth - 48
+    readonly property real bodyWidth: Math.max(1, width - 48)
     property var actions: []
     // dialogs.js `foot`: a quiet note at the left of the button row.
     property string foot: ""
@@ -170,14 +170,14 @@ Rectangle {
     // Never taller than the window: the body scrolls instead of the panel
     // being cut off at the top and bottom of a small window.
     implicitHeight: Math.min(720, dialogHost.height - 24,
-                             header.implicitHeight + 28 + bodyScroll.contentHeight + 20 + footer.implicitHeight + 26 + 2
-                             + (statusNote.visible ? statusNote.implicitHeight + 10 : 0))
+                             headerWrap.implicitHeight + bodyScroll.contentHeight + 22 + footerWrap.implicitHeight + 2
+                             + (statusRow.visible ? statusRow.implicitHeight + 12 : 0))
     height: implicitHeight
     // Swallow presses on the panel itself so they never reach the scrim
     // below (a passive tap on a control used to close the whole dialog).
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; z: -1 }
     radius: 10
-    color: Theme.light ? "#F7F8FA" : Theme.dialog
+    color: Theme.dialog
     border.width: 1
     border.color: Theme.stroke2
 
@@ -185,26 +185,17 @@ Rectangle {
         anchors.fill: parent
         spacing: 0
 
-        Rectangle {
+        Item {
             id: headerWrap
             Layout.fillWidth: true
-            implicitHeight: header.implicitHeight + 28
-            radius: 10
-            color: Theme.light ? "#FFFFFF" : "transparent"
-            // Square off bottom corners of header strip so it meets the hairline cleanly.
-            Rectangle {
-                visible: Theme.light
-                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                height: 10
-                color: "#FFFFFF"
-            }
+            implicitHeight: header.implicitHeight + 30
             RowLayout {
                 id: header
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 20
-                anchors.rightMargin: 16
+                anchors.leftMargin: 24
+                anchors.rightMargin: 20
                 spacing: 10
                 VIcon {
                     visible: dlg.glyph.length > 0
@@ -246,25 +237,51 @@ Rectangle {
             color: Theme.stroke
         }
 
-        DialogNote {
-            id: statusNote
+        Rectangle {
+            id: statusRow
             objectName: dlg.objectName + "-status"
             visible: dlg.status.length > 0
-            Layout.topMargin: 10
-            Layout.bottomMargin: 0
-            Layout.leftMargin: 20
-            Layout.rightMargin: 20
-            text: (dlg.statusBusy ? qsTr("处理中 · ") : "") + dlg.status
+            Layout.fillWidth: true
+            Layout.topMargin: 12
+            Layout.leftMargin: 24
+            Layout.rightMargin: 24
+            implicitHeight: statusInner.implicitHeight + 14
+            radius: Theme.rCtl
+            color: Theme.tint(0.05)
+            RowLayout {
+                id: statusInner
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                anchors.topMargin: 7
+                anchors.bottomMargin: 7
+                spacing: 8
+                VSpinner {
+                    visible: dlg.statusBusy
+                    size: 14
+                    color: Theme.accent
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: dlg.status
+                    color: Theme.t2
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsSmall
+                    renderType: Theme.textRender
+                    wrapMode: Text.WordWrap
+                }
+            }
         }
 
         Flickable {
             id: bodyScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.topMargin: 12
+            Layout.topMargin: 14
             Layout.bottomMargin: 8
-            Layout.leftMargin: 20
-            Layout.rightMargin: 20
+            Layout.leftMargin: 24
+            Layout.rightMargin: 24
+            readonly property bool vScrollNeeded: contentHeight > height + 1
             // Very narrow film windows still need access to fixed-width device
             // address and format controls. Keep the header and actions in view.
             contentWidth: dlg.width < 520 ? Math.max(dlg.bodyWidth, dlg.minimumBodyWidth) : dlg.bodyWidth
@@ -276,8 +293,9 @@ Rectangle {
             ScrollBar.horizontal: VScrollBar { wide: true }
             ColumnLayout {
                 id: bodyCol
-                // Keep the groups clear of the overlaid scroll bar.
-                width: Math.max(1, bodyScroll.contentWidth - 10)
+                // Only reserve scrollbar room when scrolling is actually needed, keeping
+                // left and right margins perfectly symmetrical on single-screen modals.
+                width: Math.max(1, bodyScroll.contentWidth - (bodyScroll.vScrollNeeded ? 10 : 0))
                 spacing: 0
             }
         }
@@ -288,24 +306,17 @@ Rectangle {
             color: Theme.stroke
         }
 
-        Rectangle {
+        Item {
+            id: footerWrap
             Layout.fillWidth: true
-            implicitHeight: footer.implicitHeight + 24
-            radius: 10
-            color: Theme.light ? "#FFFFFF" : "transparent"
-            Rectangle {
-                visible: Theme.light
-                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-                height: 10
-                color: "#FFFFFF"
-            }
+            implicitHeight: footer.implicitHeight + 28
             RowLayout {
                 id: footer
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 20
-                anchors.rightMargin: 20
+                anchors.leftMargin: 24
+                anchors.rightMargin: 24
                 spacing: 8
                 Text {
                     objectName: "dialog-foot"
@@ -325,7 +336,7 @@ Rectangle {
                     model: dlg.actions
                     delegate: VButton {
                         required property var modelData
-                        Layout.maximumWidth: Math.max(0, (dlg.width - 32 - Math.max(0, actionButtons.count - 1) * footer.spacing)
+                        Layout.maximumWidth: Math.max(0, (dlg.width - 48 - Math.max(0, actionButtons.count - 1) * footer.spacing)
                             / Math.max(1, actionButtons.count))
                         text: modelData.label
                         iconName: modelData.icon || ""

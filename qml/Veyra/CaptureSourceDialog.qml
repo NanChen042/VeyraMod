@@ -75,9 +75,8 @@ DialogLayer {
         Layout.fillWidth: true
         implicitHeight: showPoster ? (180 + 42) : 42
         radius: Theme.rCard
-        color: showPoster ? Theme.videoBlack : Theme.card2
-        border.width: Theme.light ? 1 : 0
-        border.color: Theme.stroke
+        color: showPoster ? Theme.videoBlack : (Theme.light ? "#F4F6F9" : Theme.card2)
+        border.width: 0
         clip: true
         Image {
             id: capturePoster
@@ -214,18 +213,15 @@ DialogLayer {
                     options: veyra.captureDevices
                     onPicked: id => veyra.captureDeviceId = id
                 }
-                // M38: the refresh icon becomes a spinner while the query runs.
-                Item {
-                    implicitWidth: Theme.ctlHeight; implicitHeight: Theme.ctlHeight
-                    VButton {
-                        objectName: "capture-refresh"
-                        anchors.fill: parent
-                        visible: !veyra.captureQueryBusy || veyra.captureQueryTimedOut
-                        enabled: !veyra.captureQueryBusy
-                        icon: true; ghost: true; iconName: "refresh"; tip: qsTr("刷新设备")
-                        onClicked: veyra.refreshCaptureDevices()
-                    }
-                    VSpinner { anchors.centerIn: parent; visible: veyra.captureQueryBusy && !veyra.captureQueryTimedOut }
+                VButton {
+                    objectName: "capture-refresh"
+                    icon: true
+                    ghost: true
+                    iconName: "refresh"
+                    loading: veyra.captureQueryBusy && !veyra.captureQueryTimedOut
+                    enabled: !veyra.captureQueryBusy
+                    tip: qsTr("刷新设备")
+                    onClicked: veyra.refreshCaptureDevices()
                 }
             }
         }

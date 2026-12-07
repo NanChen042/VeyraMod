@@ -1,8 +1,9 @@
-// Shared dialog presentation; extracted without changing geometry or motion.
+// Borderless form section container inside dialogs (avoids box-inside-box clutter).
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 
-VGroup {
+ColumnLayout {
     Layout.fillWidth: true
+    Layout.minimumWidth: 0
+    spacing: 2
 }

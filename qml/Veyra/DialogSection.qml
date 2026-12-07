@@ -1,14 +1,14 @@
-// Shared dialog section label; aligned with unified studio dialog spacing.
+// Clean dialog section heading with generous vertical breathing room and zero extra lines.
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 
-RowLayout {
-    property string text: ""
+Text {
     Layout.fillWidth: true
-    Layout.topMargin: 12
-    Layout.bottomMargin: 5
-    spacing: 8
-    VEyebrow { text: parent.text }
-    Item { Layout.fillWidth: true }
+    Layout.topMargin: 16
+    Layout.bottomMargin: 6
+    color: Theme.t2
+    font.family: Theme.fontUi
+    font.pixelSize: Theme.fsSmall
+    font.weight: Font.DemiBold
+    renderType: Theme.textRender
 }

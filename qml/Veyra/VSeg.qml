@@ -10,11 +10,10 @@ Rectangle {
     signal picked(string id)
 
     implicitWidth: segRow.implicitWidth + 6
-    implicitHeight: 30
+    implicitHeight: 32
     radius: Theme.rCtl
-    color: Theme.light ? "#EEF0F4" : Theme.tint(0.05)
-    border.width: 1
-    border.color: Theme.stroke
+    color: Theme.light ? "#F1F3F6" : Theme.tint(0.06)
+    border.width: 0
 
     readonly property int currentIndex: {
         for (var i = 0; i < options.length; ++i)
@@ -37,7 +36,7 @@ Rectangle {
         x: seg.currentItem ? segRow.x + seg.currentItem.x : 3
         y: 3
         width: seg.currentItem ? seg.currentItem.width : 0
-        height: 24
+        height: 26
         radius: 4
         color: Theme.light ? "#FFFFFF" : Theme.card3
         Behavior on x { NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.spring } }

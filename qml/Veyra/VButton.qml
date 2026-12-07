@@ -9,6 +9,7 @@ Rectangle {
     property bool ghost: false
     property bool danger: false
     property bool icon: false
+    property bool loading: false
     property string glyph: ""
     // A Lucide name from IconData.js; drawn before the text with the design's 7px gap.
     property string iconName: ""
@@ -29,17 +30,17 @@ Rectangle {
     signal clicked()
 
     implicitWidth: icon ? Theme.ctlHeight : (Math.min(label.implicitWidth, maxTextWidth > 0 ? maxTextWidth : label.implicitWidth)
-        + (iconName.length ? 25 : 0) + (trailingIcon.length ? 19 : 0) + 24)
+        + ((iconName.length || loading) ? 25 : 0) + (trailingIcon.length ? 19 : 0) + 24)
     implicitHeight: Theme.ctlHeight
     radius: Theme.rCtl
     color: primary ? (enabled ? Theme.accent : Theme.card3)
          : danger && hover.hovered ? Qt.rgba(Theme.err.r, Theme.err.g, Theme.err.b, 0.14)
          : ghost ? (hover.hovered ? Theme.tint(0.07) : "transparent")
          : (hover.hovered ? Theme.card3 : Theme.card2)
-    border.width: ((primary && enabled) || ghost) ? 0 : 1
+    border.width: ((primary && enabled) || ghost) ? 0 : (Theme.light ? 1 : 0)
     border.color: (primary && !enabled) ? Theme.stroke
                 : danger && hover.hovered ? Qt.rgba(Theme.err.r, Theme.err.g, Theme.err.b, 0.45)
-                : (hover.hovered ? Theme.tint(0.22) : Theme.stroke2)
+                : (hover.hovered ? Theme.stroke2 : Theme.stroke)
     Behavior on color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
     // .btn:active { transform: scale(.95) }
     // A disabled button reads as such while keeping disabled primary labels legible.
@@ -58,8 +59,14 @@ Rectangle {
         id: content
         anchors.centerIn: parent
         spacing: 7
+        VSpinner {
+            visible: btn.loading
+            anchors.verticalCenter: parent.verticalCenter
+            size: 14
+            color: label.color
+        }
         VIcon {
-            visible: btn.iconName.length > 0
+            visible: !btn.loading && btn.iconName.length > 0
             anchors.verticalCenter: parent.verticalCenter
             name: btn.iconName
             color: label.color
@@ -68,7 +75,7 @@ Rectangle {
             id: label
             visible: text.length > 0
             width: Math.max(0, Math.min(implicitWidth, btn.maxTextWidth > 0 ? btn.maxTextWidth : implicitWidth,
-                btn.width - 24 - (btn.iconName.length ? 25 : 0) - (btn.trailingIcon.length ? 19 : 0)))
+                btn.width - 24 - ((btn.iconName.length || btn.loading) ? 25 : 0) - (btn.trailingIcon.length ? 19 : 0)))
             elide: Text.ElideMiddle
             anchors.verticalCenter: parent.verticalCenter
             text: btn.glyph.length > 0 ? btn.glyph + (btn.text.length > 0 ? "  " + btn.text : "") : btn.text

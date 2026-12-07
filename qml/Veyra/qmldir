@@ -126,3 +126,4 @@ SavePresetDialog 1.0 SavePresetDialog.qml
 ManagePresetsDialog 1.0 ManagePresetsDialog.qml
 VideoHudHost 1.0 VideoHudHost.qml
 VCollapsibleSection 1.0 VCollapsibleSection.qml
+VLoading 1.0 VLoading.qml
