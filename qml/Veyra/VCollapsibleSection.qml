@@ -97,11 +97,31 @@ Rectangle {
             }
         }
 
-        ColumnLayout {
-            id: bodyColumn
+        Item {
+            id: drawerClip
             Layout.fillWidth: true
-            visible: section.open
-            spacing: 2
+            clip: true
+            implicitHeight: section.open ? bodyColumn.implicitHeight : 0
+            Layout.preferredHeight: implicitHeight
+            visible: implicitHeight > 0.5 || section.open
+            opacity: section.open ? 1 : 0
+            Behavior on implicitHeight {
+                NumberAnimation { duration: Theme.d(260); easing.type: Easing.OutCubic }
+            }
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic }
+            }
+
+            ColumnLayout {
+                id: bodyColumn
+                anchors.left: parent.left
+                anchors.right: parent.right
+                y: section.open ? 0 : -6
+                spacing: 2
+                Behavior on y {
+                    NumberAnimation { duration: Theme.d(260); easing.type: Easing.OutCubic }
+                }
+            }
         }
     }
 }

@@ -354,11 +354,28 @@ DialogLayer {
         open: captureDialog.advancedOpen
         onOpenChanged: captureDialog.advancedOpen = open
         onToggled: isOpen => {
-            if (!isOpen) return
-            Qt.callLater(() => {
+            if (isOpen) advancedScrollTimer.restart()
+        }
+        Timer {
+            id: advancedScrollTimer
+            interval: 120
+            repeat: false
+            onTriggered: {
+                if (!captureDialog.advancedOpen) return
                 const target = Math.min(Math.max(0, bodyViewport.contentHeight - bodyViewport.height), advancedSection.y - 12)
-                if (target > bodyViewport.contentY) bodyViewport.contentY = target
-            })
+                if (target > bodyViewport.contentY) {
+                    advancedScrollAnim.from = bodyViewport.contentY
+                    advancedScrollAnim.to = target
+                    advancedScrollAnim.restart()
+                }
+            }
+        }
+        NumberAnimation {
+            id: advancedScrollAnim
+            target: bodyViewport
+            property: "contentY"
+            duration: Theme.d(260)
+            easing.type: Easing.OutCubic
         }
         VRow {
             label: qsTr("自定义分辨率")

@@ -1948,6 +1948,16 @@ VPage {
                                 }
                             }
                         }
+                        VRow {
+                            label: qsTr("开源项目与第三方许可")
+                            hint: qsTr("VeyraMod (NanChen042, GPL-3.0) · 基于 Veyra (Likely7, GPL-3.0) 与 LocalizationPlus (liusihang, GPL-3.0) 整合")
+                            VTag { text: "GPL-3.0"; kind: "acc" }
+                        }
+                        VRow {
+                            label: qsTr("Phosphor Icons v2.1.1")
+                            hint: qsTr("界面矢量图标库（phosphor-icons/core），详见仓库 THIRD_PARTY_NOTICES.md")
+                            VTag { text: "MIT" }
+                        }
                     }
                 }
 
@@ -1977,7 +1987,7 @@ VPage {
                             VH1 { text: "VeyraMod" }
                             Text { renderType: Theme.textRender;
                                 Layout.fillWidth: true
-                                text: qsTr("版本 ") + veyra.version
+                                text: qsTr("版本 ") + (veyra.version.indexOf("mod") >= 0 ? veyra.version : veyra.version + "-mod")
                                 color: Theme.t2
                                 font.family: Theme.fontUi
                                 font.pixelSize: Theme.fsBody
@@ -2017,6 +2027,7 @@ VPage {
                                 spacing: 6
                                 VButton {
                                     text: veyra.updates.checking ? qsTr("检查中…") : qsTr("检查")
+                                    loading: veyra.updates.checking
                                     enabled: !veyra.updates.checking
                                     onClicked: veyra.updates.check(true)
                                 }
@@ -2047,8 +2058,14 @@ VPage {
                         }
                         VRow {
                             label: qsTr("反馈问题")
-                            hint: qsTr("打开 GitHub Issues，诊断信息已自动复制")
-                            VButton { text: qsTr("打开"); onClicked: veyra.openFeedbackPage() }
+                            hint: qsTr("打开 NanChen042/VeyraMod Issues，诊断信息已自动复制")
+                            VButton {
+                                text: qsTr("打开")
+                                onClicked: {
+                                    veyra.copyDiagnostics()
+                                    Qt.openUrlExternally("https://github.com/NanChen042/VeyraMod/issues")
+                                }
+                            }
                         }
                         // 性能诊断: records frame times, system load and the log for a few
                         // minutes, then writes a report and a package (PerfDiagnostics.h).
@@ -2075,7 +2092,10 @@ VPage {
                         VRow {
                             label: qsTr("项目主页")
                             hint: qsTr("打开 VeyraMod GitHub 仓库主页（NanChen042/VeyraMod）")
-                            VButton { text: qsTr("打开"); onClicked: veyra.openProjectPage() }
+                            VButton {
+                                text: qsTr("打开")
+                                onClicked: Qt.openUrlExternally("https://github.com/NanChen042/VeyraMod")
+                            }
                         }
                         VRow {
                             label: qsTr("开源许可与声明")

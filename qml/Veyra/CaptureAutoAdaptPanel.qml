@@ -32,22 +32,44 @@ ColumnLayout {
     }
     onPickListChanged: autoPick()
     readonly property var plans: result.plans || []
-    visible: open
+    visible: adaptClip.implicitHeight > 0.5 || open
     onOpenChanged: if (open) { deviceChosen = false; revision++; autoPick() }
     Connections { target: veyra; function onCaptureChanged() { if (panel.open) panel.revision++ } }
 
-    Rectangle {
+    Item {
+        id: adaptClip
         Layout.fillWidth: true
-        implicitHeight: body.implicitHeight + 24
-        radius: Theme.rCard
-        color: Theme.light ? "#F4F6F9" : Theme.card2
-        border.width: 0
+        clip: true
+        readonly property real targetHeight: panel.open ? (body.implicitHeight + 24) : 0
+        implicitHeight: targetHeight
+        Layout.preferredHeight: implicitHeight
+        opacity: panel.open ? 1 : 0
+        Behavior on implicitHeight {
+            NumberAnimation { duration: Theme.d(240); easing.type: Easing.OutCubic }
+        }
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.d(190); easing.type: Easing.OutCubic }
+        }
 
-        ColumnLayout {
-            id: body
-            anchors.fill: parent
-            anchors.margins: 12
-            spacing: 8
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: panel.open ? 0 : -6
+            height: body.implicitHeight + 24
+            radius: Theme.rCard
+            color: Theme.light ? "#F4F6F9" : Theme.card2
+            border.width: 0
+            Behavior on y {
+                NumberAnimation { duration: Theme.d(240); easing.type: Easing.OutCubic }
+            }
+
+            ColumnLayout {
+                id: body
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 12
+                spacing: 8
 
             // Step 1 (two or more cards): pick the card to adapt.
             ColumnLayout {
@@ -222,4 +244,5 @@ ColumnLayout {
             }
         }
     }
+}
 }
