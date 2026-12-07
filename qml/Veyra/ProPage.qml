@@ -359,6 +359,7 @@ VPage {
             VButton {
                 id: sourceBtn
                 objectName: "pro-source-button"
+                surface: true
                 iconName: veyra.sourceKind === "ps5" ? "gamepad" : veyra.sourceKind === "moonlight" ? "cast" : veyra.sourceKind === "xbox" ? "gamepad" : veyra.sourceKind === "screen" ? "monitor"
                         : veyra.sourceKind === "image" ? "image" : veyra.sourceKind === "file" ? "film" : "video"
                 text: veyra.sourceTitle.length > 0 ? veyra.sourceTitle : qsTr("片源")
@@ -493,6 +494,7 @@ VPage {
             VButton {
                 id: screenshotButton
                 objectName: "pro-screenshot"
+                surface: true
                 iconName: "camera"
                 text: head.compactActions ? "" : qsTr("截图")
                 icon: head.compactActions
@@ -514,9 +516,9 @@ VPage {
                 implicitWidth: recordRow.implicitWidth + 24
                 implicitHeight: Theme.ctlHeight
                 radius: Theme.rCtl
-                color: recordMouse.containsMouse ? Theme.card3 : Theme.card2
-                border.width: 1
-                border.color: (veyra.recording || recordControl.countdown > 0) ? Theme.err : Theme.stroke2
+                color: recordMouse.containsMouse ? (Theme.light ? "#F7F9FC" : Theme.card3) : Theme.card2
+                border.width: (veyra.recording || recordControl.countdown > 0) ? 1 : 0
+                border.color: Theme.err
                 property int countdown: 0
                 // Elapsed recording time, m:ss (h:mm:ss after an hour).
                 readonly property string elapsed: {
@@ -683,6 +685,7 @@ VPage {
             }
             VButton {
                 objectName: "pro-autotune"
+                surface: true
                 iconName: "gauge"
                 text: head.compactActions ? "" : qsTr("自动配置")
                 icon: head.compactActions
@@ -691,6 +694,7 @@ VPage {
             }
             VButton {
                 id: presetBtn
+                surface: true
                 iconName: "layers"
                 trailingIcon: "down"
                 text: qsTr("预设：") + veyra.currentPresetName
@@ -727,8 +731,8 @@ VPage {
         anchors.topMargin: 10
         width: root.videoColumnWidth
         height: root.videoCardHeight
-        radius: 12
-        color: Theme.card
+        radius: Theme.rCard
+        color: Theme.light ? "#FFFFFF" : Theme.card
         border.width: root.overlay ? 1 : 0
         border.color: Theme.stroke2
         clip: true
@@ -1044,9 +1048,8 @@ VPage {
             // below the minimum is clamped and would squeeze the other cards.
             Layout.preferredWidth: 210
             radius: Theme.rCard
-            color: Theme.card
-            border.width: 1
-            border.color: Theme.stroke
+            color: Theme.light ? "#FFFFFF" : Theme.card
+            border.width: 0
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 14
@@ -1156,9 +1159,8 @@ VPage {
             Layout.fillHeight: true
             Layout.preferredWidth: 300
             radius: Theme.rCard
-            color: Theme.card
-            border.width: 1
-            border.color: Theme.stroke
+            color: Theme.light ? "#FFFFFF" : Theme.card
+            border.width: 0
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 14
@@ -1294,9 +1296,8 @@ VPage {
             Layout.fillHeight: true
             Layout.preferredWidth: 230
             radius: Theme.rCard
-            color: Theme.card
-            border.width: 1
-            border.color: Theme.stroke
+            color: Theme.light ? "#FFFFFF" : Theme.card
+            border.width: 0
             ColumnLayout {
                 id: meter3Content
                 anchors.fill: parent
@@ -1316,7 +1317,7 @@ VPage {
                         // true scanout 1% low (never mixed with submission intervals).
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 5
+                            spacing: 12
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
@@ -1340,7 +1341,6 @@ VPage {
                                     font.pixelSize: 10
                                 }
                             }
-                            Rectangle { implicitWidth: 1; implicitHeight: 22; color: Theme.stroke2 }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
@@ -1367,7 +1367,6 @@ VPage {
                                     font.pixelSize: 10
                                 }
                             }
-                            Rectangle { implicitWidth: 1; implicitHeight: 22; color: Theme.stroke2 }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
@@ -1471,8 +1470,8 @@ VPage {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 14
         width: vwrap.width
-        radius: 12
-        color: Theme.card
+        radius: Theme.rCard
+        color: Theme.light ? "#FFFFFF" : Theme.card
         border.width: root.overlay ? 1 : 0
         border.color: Theme.stroke2
         clip: true
@@ -1483,12 +1482,12 @@ VPage {
             anchors.rightMargin: 12
             anchors.topMargin: 5
             anchors.bottomMargin: 5
-            spacing: 10
+            spacing: 14
 
             // 1. Core FPS triad: submit / true scanout / true 1% low avg.
             RowLayout {
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 8
+                spacing: 14
                 ColumnLayout {
                     spacing: 0
                     Text { renderType: Theme.textRender;
@@ -1503,10 +1502,9 @@ VPage {
                         text: veyra.submitFpsLabel
                         color: Theme.t3
                         font.family: Theme.fontUi
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
                 }
-                Rectangle { implicitWidth: 1; implicitHeight: 22; color: Theme.stroke2 }
                 ColumnLayout {
                     spacing: 0
                     HoverHandler { id: compactScanoutHover }
@@ -1524,10 +1522,9 @@ VPage {
                         text: qsTr("上屏")
                         color: Theme.t3
                         font.family: Theme.fontUi
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
                 }
-                Rectangle { implicitWidth: 1; implicitHeight: 22; color: Theme.stroke2 }
                 ColumnLayout {
                     spacing: 0
                     HoverHandler { id: compactLowHover }
@@ -1545,12 +1542,10 @@ VPage {
                         text: qsTr("1% low")
                         color: Theme.t3
                         font.family: Theme.fontUi
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
                 }
             }
-
-            Rectangle { implicitWidth: 1; implicitHeight: 28; color: Theme.stroke2 }
 
             // 2. Signal summary + live status light.
             ColumnLayout {
@@ -1620,8 +1615,7 @@ VPage {
         }
     }
 
-    // Center pull-tab straddling the top edge of the bottom telemetry panel
-    // (2 px clear below vwrap, never overlapping videoArea / native HWND).
+    // Flush borderless toggle grip centered in the gap between video stage and telemetry bar.
     Rectangle {
         id: metersToggleTab
         objectName: "pro-meters-toggle"
@@ -1629,21 +1623,20 @@ VPage {
         z: 6
         anchors.horizontalCenter: vwrap.horizontalCenter
         anchors.top: vwrap.bottom
-        anchors.topMargin: 2
-        width: 54
-        height: 15
-        radius: 7.5
-        color: metersToggleHover.hovered ? Theme.card3 : Theme.card2
-        border.width: 1
-        border.color: metersToggleHover.hovered ? Theme.accent : Theme.stroke2
+        anchors.topMargin: 0
+        width: 48
+        height: 11
+        radius: 5.5
+        color: metersToggleHover.hovered ? Theme.tint(0.08) : "transparent"
+        border.width: 0
         Behavior on color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
-        Behavior on border.color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
 
         VIcon {
             anchors.centerIn: parent
             name: "down"
-            size: 11
-            color: metersToggleHover.hovered ? Theme.t1 : Theme.t2
+            size: 10
+            color: metersToggleHover.hovered ? Theme.accent : Theme.t3
+            opacity: metersToggleHover.hovered ? 1.0 : 0.65
             rotation: root.metersCollapsed ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
         }
@@ -1724,8 +1717,8 @@ VPage {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 14
         width: root.overlay ? 376 : root.inspectorWidth
-        radius: 12
-        color: Theme.card
+        radius: Theme.rCard
+        color: Theme.card2
         border.width: root.overlay ? 1 : 0
         border.color: Theme.stroke2
         clip: true
@@ -1962,7 +1955,7 @@ VPage {
                 id: inspFlick
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.topMargin: 8
+                Layout.topMargin: 4
                 contentHeight: body.implicitHeight
                 clip: true
                 ScrollBar.vertical: VScrollBar {
@@ -1976,13 +1969,13 @@ VPage {
                     // Symmetrical 10px padding; reserve slim scrollbar gutter only when overflowing.
                     width: parent.width - 20 - (inspectorScroll.size < 1 ? 6 : 0)
                     x: 10
-                    spacing: 8
+                    spacing: 4
 
                     // --- 画质 -------------------------------------------------
                     ColumnLayout {
                         id: qualityCol
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: 2
                         visible: root.tab === "quality"
 
                         // The design builds the inspector from accordion cards, not

@@ -19,7 +19,7 @@ Rectangle {
     transform: Translate { y: group.motionDy }
     Layout.fillWidth: true
     Layout.minimumWidth: 0
-    radius: 10
+    radius: Theme.rCard
     color: Theme.card2
     border.width: 0
     // Rows carry their own vertical padding. A note, button or plain layout at

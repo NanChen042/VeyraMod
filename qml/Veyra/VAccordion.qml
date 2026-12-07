@@ -88,14 +88,18 @@ Rectangle {
     property bool compactHeader: false
     property bool bypassed: false
 
-    readonly property int headerHeight: compactHeader ? 42 : 46
+    readonly property int headerHeight: compactHeader ? 40 : 44
     readonly property int bodyTopGap: 4
     implicitHeight: headerHeight + (open ? body.implicitHeight + bodyTopGap + body.Layout.bottomMargin : 0)
-    radius: 10
-    // Borderless surface-elevation cards (enterprise minimalist: no nested grey wireframes).
+    radius: 6
+    // Figma-style architectural inspector row: flat transparent row when closed,
+    // soft recessed tint when expanded, crisp card surface for nested sub-cards.
     color: compactHeader
-         ? (Theme.light ? "#F3F5F8" : Theme.tint(0.05))
-         : Theme.card2
+         ? (accHeaderHover.hovered && !open ? Theme.tint(0.04) : Theme.card2)
+         : open
+         ? (Theme.light ? "#F5F7FA" : Theme.tint(0.045))
+         : (accHeaderHover.hovered ? Theme.tint(0.035) : "transparent")
+    Behavior on color { ColorAnimation { duration: Theme.d(160) } }
     border.width: 0
     Behavior on implicitHeight {
         enabled: !acc.instantExpansion
@@ -248,5 +252,17 @@ Rectangle {
                 }
             }
         }
+    }
+
+    // Whisper-thin inset divider between consecutive closed flat rows (hidden when expanded or nested).
+    Rectangle {
+        visible: !acc.open && !acc.compactHeader
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        height: 1
+        color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.05) : Qt.rgba(1, 1, 1, 0.04)
     }
 }

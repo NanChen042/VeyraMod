@@ -77,10 +77,10 @@ QtObject {
     }
 
     // --- top dock & floating playback bar tokens ----------------------------
-    readonly property color dockBg: light ? "#FCFDFF" : shade(0, 0, 0)
-    readonly property color dockBorder: light ? "#D7DEE9" : Qt.rgba(1, 1, 1, 0.1)
-    readonly property color dockInd: light ? "#E4E8F1" : shade(38, 38, 45)
-    readonly property color dockHover: light ? Qt.rgba(0.059, 0.090, 0.165, 0.07) : shade(26, 26, 31)
+    readonly property color dockBg: light ? "#FFFFFF" : shade(0, 0, 0)
+    readonly property color dockBorder: light ? Qt.rgba(0.059, 0.090, 0.165, 0.08) : Qt.rgba(1, 1, 1, 0.09)
+    readonly property color dockInd: light ? "#ECEFF4" : shade(38, 38, 45)
+    readonly property color dockHover: light ? Qt.rgba(0.059, 0.090, 0.165, 0.06) : shade(26, 26, 31)
     readonly property color dockFg: light ? "#14171F" : "#FFFFFF"
 
     // Bar borders are pre-blended to high opacity against barBg because QML

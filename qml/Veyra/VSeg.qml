@@ -9,9 +9,9 @@ Rectangle {
     signal picked(string id)
 
     implicitWidth: segRow.implicitWidth + 6
-    implicitHeight: 32
-    radius: Theme.rCtl
-    color: Theme.light ? "#F1F3F6" : Theme.tint(0.06)
+    implicitHeight: 28
+    radius: 7
+    color: Theme.light ? "#ECEFF4" : Theme.tint(0.07)
     border.width: 0
 
     readonly property int currentIndex: {
@@ -27,21 +27,20 @@ Rectangle {
     readonly property real indicatorX: indicator.x
     readonly property real targetX: currentItem ? segRow.x + currentItem.x : 3
 
-    // .seg-ind: one indicator slides under the chosen button (transform and width,
-    // .5s --spring), instead of each button lighting its own background.
+    // Precision Linear/Apple sliding thumb: crisp elevated surface, whisper-soft edge, zero heavy border.
     Rectangle {
         id: indicator
         visible: seg.currentItem !== null && seg.currentItem.width > 0
         x: seg.currentItem ? segRow.x + seg.currentItem.x : 3
         y: 3
         width: seg.currentItem ? seg.currentItem.width : 0
-        height: 26
-        radius: 4
+        height: 22
+        radius: 5
         color: Theme.light ? "#FFFFFF" : Theme.card3
         Behavior on x { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
         Behavior on width { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
-        border.width: 1
-        border.color: Theme.light ? Theme.stroke2 : Theme.stroke2
+        border.width: Theme.light ? 1 : 0
+        border.color: Qt.rgba(0.059, 0.090, 0.165, 0.07)
     }
 
     RowLayout {
@@ -53,35 +52,36 @@ Rectangle {
             model: seg.options
             delegate: Item {
                 required property var modelData
+                readonly property bool isCurrent: seg.current === modelData.id
                 enabled: modelData.disabled !== true
                 opacity: enabled ? 1 : 0.4
-                implicitWidth: segContent.implicitWidth + 20
-                implicitHeight: 24
+                implicitWidth: segContent.implicitWidth + 16
+                implicitHeight: 22
                 // { id, label, icon? }: the design's 列表 / 节点 toggle carries icons.
                 Row {
                     id: segContent
                     anchors.centerIn: parent
-                    spacing: 6
+                    spacing: 5
                     VIcon {
                         visible: (modelData.icon || "").length > 0
                         anchors.verticalCenter: parent.verticalCenter
                         name: modelData.icon || ""
-                        size: 13
+                        size: 12
                         color: segLabel.color
                     }
                     Text {
                         id: segLabel
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.label
-                        color: seg.current === modelData.id ? Theme.t1 : Theme.t2
-                        Behavior on color { ColorAnimation { duration: Theme.d(200) } }
+                        color: isCurrent ? Theme.accent : (segItemHover.hovered ? Theme.t1 : Theme.t3)
+                        Behavior on color { ColorAnimation { duration: Theme.d(150) } }
                         font.family: Theme.fontUi
-                        font.pixelSize: Theme.fsBody
-                        font.weight: Font.Medium
+                        font.pixelSize: Theme.fsSmall
+                        font.weight: isCurrent ? Font.Medium : Font.Normal
                         renderType: Theme.textRender
                     }
                 }
-                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                HoverHandler { id: segItemHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { enabled: parent.enabled; gesturePolicy: TapHandler.WithinBounds; grabPermissions: PointerHandler.TakeOverForbidden; longPressThreshold: 0; onTapped: seg.picked(modelData.id) }
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: modelData.label

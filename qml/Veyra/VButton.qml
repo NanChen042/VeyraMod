@@ -10,6 +10,7 @@ Rectangle {
     property bool danger: false
     property bool icon: false
     property bool loading: false
+    property bool surface: false
     property string glyph: ""
     // A Lucide name from IconData.js; drawn before the text with the design's 7px gap.
     property string iconName: ""
@@ -35,12 +36,11 @@ Rectangle {
     radius: Theme.rCtl
     color: primary ? (enabled ? Theme.accent : Theme.card3)
          : danger && hover.hovered ? Qt.rgba(Theme.err.r, Theme.err.g, Theme.err.b, 0.14)
-         : ghost ? (hover.hovered ? Theme.tint(0.07) : "transparent")
-         : (hover.hovered ? Theme.card3 : Theme.card2)
-    border.width: ((primary && enabled) || ghost) ? 0 : (Theme.light ? 1 : 0)
-    border.color: (primary && !enabled) ? Theme.stroke
-                : danger && hover.hovered ? Qt.rgba(Theme.err.r, Theme.err.g, Theme.err.b, 0.45)
-                : (hover.hovered ? Theme.stroke2 : Theme.stroke)
+         : ghost ? (hover.hovered ? Theme.tint(0.06) : "transparent")
+         : surface ? (hover.hovered ? (Theme.light ? "#F7F9FC" : Theme.card3) : (Theme.light ? "#FFFFFF" : Theme.card2))
+         : (hover.hovered ? (Theme.light ? "#E6EAF1" : Theme.card3) : (Theme.light ? "#F2F4F8" : Theme.card2))
+    border.width: (danger && hover.hovered) ? 1 : 0
+    border.color: danger && hover.hovered ? Qt.rgba(Theme.err.r, Theme.err.g, Theme.err.b, 0.45) : "transparent"
     Behavior on color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
     // .btn:active { transform: scale(.95) }
     // A disabled button reads as such while keeping disabled primary labels legible.
