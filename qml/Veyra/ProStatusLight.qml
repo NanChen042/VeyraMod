@@ -44,7 +44,7 @@ RowLayout {
         spacing: 2
         Layout.maximumWidth: Math.max(0, light.width - 40)
         Layout.preferredWidth: Math.min(implicitWidth, light.width * 0.85)
-        Text {
+        Text { renderType: Theme.textRender; 
             objectName: "run-status"
             Layout.fillWidth: true
             text: (light.action.length > 0 ? light.summary : light.description).replace(/ fps\b/g, "\u00A0fps")
@@ -67,7 +67,7 @@ RowLayout {
             delay: 400
             width: Math.min(360, Math.max(0, light.Window.width - 24))
             text: light.description + (veyra.runStatusHint.length > 0 ? "\n\n" + veyra.runStatusHint : "")
-            contentItem: Text {
+            contentItem: Text { renderType: Theme.textRender; 
                 text: statusTip.text
                 color: Theme.t1
                 font.family: Theme.fontUi

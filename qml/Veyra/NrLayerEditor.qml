@@ -232,7 +232,7 @@ ColumnLayout {
             onMoved: value => editor.edited(editor.layerData.index, "sizePercent", Math.round(value))
         }
     }
-    Text {
+    Text { renderType: Theme.textRender; 
         Layout.fillWidth: true
         visible: !editor.residualStack && editor.manualSize
         text: editor.amdNr ? qsTr("手动比例以最高 1080p 预算内的输入为基准；适用于预览与视频导出，输出尺寸不变。")
@@ -240,7 +240,7 @@ ColumnLayout {
         color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 11
         wrapMode: Text.WordWrap
     }
-    Text {
+    Text { renderType: Theme.textRender; 
         Layout.fillWidth: true
         visible: !editor.residualStack && editor.layerData.sizePolicy === 6
         text: qsTr("自动档在预览中按增强耗时调整 100%–40%；预建实例约增加 1.7GB 显存及半秒启动时间。视频导出固定按最高 1440p 处理，输出尺寸不变。") +
@@ -248,7 +248,7 @@ ColumnLayout {
         color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 11
         wrapMode: Text.WordWrap
     }
-    Text {
+    Text { renderType: Theme.textRender; 
         Layout.fillWidth: true
         visible: !editor.residualStack
         text: editor.amdNr ? qsTr("AMD NR 预览与视频导出最高按内部 1080p 处理，视频保持输出尺寸；图片导出仍需符合模型尺寸预算。")
@@ -256,7 +256,7 @@ ColumnLayout {
         color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 11
         wrapMode: Text.WordWrap
     }
-    Text {
+    Text { renderType: Theme.textRender; 
         Layout.fillWidth: true
         visible: !editor.residualStack && !editor.amdNr && editor.layerCount > 1 &&
                  (!editor.listControls || (veyra.nrLayers.length > 0 && editor.layerData.index === veyra.nrLayers[0].index))
@@ -281,7 +281,7 @@ ColumnLayout {
         amount: editor.layerData.intensity
         onEdited: amount => editor.edited(editor.layerData.index, "intensity", amount)
     }
-    Text {
+    Text { renderType: Theme.textRender; 
         Layout.fillWidth: true
         visible: !editor.residualStack && (editor.amdNr || !Support.available(veyra, "nr" + editor.layerData.runtime))
         text: !Support.available(veyra, "nr" + editor.layerData.runtime) ? Support.reason(veyra, "nr" + editor.layerData.runtime) : qsTr("AMD AI 画质增强（实验）：适用于 RX 7000 / 9000（需较新 HIP 驱动）。性能优先使用轻量 Small 模型，关闭使用原模型；内部最高 1080p 像素预算，支持原生 HDR 基底增强。")
@@ -447,7 +447,7 @@ ColumnLayout {
             text: qsTr("采用当前风格的自动参数"); ghost: true
             onClicked: editor.edited(editor.layerData.index,"correctionUseAuto",1)
         }
-        Text {
+        Text { renderType: Theme.textRender; 
             Layout.fillWidth: true
             visible: editor.layerData.correctionEnabled ?? false
             text: qsTr("自动参数分别适配风格 0／1／2。手动可独立保留颜色、亮度和暗部；保护会降低对应变化量。时域稳定复用光流，切换方式保留手动数值。")
@@ -580,7 +580,7 @@ ColumnLayout {
                     text: qsTr("在独立工作台打开五段神经深度均衡器 →")
                     onClicked: editor.openTuningRequested(labPage.index, "neural")
                 }
-                Text {
+                Text { renderType: Theme.textRender; 
                     objectName: "nr-lab-status"
                     Layout.fillWidth: true
                     text: labPage.status

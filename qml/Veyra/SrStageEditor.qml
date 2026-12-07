@@ -36,7 +36,7 @@ ColumnLayout {
             anchors.fill: parent
             anchors.margins: 8
             spacing: 6
-            Text {
+            Text { renderType: Theme.textRender; 
                 text: qsTr("当前源已是 4K，未放大")
                 color: Theme.warn
                 font.family: Theme.fontUi
@@ -45,7 +45,7 @@ ColumnLayout {
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
-            Text {
+            Text { renderType: Theme.textRender; 
                 text: qsTr("游戏机 4K 画面常由 1080p/1440p 放大输出，可一键开启智能超分先还原再超分；若希望同分辨率去糊锐化，可切换 1:1 AI 去模糊，或调高目标尺寸至 5K–8K。")
                 color: Theme.t1
                 font.family: Theme.fontUi
@@ -135,7 +135,7 @@ ColumnLayout {
         opacity: enabled ? 1 : 0.4
         VSwitch { objectName: editor.namePrefix+"-smart-sr-toggle"; checked: veyra.smartSr; onToggled: checked => veyra.smartSr=checked }
     }
-    Text { text: veyra.smartSrStatus; visible: text.length>0 && !editor.deblur && veyra.smartSr; color: Theme.t2; font.pixelSize: 11; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+    Text { renderType: Theme.textRender;  text: veyra.smartSrStatus; visible: text.length>0 && !editor.deblur && veyra.smartSr; color: Theme.t2; font.pixelSize: 11; wrapMode: Text.WordWrap; Layout.fillWidth: true }
     VRow {
         visible: !editor.deblur
         label: qsTr("双重超分")
@@ -259,6 +259,6 @@ ColumnLayout {
         }
     }
     // Running sizes of double SR or supersampling, and why a choice did not apply.
-    Text { text: veyra.srStageSummary; visible:text.length>0; color: Theme.t2; font.family: Theme.fontUi; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
-    Text { text: veyra.srStageNote; visible:text.length>0; color:Theme.t2; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
+    Text { renderType: Theme.textRender;  text: veyra.srStageSummary; visible:text.length>0; color: Theme.t2; font.family: Theme.fontUi; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
+    Text { renderType: Theme.textRender;  text: veyra.srStageNote; visible:text.length>0; color:Theme.t2; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
 }

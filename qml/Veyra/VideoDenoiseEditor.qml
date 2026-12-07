@@ -8,15 +8,6 @@ ColumnLayout {
     signal edited(string channel, real amount)
     spacing: 4
 
-    Text {
-        Layout.fillWidth: true
-        text: qsTr("单帧保边降噪，可分别调节亮度颗粒和彩色噪点。")
-        color: Theme.t3
-        font.family: Theme.fontUi
-        font.pixelSize: 11
-        wrapMode: Text.WordWrap
-    }
-
     component StrengthRow: VRow {
         id: row
         required property string channel
@@ -38,6 +29,6 @@ ColumnLayout {
         }
     }
 
-    StrengthRow { channel: "luma"; label: qsTr("亮度降噪"); fallback: 0.20 }
-    StrengthRow { channel: "chroma"; label: qsTr("彩噪抑制"); fallback: 0.60 }
+    StrengthRow { channel: "luma"; label: qsTr("亮度降噪"); hint: qsTr("减少画面亮度颗粒噪点"); fallback: 0.20 }
+    StrengthRow { channel: "chroma"; label: qsTr("彩噪抑制"); hint: qsTr("抑制暗部与纯色区域的彩色杂讯"); fallback: 0.60 }
 }

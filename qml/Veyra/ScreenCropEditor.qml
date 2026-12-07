@@ -108,7 +108,7 @@ Item {
         RowLayout {
             id: actions
             anchors.centerIn: parent
-            Text {
+            Text { renderType: Theme.textRender; 
                 text: editor.ready ? qsTr("拖动边缘或移动裁剪框 · %1 × %2")
                                          .arg(veyra.sourceWidth - editor.cut.left - editor.cut.right)
                                          .arg(veyra.sourceHeight - editor.cut.top - editor.cut.bottom) : veyra.statusText

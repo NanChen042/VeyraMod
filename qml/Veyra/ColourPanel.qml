@@ -334,7 +334,7 @@ ColumnLayout {
             required property int index
             objectName:"colour-section-"+index
             Layout.fillWidth:true
-            title:panel.sections[index];glyph:"palette";hue:"#E0C341"
+            title:panel.sections[index];glyph:"faders";hue:"#E0C341"
             summary:panel.compact?panel.sectionCounts[index]+qsTr(" 项"):""
             open:!panel.compact&&index<2
             enabledSwitch:false

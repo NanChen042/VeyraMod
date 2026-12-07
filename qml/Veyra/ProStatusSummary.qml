@@ -12,7 +12,7 @@ GridLayout {
     columns: compact ? 2 : 1
     columnSpacing: 12
     rowSpacing: 2
-    Text {
+    Text { renderType: Theme.textRender; 
         objectName: "run-active-options"
         Layout.fillWidth: true
         Layout.minimumWidth: 0

@@ -21,11 +21,6 @@ ColumnLayout {
         ? [{id: "0", label: qsTr("中")}, {id: "1", label: qsTr("高")}, {id: "2", label: qsTr("极高")}]
         : [{id: "0", label: qsTr("低")}, {id: "1", label: qsTr("中")}, {id: "2", label: qsTr("高")}, {id: "3", label: qsTr("极高")}]
 
-    Text {
-        Layout.fillWidth: true
-        text: qsTr("去除锯齿边缘，适合游戏画面、文字和界面线条。列表模式开着 NR 时排在 NR 之后，NR 重新勾出的边缘也会处理；不开 NR 时在源分辨率、超分之前运行，锯齿不会被一起放大。")
-        color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 11; wrapMode: Text.WordWrap
-    }
     VRow {
         label: qsTr("方式")
         hint: editor.method === 0 ? qsTr("FXAA：最快，整体略柔")

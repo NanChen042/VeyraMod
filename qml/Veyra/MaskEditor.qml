@@ -11,7 +11,7 @@ ColumnLayout {
     readonly property string drawShape: maskState.drawShape || ""
     Layout.fillWidth: true
     spacing: 8
-    Text {
+    Text { renderType: Theme.textRender; 
         Layout.fillWidth: true
         text: editor.drawShape.length>0
               ? qsTr("在画面上拖出区域，Esc 取消")

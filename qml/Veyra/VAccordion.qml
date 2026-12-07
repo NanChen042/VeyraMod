@@ -88,15 +88,16 @@ Rectangle {
     property bool compactHeader: false
     property bool bypassed: false
 
-    readonly property int headerHeight: Math.max(compactHeader ? 42 : 48, headerText.implicitHeight + 10)
-    // Space between the header's hairline and the first body row: a body that
-    // starts with buttons or text (NR 层's 复制此层 row) sat on the line itself
-    // (field report 2026-10-05).
+    readonly property int headerHeight: compactHeader ? 44 : 48
     readonly property int bodyTopGap: 8
     implicitHeight: headerHeight + (open ? body.implicitHeight + bodyTopGap + body.Layout.bottomMargin : 0)
     radius: Theme.rCard
-    color: Theme.card2
-    border.width: (Theme.light || open) ? 1 : 0
+    // Nested sub-cards (compactHeader, e.g. NR 层 1) use a subtle flat tint without
+    // drawing a second border box inside their parent card.
+    color: compactHeader
+         ? (Theme.light ? "#F5F6F9" : Theme.tint(0.05))
+         : Theme.card2
+    border.width: compactHeader ? 0 : (Theme.light ? 1 : (open ? 1 : 0))
     border.color: open ? Theme.stroke2 : Theme.stroke
     Behavior on border.color { ColorAnimation { duration: Theme.d(250) } }
     Behavior on implicitHeight {
@@ -119,9 +120,9 @@ Rectangle {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
-                spacing: acc.compactHeader ? 8 : 9
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                spacing: 10
 
                 RowLayout {
                     id: leadingTools
@@ -129,22 +130,21 @@ Rectangle {
                     visible: children.length > 0
                 }
 
-                // Minimal studio status indicator bar (replaces noisy rainbow icon boxes).
-                Rectangle {
-                    visible: !leadingTools.visible
-                    implicitWidth: 3
-                    implicitHeight: acc.compactHeader ? 16 : 20
-                    radius: 2
-                    color: (acc.enabledSwitch && acc.on && !acc.bypassed) ? Theme.accent : Theme.tint(0.16)
-                    Behavior on color { ColorAnimation { duration: Theme.d(180) } }
+                // Clean monochrome Phosphor vector glyph (no colored box, no stray pipe bar).
+                VIcon {
+                    visible: !leadingTools.visible && acc.glyph.length > 0
+                    name: acc.glyph
+                    size: 16
+                    color: (acc.enabledSwitch && acc.on && !acc.bypassed) ? Theme.accent : Theme.t2
                 }
 
                 ColumnLayout {
                     id: headerText
                     Layout.minimumWidth: 0
                     Layout.fillWidth: true
-                    spacing: 2
+                    spacing: 1
                     Text {
+                        id: accTitleText
                         Layout.fillWidth: true
                         text: acc.title
                         color: acc.bypassed ? Theme.t2 : Theme.t1
@@ -153,18 +153,19 @@ Rectangle {
                         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
                         renderType: Theme.textRender
                         Layout.minimumWidth: 0
-                        wrapMode: Text.Wrap
+                        elide: Text.ElideRight
                     }
                     Text {
+                        id: accSummaryText
                         Layout.fillWidth: true
                         visible: acc.summary.length > 0
                         text: acc.summary
                         color: Theme.t3
                         font.family: Theme.fontUi
-                        font.pixelSize: Theme.fsSmall
+                        font.pixelSize: 11
                         renderType: Theme.textRender
                         Layout.minimumWidth: 0
-                        wrapMode: Text.Wrap
+                        elide: Text.ElideRight
                     }
                 }
 
@@ -184,16 +185,18 @@ Rectangle {
                 }
 
                 // .chev rotates 90 degrees when the card is open.
-                VIcon {
+            VIcon {
                     name: "right"
+                    size: 13
                     color: Theme.t3
                     rotation: acc.open ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.spring } }
+                    Behavior on rotation { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
                 }
             }
 
-            // Keyboard and screen readers: Tab reaches the header, Space/Enter
-            // open or close the card; Narrator reads the title and open state.
+            ToolTip.visible: accHeaderHover.hovered && (accTitleText.truncated || accSummaryText.truncated)
+            ToolTip.delay: 400
+            ToolTip.text: acc.title + (acc.summary.length > 0 ? " · " + acc.summary : "")
             function toggle() { acc.open = !acc.open; acc.headerClicked() }
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
@@ -203,7 +206,7 @@ Rectangle {
             Keys.onShortcutOverride: event => event.accepted = K.isActivateKey(event)
             Keys.onPressed: event => K.activate(event, () => header.toggle())
             VFocusRing { anchors.margins: 1; radius: 9 }
-            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: accHeaderHover; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: point => {
                 for (const tools of [leadingTools, headerTools]) {
                     const p = tools.mapFromItem(parent, point.position.x, point.position.y)

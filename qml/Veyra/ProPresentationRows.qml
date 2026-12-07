@@ -63,7 +63,7 @@ ColumnLayout {
                 text: veyra.outputCustomFps.toFixed(3)
                 onEdited: text => { const v = Number(text); if (isFinite(v)) veyra.outputCustomFps = v }
             }
-            Text { text: "FPS"; color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 11 }
+            Text { renderType: Theme.textRender;  text: "FPS"; color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 11 }
         }
     }
 }

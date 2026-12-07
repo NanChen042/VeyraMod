@@ -1821,32 +1821,49 @@ VPage {
                 }
             }
 
-            // .chainbar: collapsible compact pipeline strip (collapsed by default to keep effect cards above the fold).
-            Rectangle {
+            // .chainbar: flat borderless pipeline sub-strip under the tab bar (no extra floating box).
+            Item {
                 id: chainCard
                 property bool expanded: false
                 Layout.fillWidth: true
-                Layout.leftMargin: 10
-                Layout.rightMargin: 10
-                implicitHeight: chainCol.implicitHeight + 16
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
+                implicitHeight: chainCol.implicitHeight + 12
                 objectName: "pro-processing-order"
                 visible: root.tab === "quality" && insp.height >= 240
-                radius: Theme.rCtl
-                color: Theme.card2
-                border.width: 0
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: Theme.stroke
+                }
                 ColumnLayout {
                     id: chainCol
-                    anchors.fill: parent
-                    anchors.margins: 8
-                    spacing: chainCard.expanded ? 7 : 0
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.topMargin: 4
+                    spacing: chainCard.expanded ? 6 : 0
                     Item {
                         Layout.fillWidth: true
-                        implicitHeight: Math.max(20, chainHdrRow.implicitHeight)
+                        implicitHeight: 24
                         RowLayout {
                             id: chainHdrRow
                             anchors.fill: parent
                             spacing: 6
-                            VEyebrow { text: qsTr("实时画质管线"); Layout.fillWidth: true; Layout.minimumWidth: 0; wrapMode: Text.Wrap }
+                            VIcon { name: "nodes"; size: 13; color: Theme.t3 }
+                            Text {
+                                renderType: Theme.textRender
+                                text: qsTr("实时画质管线")
+                                color: Theme.t2
+                                font.family: Theme.fontUi
+                                font.pixelSize: Theme.fsSmall
+                                font.weight: Font.Medium
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                elide: Text.ElideRight
+                            }
                             Text { renderType: Theme.textRender;
                                 readonly property bool hasBudget: veyra.chainTotalMsKnown === true && veyra.stageBudgetMs > 0
                                 readonly property real headroom: hasBudget ? (veyra.stageBudgetMs - veyra.chainTotalMs) : 0
@@ -1956,17 +1973,16 @@ VPage {
 
                 ColumnLayout {
                     id: body
-                    // CSS thin scrollbars consume 10px on the reference host;
-                    // reserve their gutter instead of drawing over the colour card.
-                    width: parent.width - 20 - ((root.tab === "quality" || (root.tab === "color" && inspectorScroll.size < 1)) ? inspectorScroll.implicitWidth : 0)
+                    // Symmetrical 10px padding; reserve slim scrollbar gutter only when overflowing.
+                    width: parent.width - 20 - (inspectorScroll.size < 1 ? 6 : 0)
                     x: 10
-                    spacing: 6
+                    spacing: 8
 
                     // --- 画质 -------------------------------------------------
                     ColumnLayout {
                         id: qualityCol
                         Layout.fillWidth: true
-                        spacing: 6
+                        spacing: 8
                         visible: root.tab === "quality"
 
                         // The design builds the inspector from accordion cards, not
@@ -1975,7 +1991,7 @@ VPage {
                         VAccordion {
                             objectName: "list-video-denoise"
                             Layout.fillWidth: true
-                            glyph: "sparkles"
+                            glyph: "denoise"
                             hue: "#62CDB7"
                             title: qsTr("视频降噪")
                             summary: veyra.videoDenoiseEnabled ? qsTr("已开启") : qsTr("已关闭")
@@ -1995,7 +2011,7 @@ VPage {
                         VAccordion {
                             objectName: "list-anti-alias"
                             Layout.fillWidth: true
-                            glyph: "type"
+                            glyph: "aa"
                             hue: "#7FD4FF"
                             title: qsTr("抗锯齿")
                             summary: veyra.antiAliasEnabled ? veyra.antiAliasParams.summary : qsTr("已关闭")
@@ -2013,7 +2029,7 @@ VPage {
                             id: srCard
                             objectName: "list-sr"
                             Layout.fillWidth: true
-                            glyph: "sparkles"
+                            glyph: "upscale"
                             hue: "#4F7BFF"
                             title: qsTr("AI 超分辨率")
                             switchAvailable: Support.available(veyra, "sr")

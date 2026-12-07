@@ -59,14 +59,14 @@ Rectangle {
     Row {
         anchors.centerIn: parent
         spacing: 6
-        Text {
+        Text { renderType: Theme.textRender; 
             text: addLayer.label
             color: addHover.hovered && !addLayer.full ? Theme.accent : Theme.t2
             font.family: Theme.fontUi
             font.pixelSize: Theme.fsBody
             font.weight: Font.Medium
         }
-        Text {
+        Text { renderType: Theme.textRender; 
             anchors.baseline: parent.children[0].baseline
             text: addLayer.note
             color: Theme.t3

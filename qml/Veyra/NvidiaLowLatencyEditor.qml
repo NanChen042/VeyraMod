@@ -39,7 +39,7 @@ ColumnLayout {
             onPicked: id => root.backend.latencyProfile=Number(id)
         }
     }
-    Text {
+    Text { renderType: Theme.textRender; 
         Layout.fillWidth: true
         text: root.backend.running ? root.backend.presentationStatus : qsTr("打开视频后生效")
         color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 11

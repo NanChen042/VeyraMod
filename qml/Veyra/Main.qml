@@ -98,42 +98,18 @@ Window {
 
     function fitToFilm(aspect) {
         if (aspect > 0.2 && aspect < 5.0) filmAspect = aspect
-        // The page, not `cinema`: onPageChanged calls this before that binding updates.
-        if (page !== "min" || screenSized) return
-        // Narrow the window for a film too tall for the screen, keeping its centre.
-        let w = widthBeforeNarrow > 0 ? widthBeforeNarrow : width
-        if (Math.round(w / filmAspect) > maxPictureHeight)
-            w = Math.max(minimumWidth, Math.round(maxPictureHeight * filmAspect))
-        if (Math.abs(w - width) >= 1) {
-            if (widthBeforeNarrow <= 0) widthBeforeNarrow = width
-            x += Math.round((width - w) / 2)
-            width = w
-        }
-        if (widthBeforeNarrow > 0 && w >= widthBeforeNarrow) widthBeforeNarrow = 0
-        height = Math.round(pictureHeight)
-        keepPillOnScreen()
+        // Keep application window size consistent across all page tabs (home/min/pro/set).
     }
     function keepPillOnScreen() {
         const a = root.screenArea
         const bottom = a.y + a.height
-        if (y + pictureHeight + 8 > bottom) y = Math.max(a.y, bottom - pictureHeight - 8)
-    }
-    // .vy.cine transition: height .7s var(--spring-soft)
-    Behavior on height {
-        enabled: root.cinema && !root.screenSized
-        NumberAnimation { duration: Theme.d(700); easing.bezierCurve: Theme.springSoft }
+        if (y + height + 8 > bottom) y = Math.max(a.y, bottom - height - 8)
     }
     onWidthChanged: {
-        if (cinema && !screenSized) height = Math.round(pictureHeight)
         videoHost.syncRect()
     }
-    // The window height animates towards the film's aspect, so the picture area has
-    // to follow every step of that animation. Without this the host kept its
-    // previous height and the picture sat inside black bars - exactly what cinema
-    // mode exists to avoid.
     onHeightChanged: videoHost.syncRect()
     onMaximizedChanged: {
-        if (visibility === Window.Windowed && cinema && !fullTarget && !fullRestorePending) height = Math.round(pictureHeight)
         videoHost.syncRect()
     }
     onPageChanged: {
@@ -157,19 +133,7 @@ Window {
         // this change yet, and a stale value shrank the page after min instead.
         // Leaving 极简 gives the window back the height it had before (core.js
         // clears the cinema height on any other page).
-        const wasCinema = lastPage === "min"
         lastPage = page
-        if (!screenSized && wasCinema && page !== "min" && widthBeforeNarrow > 0) {
-            // A tall film narrowed the window; the other pages get their width back.
-            x -= Math.round((widthBeforeNarrow - width) / 2)
-            width = widthBeforeNarrow
-            widthBeforeNarrow = 0
-        }
-        if (!screenSized && page !== "min" && width < 720) { x -= Math.round((720 - width) / 2); width = 720 }
-        if (screenSized) { /* the screen is the window */ }
-        else if (page === "min") { if (!wasCinema) heightBeforeCinema = height; fitToFilm(filmAspect) }
-        else if (wasCinema && heightBeforeCinema >= 400) height = heightBeforeCinema
-        else if (height < 600) height = 800
         if (page === "min") { cineControls = true; cineHide.restart() }
         // core.js app.go: the old page sinks (.22s) and the new one shows 150 ms
         // later with its [data-in] items rising. Reduced motion shows it at once.
@@ -341,8 +305,8 @@ Window {
             return { x: 0, y: 0, width: videoAreaWidth, height: height }
         switch (page) {
         case "min":
-            // .min .stage: full width, height = the picture height.
-            return { x: 0, y: 0, width: videoAreaWidth, height: Math.round(pictureHeight) }
+            // Keep window geometry stable across tabs; stage fills the window cleanly.
+            return { x: 0, y: 0, width: videoAreaWidth, height: height }
         case "pro":
             // Share the page's responsive header, transport and status dimensions.
             // A second fixed-height formula let the HWND cover the playback bar.

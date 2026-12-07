@@ -67,7 +67,7 @@ Item {
         }
     }
     readonly property bool splitMs: orb.size < 54 && orb.value.endsWith("ms") && orb.value.length >= 5
-    Text {
+    Text { renderType: Theme.textRender; 
         visible: !orb.splitMs
         anchors.centerIn: ringBox
         width: Math.max(16, orb.size - 16)
@@ -84,7 +84,7 @@ Item {
         anchors.centerIn: ringBox
         width: Math.max(16, orb.size - 14)
         spacing: -2
-        Text {
+        Text { renderType: Theme.textRender; 
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: orb.splitMs ? orb.value.slice(0, -2) : ""
@@ -94,7 +94,7 @@ Item {
             font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
             fontSizeMode: Text.HorizontalFit; minimumPixelSize: 7
         }
-        Text {
+        Text { renderType: Theme.textRender; 
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: "ms"
@@ -103,7 +103,7 @@ Item {
             font.pixelSize: 8
         }
     }
-    Text {
+    Text { renderType: Theme.textRender; 
         id: labelText
         visible: orb.showLabel
         anchors.top: ringBox.bottom; anchors.topMargin: 4
