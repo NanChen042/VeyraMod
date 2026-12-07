@@ -1,7 +1,7 @@
 > [!NOTE]
 > **GPL-3.0 Derivative Notice / 衍生版声明**
 >
-> **VeyraMod** is an independent, modified derivative work based on [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (`v2.2.4`), modified on **2026-12-07**.
+> **VeyraMod** is an independent, modified derivative work based on [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (`v2.2.4`) and [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) (GameSub 4-database offline fingerprint engine & GTA 6 Localization HUD), modified on **2026-12-07**.
 > It is **not** affiliated with or endorsed by the upstream Veyra author.
 > This project is distributed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) with **NO WARRANTY**.
 >
@@ -9,7 +9,8 @@
 > - Rebranded to **VeyraMod** (`2.2.4-mod`) with isolated data/cache/startup directories (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
 > - Disabled official automatic updates and removed upstream update trust key/links; configured `VEYRA_REPO_SLUG` in `CMakeLists.txt` to `NanChen042/VeyraMod` so project links and manual update checks point to this fork.
 > - Removed upstream creator/sponsor/community links from UI and documentation.
-> - Fixed QML `ReferenceError: panel is not defined` in `CaptureAutoAdaptPanel.qml` and improved Windows microphone permission hint when capture-card audio fails with `E_FAIL (0x80004005)`.
+> - Integrated **Veyra-LocalizationPlus** GameSub upgrades (C++ native fingerprint matching, 4-database Radio/Music/NPC/Police support, GTA 6 HUD overlays, and in-app GameSub database online updater) while trimming unused streaming (PS5/Xbox/PC), Beauty, and Node-mode UI entries and setting default window size to `1100x700`.
+- Fixed QML `ReferenceError: panel is not defined` in `CaptureAutoAdaptPanel.qml` and improved Windows microphone permission hint when capture-card audio fails with `E_FAIL (0x80004005)`.
 
 <div align="center">
 
@@ -17,11 +18,11 @@
 
 **VeyraMod 2.2.4-mod** · Based on upstream Veyra `2.2.4` · [GitHub Repository](https://github.com/NanChen042/VeyraMod)
 
-### Real-time GPU Video Enhancement for Windows (Custom Fork)
+### Real-time GPU Video Enhancement & GTA 6 Localization HUD for Windows (Custom Fork)
 
-**Super Resolution · Denoising · HDR · Frame Generation · Capture · PS5 / Xbox / PC Streaming**
+**Super Resolution · Denoising · HDR · Frame Generation · Capture · GameSub Offline HUD**
 
-Turn local video, capture cards and game streaming into one real-time GPU enhancement pipeline.
+Turn local video, capture cards and screen capture into one real-time GPU enhancement pipeline with offline radio/lyrics/NPC/police HUD localization.
 
 ---
 

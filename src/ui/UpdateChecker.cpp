@@ -40,6 +40,7 @@ void UpdateChecker::startAutomaticCheck() {
     qInfo().noquote() << "[update-check] automatic update check disabled in VeyraMod build";
     return;
 #else
+    if (currentVersion_.endsWith(QLatin1String("-RadioSub")) || currentVersion_.contains(QLatin1String("-GameSub-"))) return;
     if (automaticScheduled_ || QCoreApplication::arguments().contains(QStringLiteral("--portable-update-probe"))) return;
     if (!endpoint_.isValid() || endpoint_.isEmpty()) return;
     automaticScheduled_ = true;
@@ -54,6 +55,8 @@ void UpdateChecker::setDownloadRoute(veyra::portable::DownloadRoute route) {
     portable_.setDownloadRoute(route);
 }
 void UpdateChecker::check(bool manual) {
+    // A private player must not be replaced by an official update without GameSub.
+    if (currentVersion_.endsWith(QLatin1String("-RadioSub")) || currentVersion_.contains(QLatin1String("-GameSub-"))) return;
     if (checking()) { manual_ = manual_ || manual; return; }
     manual_ = manual;
     const QUrl target = endpoint_ == veyra::portable::releaseApiUrl() ? veyra::portable::releaseApiUrl(route_) : endpoint_;

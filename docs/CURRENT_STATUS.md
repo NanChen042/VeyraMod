@@ -1,10 +1,12 @@
-# 当前项目状态
+﻿# 当前项目状态
 
-更新于 2026-12-05。[Veyra 2.2.4](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4) 正式发布，提供 NVIDIA 和 AMD 安装器、便携版及 Ed25519 签名在线更新索引。[完整更新说明](RELEASE_NOTES_2.2.4.md) · [对应源码](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4-sources)。
+本仓库（**VeyraMod**）基于上游 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (`v2.2.4`) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与警情/歌词/路人 HUD）整合改造而成（更新于 2026-12-07）。语音数据库作为独立资源交付，不写入源码 Git。
 
-[2.2.3 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3) · [完整更新](RELEASE_NOTES_2.2.3.md) · [对应源码](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3-sources)。
+以下为上游历史状态记录。
 
-[2.2.2 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.2) · [完整更新](RELEASE_NOTES_2.2.2.md) · [构建记录](BUILD_2.2.2.md)。
+- 2026-12-06（LocalizationPlus）：以 Veyra 2.2.4 为基底整合 C++ 原生声纹检索引擎、四套数据库（电台/歌曲/路人/警用）、原生风格警情/歌词 HUD 与 GameSub 在线更新。详见 [2.2.4 基底升级记录](GAMESUB_BASE_2.2.4.md)。
+- 2026-12-05（Veyra 上游）：[Veyra 2.2.4](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4) 正式发布。[完整更新说明](RELEASE_NOTES_2.2.4.md)。
+- [2.2.3 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3) · [2.2.2 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.2)。
 
 [2.2.1 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.1) · [构建记录](BUILD_2.2.1.md)。
 

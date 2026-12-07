@@ -1,14 +1,15 @@
 > [!NOTE]
 > **GPL-3.0 衍生版声明**
 >
-> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.4`）修改的独立衍生版本（修改日期：**2026-12-07**），与原作者无官方隶属关系。
+> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.4`）与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与 GTA 6 本地化增强 HUD）修改整合的独立衍生版本（修改日期：**2026-12-07**），与上游作者无官方隶属关系。
 > 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**不提供任何担保**。
 >
 > **相对原版的核心调整：**
 > - 品牌与配置隔离：更名为 **VeyraMod**（`2.2.4-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`）。
 > - 关闭官方自动更新：默认关闭启动自动检查更新并移除官方更新源与公钥，避免更新后被覆盖回原版；已在 `CMakeLists.txt` 中将 `VEYRA_REPO_SLUG` 指向 `NanChen042/VeyraMod`。
 > - 清理上游外链：移除界面与文档中的原作者赞助、社交媒体、交流群等入口。
-> - 问题修复：修复 `CaptureAutoAdaptPanel.qml` 切换多采集卡时 `ReferenceError: panel is not defined` 报错；在采集卡音频因权限失败（`0x80004005`）时补充 Windows 麦克风隐私权限提示（v2.2.4 上游已修复无限重连死循环）。
+> - 整合 **Veyra-LocalizationPlus**（C++ 声纹检索引擎、电台/歌曲/路人/警用四库支持、GTA 6 原生风 HUD 与在线字幕库更新），并精简了 PS5/Xbox/PC 串流、美颜和节点模式入口，默认启动窗口调整为 `1100 × 700`。
+- 问题修复：修复 `CaptureAutoAdaptPanel.qml` 切换多采集卡时 `ReferenceError: panel is not defined` 报错；在采集卡音频因权限失败（`0x80004005`）时补充 Windows 麦克风隐私权限提示（v2.2.4 上游已修复无限重连死循环）。
 
 # VeyraMod
 
@@ -161,5 +162,5 @@ Veyra 原有代码 GPL-3.0；含 Chiaki 串流的组合程序同时适用 AGPL-3
 
 ## 许可与致谢
 
-- 上游原项目：[Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)
+- 上游原项目：[Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) · [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
 - 开源协议：[GNU GPL v3.0](LICENSE)（完整第三方组件许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [licenses/](licenses/)）
