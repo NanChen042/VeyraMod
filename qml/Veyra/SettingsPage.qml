@@ -10,6 +10,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 
 VPage {
     id: root
@@ -50,7 +51,7 @@ VPage {
         { id: "look",   label: qsTr("外观"), icon: "palette" },
         { id: "window", label: qsTr("启动与窗口"), icon: "appwin" },
         { id: "play",   label: qsTr("播放与解码"), icon: "play" },
-        { id: "record", label: qsTr("录制与摄像机"), icon: "video" },
+        { id: "record", label: qsTr("录制与回放"), icon: "video" },
         { id: "sub",    label: qsTr("字幕与翻译"), icon: "type" },
         { id: "gamesub", label: qsTr("游戏字幕增强"), icon: "cc" },
         { id: "audio",  label: qsTr("音频"), icon: "vol" },
@@ -61,7 +62,7 @@ VPage {
         { id: "about", label: qsTr("关于"), icon: "info" }
     ].filter(entry => entry.id !== "xbox" || !!veyra.xbox)
 
-    // --- nav ---------------------------------------------------------------
+    // --- nav (clean flat Linear sidebar) -----------------------------------
     Rectangle {
         id: navCard
         anchors.left: parent.left
@@ -70,11 +71,10 @@ VPage {
         anchors.topMargin: 14 + root.topChromeInset
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 14
-        width: 220
+        width: 196
         radius: Theme.rCard
         color: Theme.card
-        border.width: 1
-        border.color: Theme.stroke
+        border.width: 0
 
         Flickable {
             id: navScroll
@@ -94,29 +94,40 @@ VPage {
             width: navScroll.width - (navScroll.contentHeight > navScroll.height ? 8 : 0)
             spacing: 2
             VH2 { text: qsTr("设置"); Layout.margins: 8 }
-            Item { implicitHeight: 6 }
+            Item { implicitHeight: 4 }
             Repeater {
                 model: root.sections
                 delegate: Rectangle {
                     required property var modelData
+                    readonly property bool active: root.section === modelData.id
                     Layout.fillWidth: true
-                    implicitHeight: 36
-                    radius: 9
-                    color: root.section === modelData.id ? Theme.card3
-                         : navHover.hovered ? Theme.tint(0.05) : "transparent"
-                    Behavior on color { ColorAnimation { duration: Theme.d(200) } }
-                    // .setnav button: icon, 10px, label.
+                    implicitHeight: 34
+                    radius: Theme.rCtl
+                    color: active ? Theme.accentSoft
+                         : navHover.hovered ? Theme.tint(0.04) : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.d(160) } }
+                    // Crisp left accent bar on the active item
+                    Rectangle {
+                        visible: parent.active
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 3
+                        height: 16
+                        radius: 1.5
+                        color: Theme.accent
+                    }
                     RowLayout {
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.leftMargin: 10
+                        anchors.leftMargin: 12
                         anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 10
                         VIcon {
                             name: modelData.icon
                             size: 15
-                            color: modelData.tint !== undefined ? modelData.tint : navLabel.color
+                            color: parent.parent.active ? Theme.accent
+                                 : (modelData.tint !== undefined ? modelData.tint : navLabel.color)
                         }
                         Text {
                             id: navLabel
@@ -124,10 +135,10 @@ VPage {
                             Layout.minimumWidth: 0
                             elide: Text.ElideRight
                             text: modelData.label
-                            color: root.section === modelData.id ? Theme.t1 : Theme.t2
+                            color: parent.parent.active ? Theme.accent : Theme.t2
                             font.family: Theme.fontUi
                             font.pixelSize: 13
-                            font.weight: Font.Medium
+                            font.weight: parent.parent.active ? Font.DemiBold : Font.Medium
                         }
                     }
                     ToolTip.visible: navHover.hovered && navLabel.truncated
@@ -144,7 +155,7 @@ VPage {
     Rectangle {
         id: bodyCard
         anchors.left: parent.left
-        anchors.leftMargin: 14 + 220 + 10
+        anchors.leftMargin: 14 + 196 + 10
         anchors.right: parent.right
         anchors.rightMargin: 14
         anchors.top: parent.top
@@ -153,8 +164,7 @@ VPage {
         anchors.bottomMargin: 14
         radius: Theme.rCard
         color: Theme.card
-        border.width: 1
-        border.color: Theme.stroke
+        border.width: 0
         clip: true
 
         Flickable {
@@ -198,16 +208,16 @@ VPage {
                         // 经典 (default), 浅色 (light paper), or 日落 (dusk twilight).
                         VRow {
                             label: qsTr("界面配色")
-                            hint: qsTr("经典：黑灰暗房配色（默认）；浅色：低眩光纸白配色；日落：深靛紫与日落渐变")
+                            hint: qsTr("日落：深靛紫与日落渐变（默认）；浅色：低眩光纸白工作台；深色：极简暗房")
                             VSeg {
                                 objectName: "set-palette"
                                 options: [
-                                    { id: "classic", label: qsTr("经典") },
+                                    { id: "dusk", label: qsTr("日落") },
                                     { id: "light", label: qsTr("浅色") },
-                                    { id: "dusk", label: qsTr("日落") }
+                                    { id: "classic", label: qsTr("深色") }
                                 ]
-                                current: (veyra.preferences.palette === "light" || veyra.preferences.palette === "dusk")
-                                         ? veyra.preferences.palette : "classic"
+                                current: (veyra.preferences.palette === "light" || veyra.preferences.palette === "classic")
+                                         ? veyra.preferences.palette : "dusk"
                                 onPicked: id => veyra.setPreference("palette", id)
                             }
                         }
@@ -239,88 +249,52 @@ VPage {
                         }
                         VRow {
                             label: qsTr("页面切换栏")
-                            hint: qsTr("平时隐藏；鼠标碰到窗口顶部时弹下来")
+                            hint: qsTr("默认常驻显示在窗口顶部；设为自动隐藏后鼠标移到顶部边缘呼出")
                             VSeg {
                                 objectName: "set-dock"
-                                options: [{ id: "auto", label: qsTr("自动隐藏") }, { id: "always", label: qsTr("始终显示") }]
-                                current: veyra.preferences.dockPinned === true ? "always" : "auto"
+                                options: [{ id: "always", label: qsTr("始终显示") }, { id: "auto", label: qsTr("自动隐藏") }]
+                                current: veyra.preferences.dockPinned === false ? "auto" : "always"
                                 onPicked: id => veyra.setPreference("dockPinned", id === "always")
                             }
                         }
                         VRow {
-                            label: qsTr("强调色")
-                            hint: qsTr("开关、进度、选中状态")
-                            // .swatch: two colour dots, the chosen one ringed and 1.12x.
+                            label: qsTr("主题强调色")
+                            hint: qsTr("当前：%1 · 全局按钮、开关、进度条与高亮状态实时跟随").arg(Theme.activeAccentSpec.label)
                             Row {
                                 objectName: "set-accent"
                                 spacing: 10
                                 Repeater {
-                                    model: [{ id: "orange", c: "#FF8A3D", lightC: "#E56717", tip: qsTr("橙色"), lightTip: qsTr("琥珀橙"), duskTip: qsTr("日落渐变") },
-                                            { id: "white", c: "#F3F3F5", lightC: "#1A1E28", tip: qsTr("白色光晕"), lightTip: qsTr("石墨黑"), duskTip: qsTr("白色光晕") }]
-                                    delegate: Rectangle {
-                                        id: swatch
+                                    model: Theme.accentSwatches
+                                    delegate: Item {
+                                        id: swatchWrap
                                         required property var modelData
                                         readonly property bool on: (veyra.preferences.accent || "orange") === modelData.id
+                                        readonly property color dotColor: Theme.light ? modelData.lightHex : Theme.dusk ? modelData.duskHex : modelData.darkHex
                                         objectName: "set-accent-" + modelData.id
-                                        width: 24; height: 24; radius: 12
-                                        color: Theme.dusk ? "#FFF6FB" : Theme.light ? modelData.lightC : modelData.c
-                                        gradient: Theme.dusk && modelData.id === "orange" ? sunset : undefined
-                                        Gradient {
-                                            id: sunset
-                                            orientation: Gradient.Horizontal
-                                            GradientStop { position: 0.0; color: Theme.accentFrom }
-                                            GradientStop { position: 1.0; color: Theme.accentTo }
+                                        width: 28; height: 28
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: 14
+                                            color: "transparent"
+                                            border.width: swatchWrap.on ? 2 : 0
+                                            border.color: swatchWrap.dotColor
+                                            opacity: swatchWrap.on ? 0.45 : 0
                                         }
-                                        border.width: 2
-                                        border.color: on ? (Theme.light ? Theme.accent : "#FFFFFF") : (Theme.light ? Theme.stroke2 : "transparent")
-                                        scale: on ? 1.12 : 1
-                                        Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: 20; height: 20; radius: 10
+                                            color: swatchWrap.dotColor
+                                            border.width: 1
+                                            border.color: Theme.light ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22)
+                                            scale: swatchWrap.on ? 1.06 : swHover.hovered ? 1.08 : 1.0
+                                            Behavior on scale { NumberAnimation { duration: Theme.d(260); easing.bezierCurve: Theme.spring } }
+                                        }
                                         HoverHandler { id: swHover; cursorShape: Qt.PointingHandCursor }
                                         TapHandler { onTapped: veyra.setPreference("accent", modelData.id) }
                                         ToolTip.visible: swHover.hovered
-                                        ToolTip.text: Theme.dusk ? modelData.duskTip : Theme.light ? modelData.lightTip : modelData.tip
+                                        ToolTip.text: modelData.label
                                     }
                                 }
-                            }
-                        }
-                        VRow {
-                            label: qsTr("减少动画")
-                            hint: qsTr("关闭弹性与转场")
-                            VSwitch {
-                                checked: veyra.reducedMotion
-                                onToggled: checked => veyra.reducedMotion = checked
-                            }
-                        }
-                        VRow {
-                            label: qsTr("滑块键盘微调")
-                            hint: qsTr("点一下滑块后用 ← → 调整，每次的幅度；Esc 或单击画面交还方向键给快进快退")
-                            VSeg {
-                                objectName: "set-slider-step"
-                                options: [{ id: "1", label: "1" }, { id: "0.1", label: "0.1" }, { id: "0.01", label: "0.01" }]
-                                current: String(veyra.preferences.sliderKeyStep !== undefined ? veyra.preferences.sliderKeyStep : 0.1)
-                                onPicked: id => veyra.setPreference("sliderKeyStep", Number(id))
-                            }
-                        }
-                        VRow {
-                            label: qsTr("背景渐变强度")
-                            hint: Theme.dusk ? qsTr("日落天空的渐变强度，带抖动防色带")
-                                : Theme.light ? qsTr("浅色纸白底上的柔和光影与抖动（防色带）")
-                                : qsTr("深黑底上的极轻渐变与抖动（防色带）")
-                            VSeg {
-                                objectName: "set-backdrop"
-                                options: [{ id: "0", label: qsTr("无") }, { id: "1", label: qsTr("轻") }, { id: "2", label: qsTr("中") }]
-                                current: String(veyra.preferences.backdrop !== undefined ? veyra.preferences.backdrop : 1)
-                                onPicked: id => veyra.setPreference("backdrop", Number(id))
-                            }
-                        }
-                        VRow {
-                            label: qsTr("界面缩放")
-                            hint: (veyra.preferences.uiScale || 0) !== veyra.uiScaleActive ? qsTr("重启后生效") : qsTr("自动 = 跟随 Windows 显示缩放")
-                            VSeg {
-                                objectName: "set-scale"
-                                options: [{ id: "0", label: qsTr("自动") }, { id: "100", label: "100%" }, { id: "125", label: "125%" }, { id: "150", label: "150%" }]
-                                current: String(veyra.preferences.uiScale || 0)
-                                onPicked: id => veyra.setPreference("uiScale", Number(id))
                             }
                         }
                         VRow {
@@ -346,6 +320,50 @@ VPage {
                                 ]
                                 value: (options.find(o => o.id === (veyra.preferences.language || "auto")) || options[0]).label
                                 onPicked: id => veyra.setPreference("language", id)
+                            }
+                        }
+                    }
+                    VCollapsibleSection {
+                        title: qsTr("更多外观细节")
+                        subtitle: qsTr("背景渐变强度、界面缩放、减少动画与滑块微调")
+                        VRow {
+                            label: qsTr("背景渐变强度")
+                            hint: Theme.dusk ? qsTr("日落天空的渐变强度，带抖动防色带")
+                                : Theme.light ? qsTr("浅色纸白底上的柔和光影与抖动（防色带）")
+                                : qsTr("深黑底上的极轻渐变与抖动（防色带）")
+                            VSeg {
+                                objectName: "set-backdrop"
+                                options: [{ id: "0", label: qsTr("无") }, { id: "1", label: qsTr("轻") }, { id: "2", label: qsTr("中") }]
+                                current: String(veyra.preferences.backdrop !== undefined ? veyra.preferences.backdrop : 2)
+                                onPicked: id => veyra.setPreference("backdrop", Number(id))
+                            }
+                        }
+                        VRow {
+                            label: qsTr("界面缩放")
+                            hint: (veyra.preferences.uiScale || 0) !== veyra.uiScaleActive ? qsTr("重启后生效") : qsTr("自动 = 跟随 Windows 显示缩放")
+                            VSeg {
+                                objectName: "set-scale"
+                                options: [{ id: "0", label: qsTr("自动") }, { id: "100", label: "100%" }, { id: "125", label: "125%" }, { id: "150", label: "150%" }]
+                                current: String(veyra.preferences.uiScale || 0)
+                                onPicked: id => veyra.setPreference("uiScale", Number(id))
+                            }
+                        }
+                        VRow {
+                            label: qsTr("减少动画")
+                            hint: qsTr("关闭弹性与转场")
+                            VSwitch {
+                                checked: veyra.reducedMotion
+                                onToggled: checked => veyra.reducedMotion = checked
+                            }
+                        }
+                        VRow {
+                            label: qsTr("滑块键盘微调")
+                            hint: qsTr("点一下滑块后用 ← → 调整，每次的幅度；Esc 或单击画面交还方向键给快进快退")
+                            VSeg {
+                                objectName: "set-slider-step"
+                                options: [{ id: "1", label: "1" }, { id: "0.1", label: "0.1" }, { id: "0.01", label: "0.01" }]
+                                current: String(veyra.preferences.sliderKeyStep !== undefined ? veyra.preferences.sliderKeyStep : 0.1)
+                                onPicked: id => veyra.setPreference("sliderKeyStep", Number(id))
                             }
                         }
                     }
@@ -605,9 +623,9 @@ VPage {
                     Layout.fillWidth: true
                     spacing: 12
                     visible: root.section === "record"
-                    VH1 { text: qsTr("录制、回放与虚拟摄像机") }
+                    VH1 { text: qsTr("录制与回放") }
                     Text {
-                        text: qsTr("实时录制增强后的画面与声音、随时保存精彩片段回放，或输出虚拟摄像机给 OBS 等直播软件。")
+                        text: qsTr("实时录制增强后的画面与声音，或随时保存最近一段精彩回放。")
                         color: Theme.t2
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
@@ -783,6 +801,7 @@ VPage {
                     }
                     VGroup {
                         objectName: "set-virtual-camera-group"
+                        visible: false // Virtual camera removed in VeyraMod
                         VRow {
                             label: qsTr("直播软件兼容组件")
                             hint: {
@@ -1755,7 +1774,7 @@ VPage {
                                 { id: "rotateVideo", a: qsTr("画面顺时针旋转 90°") },
                                 { id: "screenshot", a: qsTr("截图") },
                                 { id: "record", a: qsTr("开始 / 停止录制") },
-                                { id: "replay", a: qsTr("保存即时回放"), note: qsTr("需先在「设置 → 录制与摄像机」开启即时回放") },
+                                { id: "replay", a: qsTr("保存即时回放"), note: qsTr("需先在「设置 → 录制与回放」开启即时回放") },
                                 { id: "toggleGameSub", a: qsTr("游戏字幕增强总开关") },
                                 { id: "toggleNpcMode", a: qsTr("切换路人字幕匹配模式") },
                                 { id: "fullscreenStats", a: qsTr("显示 / 隐藏全屏帧率") },
@@ -1763,7 +1782,6 @@ VPage {
                                 { id: "toggleMode", a: qsTr("切换极简 / 专业") },
                                 { id: "openFile", a: qsTr("打开本地文件") },
                                 { id: "openUrl", a: qsTr("打开网络地址") },
-                                { id: "exportPage", a: qsTr("进入导出页") },
                                 { id: "subtitleToggle", a: qsTr("字幕开关") },
                                 { id: "toggleGameSub", a: qsTr("电台/播客字幕") },
                                 { id: "subtitleCyclePrimary", a: qsTr("切换主字幕轨") },
@@ -1925,9 +1943,13 @@ VPage {
                     RowLayout {
                         spacing: 18
                         Image {
+                            width: 72
+                            height: 52
                             source: Theme.logoImage
-                            sourceSize.width: 88
+                            sourceSize.width: Math.ceil(72 * Math.max(2, Screen.devicePixelRatio || 1))
                             fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            mipmap: true
                         }
                         ColumnLayout {
                             spacing: 4

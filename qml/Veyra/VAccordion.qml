@@ -72,7 +72,7 @@ Rectangle {
         anchors.fill: parent
         z: 10
         radius: acc.radius
-        color: Qt.rgba(1, 138 / 255, 61 / 255, 0.08 * acc.flashLevel)
+        color: Theme.accentSoft
         border.width: 2
         border.color: Theme.accent
         opacity: acc.flashLevel
@@ -94,10 +94,10 @@ Rectangle {
     // (field report 2026-10-05).
     readonly property int bodyTopGap: 8
     implicitHeight: headerHeight + (open ? body.implicitHeight + bodyTopGap + body.Layout.bottomMargin : 0)
-    radius: 12
+    radius: Theme.rCard
     color: Theme.card2
-    border.width: 1
-    border.color: open ? Theme.stroke2 : Theme.stroke
+    border.width: open ? 1 : 0
+    border.color: Theme.stroke2
     Behavior on border.color { ColorAnimation { duration: Theme.d(250) } }
     Behavior on implicitHeight {
         enabled: !acc.instantExpansion
@@ -129,19 +129,14 @@ Rectangle {
                     visible: children.length > 0
                 }
 
-                // .sico: a 26px plate tinted by the effect's own hue.
+                // Minimal studio status indicator bar (replaces noisy rainbow icon boxes).
                 Rectangle {
                     visible: !leadingTools.visible
-                    implicitWidth: 26
-                    implicitHeight: 26
-                    radius: 8
-                    color: Qt.rgba(acc.hue.r, acc.hue.g, acc.hue.b, 0.16)
-                    VIcon {
-                        anchors.centerIn: parent
-                        name: acc.glyph
-                        size: 14
-                        color: acc.hue
-                    }
+                    implicitWidth: 3
+                    implicitHeight: acc.compactHeader ? 16 : 20
+                    radius: 2
+                    color: (acc.enabledSwitch && acc.on && !acc.bypassed) ? Theme.accent : Theme.tint(0.16)
+                    Behavior on color { ColorAnimation { duration: Theme.d(180) } }
                 }
 
                 ColumnLayout {
@@ -152,8 +147,7 @@ Rectangle {
                     Text {
                         Layout.fillWidth: true
                         text: acc.title
-                        color: acc.bypassed ? Theme.t3 : Theme.t1
-                        font.strikeout: acc.bypassed
+                        color: acc.bypassed ? Theme.t2 : Theme.t1
                         font.family: Theme.fontUi
                         font.pixelSize: 13
                         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold

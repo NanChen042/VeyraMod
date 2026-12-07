@@ -7,9 +7,11 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
+import QtQuick.Window
 
 VPage {
     id: root
+    property real topChromeInset: 0
     signal requestPage(string page)
     signal requestOnboarding()
     signal requestGuide()
@@ -38,6 +40,7 @@ VPage {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
+        anchors.topMargin: root.topChromeInset + (root.compact ? 8 : 16)
         anchors.bottom: guideRow.top
         anchors.bottomMargin: 8
         contentWidth: width
@@ -52,8 +55,8 @@ VPage {
         id: homeContent
         parent: homeScroll.contentItem
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(root.compact ? 8 : 12, Math.round((homeScroll.height - height) / 2))
-        spacing: root.compact ? 8 : 24
+        y: Math.max(root.compact ? 8 : 16, Math.round((homeScroll.height - height) / 2))
+        spacing: root.compact ? 8 : 20
 
         // .home .mark: 128px wide, drop-shadow(0 0 20px rgba(255,255,255,.35)) and the
         // 4.5s "breathe" loop: at 50% the glow is 30px at .55 and the mark scales 1.02.
@@ -65,14 +68,12 @@ VPage {
             id: mark
             visible: !Theme.dusk
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: -40
-            Layout.bottomMargin: -40
-            implicitWidth: logoImg.implicitWidth + 80
-            implicitHeight: logoImg.implicitHeight + 80
+            Layout.topMargin: root.compact ? 6 : 16
+            Layout.bottomMargin: root.compact ? 2 : 6
+            implicitWidth: logoImg.width
+            implicitHeight: logoImg.height
             property real breath: 0
             scale: 1 + 0.02 * breath
-            // Only while the home page shows on GPU UI; in software UI mode keep the
-            // idle home page completely static (0 presents/s) so CPU stays at 0%.
             SequentialAnimation on breath {
                 running: !Theme.reduced && mark.visible && !root.introHold && !(typeof vySoftwareUi !== "undefined" && vySoftwareUi)
                 loops: Animation.Infinite
@@ -83,9 +84,13 @@ VPage {
                 id: logoImg
                 objectName: "home-logo"
                 anchors.centerIn: parent
+                width: root.compact ? 48 : 96
+                height: width * 0.68
                 source: Theme.logoImage
-                sourceSize.width: root.compact ? 42 : 128
+                sourceSize.width: Math.ceil(width * Math.max(2, Screen.devicePixelRatio || 1))
                 fillMode: Image.PreserveAspectFit
+                smooth: true
+                mipmap: true
                 opacity: root.introHold ? 0 : 1
             }
             // A sibling MultiEffect, not layer.effect: Qt recreates a layer's effect item on
@@ -112,6 +117,7 @@ VPage {
             id: duskMark
             visible: Theme.dusk
             Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: root.compact ? 4 : 8
             implicitWidth: wordmark.width
             implicitHeight: wordmark.height
             property real breath: 0
@@ -135,11 +141,14 @@ VPage {
             Image {
                 id: wordmark
                 objectName: "home-wordmark"
-                height: Math.round(root.compact ? Math.min(90, root.height * 0.15)
-                                               : Math.max(130, Math.min(210, root.height * 0.24)))
+                height: Math.round(root.compact ? Math.min(88, root.height * 0.15)
+                                               : Math.max(124, Math.min(186, root.height * 0.25)))
                 width: Math.round(height * 1164 / 969)
                 source: "wordmark-dusk.png"
-                sourceSize: Qt.size(width, height)
+                sourceSize: Qt.size(Math.ceil(width * Math.max(2, Screen.devicePixelRatio || 1)),
+                                    Math.ceil(height * Math.max(2, Screen.devicePixelRatio || 1)))
+                smooth: true
+                mipmap: true
                 opacity: root.introHold ? 0 : 1
             }
         }
@@ -154,7 +163,7 @@ VPage {
                 id: classicTitle
                 objectName: "home-title"
                 Layout.alignment: Qt.AlignHCenter
-                visible: !Theme.dusk                    // the dusk wordmark says it
+                visible: !Theme.dusk
                 opacity: root.introHold ? 0 : 1
                 text: "VeyraMod"
                 color: Theme.t1
@@ -259,8 +268,9 @@ VPage {
                     height: slot.height
                     radius: Theme.rCard
                     color: cardHover.hovered ? Theme.card2 : Theme.card
-                    border.width: 1
-                    border.color: activeFocus ? Theme.accent : cardHover.hovered ? Theme.stroke2 : Theme.stroke
+                    border.width: activeFocus || cardHover.hovered ? 1 : 0
+                    border.color: Theme.accent
+                    Behavior on border.color { ColorAnimation { duration: Theme.d(180) } }
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.name: sourceTitle.text
@@ -307,14 +317,16 @@ VPage {
                         anchors.margins: root.compact ? 8 : 14
                         spacing: 0
                         Rectangle {
-                            // .srccard .ico: 34x34, radius 10, translucent plate.
-                            implicitWidth: 34
-                            implicitHeight: 34
+                            // .srccard .ico: 36x36, radius 10, tinted with the active theme accent.
+                            implicitWidth: 36
+                            implicitHeight: 36
                             radius: 10
-                            color: Theme.tint(0.06)
+                            color: cardHover.hovered ? Theme.accent : Theme.accentSoft
+                            Behavior on color { ColorAnimation { duration: Theme.d(180) } }
                             VIcon {
                                 anchors.centerIn: parent
                                 name: modelData.glyph
+                                color: cardHover.hovered ? Theme.accentInk : Theme.accent
                             }
                         }
                         Item { Layout.fillHeight: true }
@@ -370,6 +382,59 @@ VPage {
             text: qsTr("播放地址…")
             iconName: "cast"
             onClicked: veyra.openNetworkDialog()
+        }
+
+        // Quick accent theme switcher pill on HomePage (Apple / Linear studio polish).
+        Rectangle {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 4
+            implicitWidth: themeBarRow.implicitWidth + 20
+            implicitHeight: 30
+            radius: Theme.rCtl
+            color: Theme.card
+            border.width: 0
+            Row {
+                id: themeBarRow
+                anchors.centerIn: parent
+                spacing: 8
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("主题色")
+                    color: Theme.t3
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsSmall
+                }
+                Repeater {
+                    model: Theme.accentSwatches
+                    delegate: Item {
+                        id: homeSwatch
+                        required property var modelData
+                        readonly property bool active: (veyra.preferences.accent || "orange") === modelData.id
+                        readonly property color dotColor: Theme.light ? modelData.lightHex : Theme.dusk ? modelData.duskHex : modelData.darkHex
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 18; height: 18
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 9
+                            color: "transparent"
+                            border.width: homeSwatch.active ? 1.5 : 0
+                            border.color: homeSwatch.dotColor
+                            opacity: 0.55
+                        }
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 12; height: 12; radius: 6
+                            color: homeSwatch.dotColor
+                            scale: homeSwatch.active ? 1.05 : hsHover.hovered ? 1.15 : 1.0
+                            Behavior on scale { NumberAnimation { duration: Theme.d(200); easing.bezierCurve: Theme.spring } }
+                        }
+                        HoverHandler { id: hsHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: veyra.setPreference("accent", modelData.id) }
+                        ToolTip.visible: hsHover.hovered
+                        ToolTip.text: modelData.label
+                    }
+                }
+            }
         }
 
         // .resume: 692 wide, an accent-tinted gradient plate, shown only when a

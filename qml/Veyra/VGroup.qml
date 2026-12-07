@@ -18,10 +18,9 @@ Rectangle {
     property real motionDy: 0
     transform: Translate { y: group.motionDy }
     Layout.fillWidth: true
-    radius: 12
+    radius: Theme.rCard
     color: Theme.card2
-    border.width: 1
-    border.color: Theme.stroke
+    border.width: 0
     // Rows carry their own vertical padding. A note, button or plain layout at
     // either end of the card does not, and sat on its border (导出 音轨 card,
     // field report 2026-10-05), so those ends get the padding a row would have.

@@ -8,6 +8,7 @@ DialogLayer {
     signal guideRequested()
     id: captureDialog
     property bool onboardingActive: false
+    property bool advancedOpen: false
     instantTransition: onboardingActive
     objectName: "capture-dialog"
     key: "capture"
@@ -90,7 +91,12 @@ DialogLayer {
     }
     Connections {
         target: dialogHost
-        function onDialogChanged() { if (dialogHost.dialog !== "capture") autoAdapt.open = false }
+        function onDialogChanged() {
+            if (dialogHost.dialog !== "capture") {
+                autoAdapt.open = false
+                captureDialog.advancedOpen = false
+            }
+        }
     }
 
     // dialogs.js .cap-prev: compact single-row status bar when idle so device,
@@ -243,19 +249,9 @@ DialogLayer {
             }
         }
         VRow {
-            label: qsTr("自定义分辨率")
-            hint: qsTr("仅接受驱动尺寸范围与步进支持的值；连接时核对实际格式")
-            RowLayout {
-                spacing: 6
-                enabled: !veyra.captureQueryBusy && veyra.captureDeviceId.length > 0
-                DialogTextField { id: customCaptureResolution; objectName: "capture-custom-resolution"; implicitWidth: 140; text: "1920x1080" }
-                VButton { text: qsTr("检查并选择"); onClicked: veyra.captureResolutionId = customCaptureResolution.text }
-            }
-        }
-        VRow {
             id: captureRateRow
             label: qsTr("帧率")
-            hint: qsTr("列出离散帧率及驱动范围内的候选；设备帧率填 0 时沿用此选择，连接时验证实际值")
+            hint: qsTr("常用帧率；连接时自动验证采集卡实际输出")
             VSelect {
                 objectName: "capture-frame-rate"
                 enabled: !veyra.captureQueryBusy && veyra.captureResolutionId.length > 0
@@ -264,21 +260,6 @@ DialogLayer {
                 value: captureDialog.labelOf(veyra.captureFrameRateOptions, veyra.captureFrameRateId, veyra.captureFrameRateOptions.length ? qsTr("请选择帧率") : "—")
                 options: veyra.captureFrameRateOptions
                 onPicked: id => veyra.captureFrameRateId = id
-            }
-        }
-        VRow {
-            // Some cards list every rate from 1 to 120 fps (logs(18)). The frame-rate menu
-            // shows the common rates the card offers; this lists the rest too.
-            objectName: "capture-all-rates-row"
-            visible: veyra.captureHiddenFrameRates > 0
-            label: qsTr("显示全部可用帧率")
-            hint: qsTr("默认只列常用帧率：24、25、30、50、60、100、120、144、165、240（含 59.94 这类非整数帧率）。这张卡另外上报了 %1 个帧率").arg(veyra.captureHiddenFrameRates)
-            VSwitch {
-                objectName: "capture-all-rates"
-                enabled: !veyra.captureQueryBusy
-                opacity: enabled ? 1 : 0.35
-                checked: veyra.preferences.captureShowAllFrameRates === true
-                onToggled: checked => veyra.setPreference("captureShowAllFrameRates", checked)
             }
         }
         VRow {
@@ -298,10 +279,97 @@ DialogLayer {
                 onPicked: id => veyra.capturePixelId = id
             }
         }
+    }
+    DialogSection { text: qsTr("音频与色彩") }
+    DialogGroup {
+        VRow {
+            label: qsTr("音频输入")
+            hint: captureDialog.pcmOnlyInput ? qsTr("在主机上选择线性 PCM 7.1。重新连接采集后生效。")
+                                            : qsTr("录制或监听采集卡声音需选择采集卡音频输入")
+            VSelect {
+                objectName: "capture-audio"
+                implicitWidth: 260
+                value: captureDialog.labelOf(veyra.captureAudioInputs, veyra.captureAudioChoice, qsTr("不采集音频"))
+                options: veyra.captureAudioInputs
+                onPicked: id => veyra.captureAudioChoice = Number(id)
+            }
+        }
+        VRow {
+            label: qsTr("本机音频监听")
+            hint: qsTr("关闭后仍可录制和保存回放；本机不播放采集声音")
+            VSwitch {
+                objectName: "capture-audio-monitor"
+                checked: veyra.preferences.captureAudioMonitor !== false
+                onToggled: v => veyra.setPreference("captureAudioMonitor", v)
+            }
+        }
+        VRow {
+            id: inputColorRow
+            visible: veyra.captureMjpegSelected !== true
+            label: qsTr("输入色彩（SDR / HDR）")
+            hint: qsTr("不确定选「自动」；HDR10 选「HDR · PQ」；普通画面选「SDR · 709」")
+            VSeg {
+                objectName: "capture-color-space"
+                options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: "HDR · PQ" }, { id: "2", label: "HDR · HLG" }, { id: "3", label: "SDR · 709" }]
+                current: String(veyra.captureColorSpace)
+                onPicked: id => veyra.captureColorSpace = Number(id)
+            }
+        }
+        DialogNote {
+            visible: veyra.captureMjpegSelected === true
+            text: qsTr("MJPEG 采集的输入色彩跟随码流，可在下方高级选项中调整色彩范围。")
+        }
+    }
+    VCollapsibleSection {
+        id: advancedSection
+        objectName: "capture-advanced-section"
+        Layout.topMargin: 4
+        title: qsTr("高级选项")
+        subtitle: qsTr("自定义分辨率、帧率覆盖、输入范围、设备缓冲、虚拟扬声器与位流")
+        open: captureDialog.advancedOpen
+        onOpenChanged: captureDialog.advancedOpen = open
+        VRow {
+            label: qsTr("自定义分辨率")
+            hint: qsTr("仅接受驱动尺寸范围与步进支持的值；连接时核对实际格式")
+            RowLayout {
+                spacing: 6
+                enabled: !veyra.captureQueryBusy && veyra.captureDeviceId.length > 0
+                DialogTextField { id: customCaptureResolution; objectName: "capture-custom-resolution"; implicitWidth: 140; text: "1920x1080" }
+                VButton { text: qsTr("检查并选择"); onClicked: veyra.captureResolutionId = customCaptureResolution.text }
+            }
+        }
+        VRow {
+            objectName: "capture-all-rates-row"
+            visible: veyra.captureHiddenFrameRates > 0
+            label: qsTr("显示全部可用帧率")
+            hint: qsTr("这张卡另外上报了 %1 个非常用帧率").arg(veyra.captureHiddenFrameRates)
+            VSwitch {
+                objectName: "capture-all-rates"
+                enabled: !veyra.captureQueryBusy
+                opacity: enabled ? 1 : 0.35
+                checked: veyra.preferences.captureShowAllFrameRates === true
+                onToggled: checked => veyra.setPreference("captureShowAllFrameRates", checked)
+            }
+        }
+        VRow {
+            label: qsTr("设备帧率 FPS")
+            hint: qsTr("0 = 沿用所选格式")
+            DialogTextField {
+                objectName: "capture-fps"
+                implicitWidth: 100
+                text: String(veyra.captureRequestedFps)
+                onEdited: text => veyra.captureRequestedFps = Number(text)
+                onTyped: text => {
+                    const n = Number(text.trim())
+                    if (text.trim().length > 0 && String(n) === text.trim() && (n === 0 || (n >= 1 && n <= 1000)))
+                        veyra.captureRequestedFps = n
+                }
+            }
+        }
         VRow {
             objectName: "capture-legacy-entry"
             label: qsTr("旧版格式选择")
-            hint: qsTr("直接查看完整格式列表，包含被常用帧率筛选隐藏的模式")
+            hint: qsTr("查看完整原始格式列表")
             VButton {
                 objectName: "capture-legacy-open"
                 text: qsTr("打开旧版格式列表")
@@ -313,106 +381,61 @@ DialogLayer {
             objectName: "capture-driver-settings-row"
             visible: veyra.captureDeviceId.length > 0
             label: qsTr("驱动设置")
-            hint: captureDialog.live ? qsTr("先断开采集，再配置驱动")
-                  : veyra.captureBlackmagicDevice
-                    ? (veyra.preferences.blackmagicNativeCapture === true
-                       ? qsTr("请在设备列表选择对应的 HDMI/SDI 输入口；Driver 保留驱动当前输入。支持自动检测的卡建议选择自动，信号未锁定时会明确提示。")
-                       : qsTr("Blackmagic 两个条目可能属于同一张卡。DirectShow 黑屏可尝试下方原生采集开关；手动格式须匹配实际信号。"))
-                    : qsTr("配置驱动公开的输入与视频属性；其他采集应用占用设备时请先关闭")
-            RowLayout {
-                spacing: 6
-                VButton {
-                    objectName: "capture-driver-properties"
-                    text: qsTr("设备属性"); ghost: true
-                    enabled: !veyra.captureQueryBusy && !captureDialog.live && !veyra.liveOpeningText.length
-                    onClicked: veyra.openCaptureDriverSettings(false)
-                }
-                VButton {
-                    objectName: "capture-driver-input"
-                    visible: veyra.captureBlackmagicDevice
-                    text: qsTr("输入选择"); ghost: true
-                    enabled: !veyra.captureQueryBusy && !captureDialog.live && !veyra.liveOpeningText.length
-                    onClicked: veyra.openCaptureDriverSettings(true)
-                }
+            hint: captureDialog.live ? qsTr("先断开采集，再配置驱动") : qsTr("打开系统驱动属性页")
+            VButton {
+                objectName: "capture-driver-properties"
+                text: qsTr("设备属性"); ghost: true
+                enabled: !veyra.captureQueryBusy && !captureDialog.live && !veyra.liveOpeningText.length
+                onClicked: veyra.openCaptureDriverSettings(false)
             }
         }
         VRow {
-            objectName: "capture-blackmagic-native-row"
-            label: qsTr("Blackmagic 原生采集")
-            hint: qsTr("默认关闭。开启使用 DeckLink 原生接口，关闭使用 DirectShow。需安装 Desktop Video 驱动；切换后重新选择设备和格式并连接，不写入驱动永久配置。")
+            label: qsTr("输入范围")
+            hint: qsTr("画面发灰选「有限」，暗部全黑/亮部过曝选「完全」")
+            VSeg {
+                objectName: "capture-color-range"
+                options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: qsTr("有限 · Limited") }, { id: "2", label: qsTr("完全 · Full") }]
+                current: String(veyra.captureColorRange)
+                onPicked: id => veyra.captureColorRange = Number(id)
+            }
+        }
+        VRow {
+            label: qsTr("设备缓冲")
+            hint: qsTr("自动：1080p 及以下 2 帧，更高 3 帧；最小 1 帧延迟最低但可能丢帧")
+            VSeg {
+                objectName: "capture-buffer-mode"
+                options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: qsTr("最小") }, { id: "2", label: qsTr("驱动默认") }]
+                current: String(veyra.captureBufferMode)
+                onPicked: id => veyra.captureBufferMode = Number(id)
+            }
+        }
+        VRow {
+            label: qsTr("转为 SDR 显示")
+            hint: qsTr("收到 HDR 也按 SDR 预览，立即生效")
             VSwitch {
-                objectName: "capture-blackmagic-native"
-                enabled: !veyra.captureQueryBusy && (veyra.captureBlackmagicDevice || veyra.preferences.blackmagicNativeCapture === true)
-                opacity: enabled ? 1 : 0.35
-                checked: veyra.preferences.blackmagicNativeCapture === true
-                onToggled: checked => veyra.setPreference("blackmagicNativeCapture", checked)
+                objectName: "capture-force-sdr"
+                checked: veyra.captureForceSdr
+                onToggled: checked => veyra.captureForceSdr = checked
             }
         }
         VRow {
-            objectName: "capture-magewell-row"
-            label: qsTr("美乐威低延迟模式")
-            hint: !veyra.captureMagewellDevice
-                  ? qsTr("仅美乐威 Pro Capture（PCIe 内置卡）可用；USB Capture 系列不支持")
-                  : (veyra.captureMagewellStatus.length > 0 ? veyra.captureMagewellStatus + " · " : "")
-                    + qsTr("画面未收齐即可开始传输。持续丢帧时按原格式切回普通采集。重新连接后生效。")
+            label: qsTr("画面上下翻转")
+            hint: qsTr("采集画面倒置时开启，立即生效")
             VSwitch {
-                objectName: "capture-magewell"
-                enabled: veyra.captureMagewellDevice
-                opacity: enabled ? 1 : 0.35
-                checked: veyra.captureMagewellDevice && veyra.preferences.magewellLowLatency === true
-                onToggled: checked => veyra.setPreference("magewellLowLatency", checked)
-            }
-        }
-        VRow {
-            label: qsTr("设备帧率 FPS")
-            hint: qsTr("0 = 沿用所选格式；设备返回其他帧率会报错，不在软件中偷偷丢帧")
-            DialogTextField {
-                objectName: "capture-fps"
-                implicitWidth: 100
-                text: String(veyra.captureRequestedFps)
-                onEdited: text => veyra.captureRequestedFps = Number(text)
-                // Take a valid rate as it is typed. Only a canonical number ("59.94", not
-                // "59.") so the field's binding never rewrites what is still being typed.
-                onTyped: text => {
-                    const n = Number(text.trim())
-                    if (text.trim().length > 0 && String(n) === text.trim() && (n === 0 || (n >= 1 && n <= 1000)))
-                        veyra.captureRequestedFps = n
-                }
-            }
-        }
-    }
-    DialogSection { text: qsTr("音频") }
-    DialogGroup {
-        VRow {
-            label: qsTr("音频输入")
-            hint: captureDialog.pcmOnlyInput ? qsTr("在主机上选择线性 PCM 7.1。重新连接采集后生效。")
-                                            : qsTr("录制采集卡声音需选择输入；本机监听可独立关闭")
-            VSelect {
-                objectName: "capture-audio"
-                implicitWidth: 260
-                value: captureDialog.labelOf(veyra.captureAudioInputs, veyra.captureAudioChoice, qsTr("不采集音频"))
-                options: veyra.captureAudioInputs
-                onPicked: id => veyra.captureAudioChoice = Number(id)
+                objectName: "capture-flip-vertical"
+                checked: veyra.captureFlipVertical
+                onToggled: checked => veyra.captureFlipVertical = checked
             }
         }
         VRow {
             visible: veyra.captureAudioLayouts.length > 0
             label: qsTr("PCM 输入声道")
-            hint: qsTr("选择与主机一致的声道布局。重新连接采集后生效。")
+            hint: qsTr("选择与主机一致的声道布局，重连后生效")
             VSeg {
                 objectName: "capture-audio-pcm-layout"
                 options: veyra.captureAudioLayouts
                 current: String(veyra.captureAudioChannels)
                 onPicked: id => veyra.captureAudioChannels = Number(id)
-            }
-        }
-        VRow {
-            label: qsTr("本机音频监听")
-            hint: qsTr("关闭后仍可录制和保存回放；本机不播放采集声音")
-            VSwitch {
-                objectName: "capture-audio-monitor"
-                checked: veyra.preferences.captureAudioMonitor !== false
-                onToggled: v => veyra.setPreference("captureAudioMonitor", v)
             }
         }
         VRow {
@@ -529,63 +552,6 @@ DialogLayer {
             font.pixelSize: Theme.fsBody
             wrapMode: Text.WordWrap
             lineHeight: 1.3
-        }
-    }
-    DialogSection { text: qsTr("格式与画面") }
-    DialogGroup {
-        VRow {
-            id: inputColorRow
-            visible: veyra.captureMjpegSelected !== true
-            label: qsTr("输入色彩（SDR / HDR）")
-            hint: qsTr("不确定就选「自动」。HDR10 选「HDR · PQ」，可使用采集卡驱动提供的 P010、Y210 或 P210。「HDR · HLG」用于广播信号。「SDR · 709」用于普通画面。修改后需重新连接。")
-            VSeg {
-                objectName: "capture-color-space"
-                options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: "HDR · PQ" }, { id: "2", label: "HDR · HLG" }, { id: "3", label: "SDR · 709" }]
-                current: String(veyra.captureColorSpace)
-                onPicked: id => veyra.captureColorSpace = Number(id)
-            }
-        }
-        DialogNote {
-            visible: veyra.captureMjpegSelected === true
-            text: qsTr("MJPEG 采集的输入色彩跟随码流，可在下方单独调整色彩范围。")
-        }
-        VRow {
-            label: qsTr("输入范围")
-            hint: qsTr("Limited = 16–235，Full = 0–255。画面发灰选「有限」，暗部全黑、亮部过曝选「完全」")
-            VSeg {
-                objectName: "capture-color-range"
-                options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: qsTr("有限 · Limited") }, { id: "2", label: qsTr("完全 · Full") }]
-                current: String(veyra.captureColorRange)
-                onPicked: id => veyra.captureColorRange = Number(id)
-            }
-        }
-        VRow {
-            label: qsTr("设备缓冲")
-            hint: qsTr("自动：1080p 及以下 2 帧，更高 3 帧；最小 1 帧延迟最低但可能丢帧")
-            VSeg {
-                objectName: "capture-buffer-mode"
-                options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: qsTr("最小") }, { id: "2", label: qsTr("驱动默认") }]
-                current: String(veyra.captureBufferMode)
-                onPicked: id => veyra.captureBufferMode = Number(id)
-            }
-        }
-        VRow {
-            label: qsTr("转为 SDR 显示")
-            hint: qsTr("收到 HDR 也按 SDR 预览，立即生效")
-            VSwitch {
-                objectName: "capture-force-sdr"
-                checked: veyra.captureForceSdr
-                onToggled: checked => veyra.captureForceSdr = checked
-            }
-        }
-        VRow {
-            label: qsTr("画面上下翻转")
-            hint: qsTr("采集画面倒置时开启，立即生效")
-            VSwitch {
-                objectName: "capture-flip-vertical"
-                checked: veyra.captureFlipVertical
-                onToggled: checked => veyra.captureFlipVertical = checked
-            }
         }
     }
     DialogNote { visible: veyra.captureStatus.length > 0 && !veyra.captureQueryTimedOut; text: veyra.captureStatus }

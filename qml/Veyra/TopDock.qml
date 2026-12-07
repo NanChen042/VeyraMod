@@ -46,7 +46,6 @@ Item {
     readonly property var items: [
         { id: "min",   icon: "tv", tip: qsTr("极简") },
         { id: "pro",   icon: "sliders", tip: qsTr("专业模式") },
-        { id: "exp",   icon: "upload", tip: qsTr("导出") },
         { id: "set",   icon: "settings", tip: qsTr("设置") }
     ]
 
@@ -147,14 +146,18 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: logoHover.hovered ? Theme.dockHover : "transparent"
+                    color: dockRoot.currentPage === "home" ? Theme.accent
+                         : (logoHover.hovered ? Theme.dockHover : "transparent")
                     Behavior on color { ColorAnimation { duration: Theme.d(200) } }
                 }
-                Image {
+                VIcon {
                     anchors.centerIn: parent
-                    source: Theme.logoImage
-                    sourceSize.width: 26
-                    fillMode: Image.PreserveAspectFit
+                    name: "gamepad"
+                    size: 17
+                    strokeWidth: 1.7
+                    color: dockRoot.currentPage === "home" ? Theme.accentInk : Theme.dockFg
+                    opacity: dockRoot.currentPage === "home" || logoHover.hovered ? 1.0 : (Theme.light ? 0.68 : 0.62)
+                    Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
                 }
                 HoverHandler { id: logoHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler {
@@ -176,7 +179,7 @@ Item {
                     width: 32
                     height: 30
                     radius: 999
-                    color: Theme.dockInd
+                    color: Theme.accent
                     x: {
                         let idx = 0
                         for (let i = 0; i < dockRoot.items.length; ++i)
@@ -205,8 +208,8 @@ Item {
                                 anchors.centerIn: parent
                                 name: btn.modelData.icon
                                 strokeWidth: 1.7
-                                color: Theme.dockFg
-                                opacity: dockRoot.currentPage === btn.modelData.id || tip.on ? 1.0 : (Theme.light ? 0.72 : 0.45)
+                                color: dockRoot.currentPage === btn.modelData.id ? Theme.accentInk : Theme.dockFg
+                                opacity: dockRoot.currentPage === btn.modelData.id || tip.on ? 1.0 : (Theme.light ? 0.68 : 0.55)
                                 Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
                             }
                             // M5: .tip 38px below, opacity .15s, scale .85 -> 1 over .3s

@@ -12,27 +12,27 @@ import QtQuick
 
 QtObject {
     // --- palette ------------------------------------------------------------
-    property string paletteName: "classic"
+    // VeyraMod defaults to Dusk twilight ("dusk") with selectable accent themes.
+    property string paletteName: "dusk"
     readonly property bool light: paletteName === "light"
     readonly property bool dusk: paletteName === "dusk"
     readonly property bool classic: !light && !dusk
     readonly property bool dark: !light
 
-    // --- surfaces (app.css .vy) -------------------------------------------
-    readonly property color card: light ? "#FFFFFF" : dusk ? "#161425" : "#131317"
-    readonly property color card2: light ? "#F3F5F9" : dusk ? "#1C192C" : "#19191E"
-    readonly property color card3: light ? "#E5E9F0" : dusk ? "#262238" : "#24242A"
-    readonly property color popover: light ? "#FFFFFF" : dusk ? "#1D1A2D" : "#1B1B20"
-    readonly property color dialog: light ? "#FAFBFD" : dusk ? "#171526" : "#141418"
-    readonly property color stroke: light ? Qt.rgba(0.059, 0.090, 0.165, 0.09)
-                                  : dusk ? Qt.rgba(0.88, 0.84, 1, 0.09) : Qt.rgba(1, 1, 1, 0.07)
-    readonly property color stroke2: light ? Qt.rgba(0.059, 0.090, 0.165, 0.15)
-                                   : dusk ? Qt.rgba(0.88, 0.84, 1, 0.16) : Qt.rgba(1, 1, 1, 0.13)
-    // The app background: a radial gradient in the prototype, approximated here
-    // with the three stops it interpolates between.
-    readonly property color bgOuter: light ? "#E7EBF2" : dusk ? "#100E1D" : "#070709"
-    readonly property color bgMid: light ? "#F1F3F7" : dusk ? "#161328" : "#0C0C10"
-    readonly property color bgInner: light ? "#F9FAFC" : dusk ? "#201B34" : "#17171C"
+    // --- surfaces (GTA VI midnight-indigo elevation + Apple/Linear studio) --
+    readonly property color card: light ? "#FFFFFF" : dusk ? "#171528" : "#131317"
+    readonly property color card2: light ? "#F4F6FA" : dusk ? "#1D1B31" : "#19191E"
+    readonly property color card3: light ? "#E9EEF5" : dusk ? "#26243D" : "#24242A"
+    readonly property color popover: light ? "#FFFFFF" : dusk ? "#22203A" : "#1B1B20"
+    readonly property color dialog: light ? "#FFFFFF" : dusk ? "#18162B" : "#141418"
+    readonly property color stroke: light ? Qt.rgba(0.059, 0.090, 0.165, 0.06)
+                                  : dusk ? Qt.rgba(0.72, 0.70, 0.96, 0.055) : Qt.rgba(1, 1, 1, 0.04)
+    readonly property color stroke2: light ? Qt.rgba(0.059, 0.090, 0.165, 0.12)
+                                   : dusk ? Qt.rgba(0.72, 0.70, 0.96, 0.11) : Qt.rgba(1, 1, 1, 0.09)
+    // The app background: clean soft cool-white canvas in light mode, GTA VI #11111e in dusk.
+    readonly property color bgOuter: light ? "#EEF2F7" : dusk ? "#11111E" : "#070709"
+    readonly property color bgMid: light ? "#F5F7FB" : dusk ? "#151326" : "#0C0C10"
+    readonly property color bgInner: light ? "#FFFFFF" : dusk ? "#1E1B33" : "#17171C"
     readonly property color videoBlack: "#000000"
 
     // Ink-tinted translucent overlay: replaces raw Qt.rgba(1,1,1,a) across controls
@@ -81,39 +81,48 @@ QtObject {
     readonly property color seekThumbBorder: light ? accent : "transparent"
 
     // --- text -------------------------------------------------------------
-    readonly property color t1: light ? "#14171F" : dusk ? "#F7F4FC" : "#F3F3F5"
+    readonly property color t1: light ? "#14171F" : dusk ? "#F6F5FB" : "#F3F3F5"
     readonly property color t2: light ? Qt.rgba(0.078, 0.090, 0.122, 0.68)
-                              : dusk ? Qt.rgba(0.969, 0.957, 0.988, 0.64) : Qt.rgba(0.953, 0.953, 0.961, 0.62)
+                              : dusk ? "#B8B2D8" : Qt.rgba(0.953, 0.953, 0.961, 0.62)
     // Tertiary text (hints, notes, placeholders) at 11-12 px: 0.40/0.38 gave
     // 3.3-3.6:1 on card2 and popovers, under the 4.5:1 body-text minimum;
     // 0.50 reaches 4.6-4.9:1 on card, card2, card3, popover and dialog in dark
     // palettes and stays well below t2.
     readonly property color t3: light ? Qt.rgba(0.078, 0.090, 0.122, 0.46)
-                              : dusk ? Qt.rgba(0.969, 0.957, 0.988, 0.50) : Qt.rgba(0.953, 0.953, 0.961, 0.50)
+                              : dusk ? "#857FA8" : Qt.rgba(0.953, 0.953, 0.961, 0.50)
 
     // --- accent and state -------------------------------------------------
-    // 设置 → 强调色: orange (default; sunset gradient in dusk; deep amber in light) or
-    // "white" (monochrome glow in dark; refined graphite ink in light).
+    // Six curated theme accents calibrated for Dusk (GTA VI pastel), Light Studio, and dark modes.
     property string accentName: "orange"
+    readonly property var accentSwatches: [
+        { id: "orange",  lightHex: "#EA580C", darkHex: "#FF8A3D", duskHex: "#FFB0C8", label: qsTr("Vice 柔粉") },
+        { id: "blue",    lightHex: "#2563EB", darkHex: "#3B82F6", duskHex: "#7CC4FA", label: qsTr("晴空蓝") },
+        { id: "indigo",  lightHex: "#5E6AD2", darkHex: "#818CF8", duskHex: "#B8B2F5", label: qsTr("长春花紫") },
+        { id: "emerald", lightHex: "#059669", darkHex: "#10B981", duskHex: "#5ED4B2", label: qsTr("薄荷青") },
+        { id: "rose",    lightHex: "#E11D48", darkHex: "#FB7185", duskHex: "#FFE099", label: qsTr("落日奶黄") },
+        { id: "white",   lightHex: "#18181B", darkHex: "#F3F3F5", duskHex: "#FFFFFF", label: qsTr("纯白高反差") }
+    ]
+    readonly property var activeAccentSpec: {
+        for (let i = 0; i < accentSwatches.length; ++i)
+            if (accentSwatches[i].id === accentName) return accentSwatches[i]
+        return accentSwatches[0]
+    }
     readonly property bool accentWhite: accentName === "white"
-    readonly property color accent: accentWhite ? (light ? "#1A1E28" : dusk ? "#FFF6FB" : "#F3F3F5")
-                                  : (light ? "#E56717" : dusk ? "#F287A7" : "#FF8A3D")
-    readonly property color accentInk: accentWhite ? (light ? "#FFFFFF" : dusk ? "#1E0B1A" : "#0B0B0E")
-                                     : (light ? "#FFFFFF" : dusk ? "#2A0B1E" : "#1B0E04")
-    readonly property color accentSoft: accentWhite ? (light ? Qt.rgba(0.102, 0.118, 0.157, 0.10) : Qt.rgba(1, 1, 1, 0.1))
-                                      : light ? Qt.rgba(0.898, 0.404, 0.090, 0.12)
-                                      : dusk ? Qt.rgba(0.949, 0.529, 0.655, 0.15) : Qt.rgba(1, 0.541, 0.239, 0.14)
-    readonly property color accentGlow: accentWhite ? (light ? Qt.rgba(0.102, 0.118, 0.157, 0.24) : dusk ? Qt.rgba(0.96, 0.62, 0.82, 0.42) : Qt.rgba(1, 1, 1, 0.35))
-                                      : light ? Qt.rgba(0.898, 0.404, 0.090, 0.30)
-                                      : dusk ? Qt.rgba(0.949, 0.529, 0.655, 0.38) : Qt.rgba(1, 0.541, 0.239, 0.35)
-    // The sunset accent fills as a gradient (VAccentFill.qml): peach -> pink,
-    // on to lilac along the seek bars.
-    readonly property bool accentGradient: dusk && !accentWhite
+    readonly property color accent: light ? activeAccentSpec.lightHex
+                                  : dusk  ? activeAccentSpec.duskHex
+                                          : activeAccentSpec.darkHex
+    // Pastel accents in Dusk pair with GTA VI #11111E ink for crisp readability.
+    readonly property color accentInk: dusk ? "#11111E"
+                                     : (accentWhite && !light) ? "#161124" : "#FFFFFF"
+    readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, light ? 0.10 : 0.14)
+    readonly property color accentGlow: Qt.rgba(accent.r, accent.g, accent.b, light ? 0.28 : 0.34)
+    // Solid flat accent pills (GTA VI style) rather than busy gradients on small controls.
+    readonly property bool accentGradient: false
     readonly property color accentFrom: "#F0B17B"
     readonly property color accentTo: "#EF6FA3"
     readonly property color accentFar: "#BB96F3"
-    // 设置 → 背景渐变强度: 0 none, 1 light (the design default), 2 medium.
-    property int backdropLevel: 1
+    // 设置 → 背景渐变强度: 0 none, 1 light, 2 medium (default 2 for rich Dusk sunset sky).
+    property int backdropLevel: 2
     readonly property string backdropImage: (dusk ? "backdrop-dusk" : light ? "backdrop-light" : "backdrop")
                                           + (backdropLevel === 2 ? "-strong" : "") + ".png"
     // The logo: neon gradient gamepad in dusk, deep graphite in light, original white in classic.
@@ -138,10 +147,10 @@ QtObject {
     readonly property color padX: "#4C8DE6"
     readonly property color padY: "#E9C341"
 
-    // --- geometry (--r-win / --r-card / --r-ctl) --------------------------
+    // --- geometry: crisp Linear / Apple precision radii -------------------
     readonly property int rWindow: 8
-    readonly property int rCard: 14
-    readonly property int rCtl: 10
+    readonly property int rCard: 8
+    readonly property int rCtl: 6
 
     // --- motion (--spring / --spring-soft / --out) ------------------------
     property bool reduced: false

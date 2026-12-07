@@ -77,8 +77,8 @@ Window {
     }
     Binding { target: Theme; property: "reduced"; value: veyra.reducedMotion || root.test.reducedMotion === true }
     Binding { target: Theme; property: "accentName"; value: veyra.preferences.accent || "orange" }
-    Binding { target: Theme; property: "paletteName"; value: veyra.preferences.palette || "classic" }
-    Binding { target: Theme; property: "backdropLevel"; value: veyra.preferences.backdrop !== undefined ? veyra.preferences.backdrop : 1 }
+    Binding { target: Theme; property: "paletteName"; value: veyra.preferences.palette || "dusk" }
+    Binding { target: Theme; property: "backdropLevel"; value: veyra.preferences.backdrop !== undefined ? veyra.preferences.backdrop : 2 }
 
     // Cinema geometry: the main window ends at the picture. The independent pill
     // can extend below it without leaving an opaque strip in this window.
@@ -373,6 +373,7 @@ Window {
             id: homePage
             pageId: "home"
             home: pages
+            topChromeInset: root.topChromeInset
             onRequestPage: p => root.goPage(p)
             onRequestSponsor: root.showSponsor()
             onRequestGuide: dialogs.openCaptureGuide()
@@ -562,7 +563,7 @@ Window {
         // The node page is the professional mode's node view.
         currentPage: root.page === "node" ? "pro" : root.page
         maximized: root.maximized || root.fullscreen
-        pinned: root.test.dockPinned === true || veyra.preferences.dockPinned === true
+        pinned: root.test.dockPinned === true || veyra.preferences.dockPinned !== false
         locked: root.fullLocked
         forcedTip: root.test.tip !== undefined ? root.test.tip : ""
         opened: pinned
@@ -1324,7 +1325,7 @@ Window {
     Shortcut { sequence: veyra.shortcuts.openUrl || ""; enabled: dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.openNetworkDialog() }
     Shortcut {
         sequence: veyra.shortcuts.exportPage || ""
-        enabled: dialogs.dialog === "" && !root.capturingShortcut
+        enabled: false // Export page hidden in VeyraMod
         onActivated: {
             if (root.fullscreen && root.page !== "exp") root.toggleFullscreen()
             root.goPage("exp")
@@ -1796,8 +1797,8 @@ Window {
         }
         if (root.test.menu !== undefined) testMenuTimer.start()
         if (root.test.fullBar !== undefined) testFullTimer.start()
-        const activePalette = (veyra.preferences.palette === "light" || veyra.preferences.palette === "dusk")
-                              ? veyra.preferences.palette : "classic"
+        const activePalette = (veyra.preferences.palette === "classic" || veyra.preferences.palette === "light")
+                              ? veyra.preferences.palette : "dusk"
         if (veyra.preferences.introAnimation !== false
                 && !veyra.reducedMotion && root.page === "home" && Object.keys(root.test).length === 0) {
             root.introPalette = activePalette
