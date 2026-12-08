@@ -2111,7 +2111,7 @@ VPage {
                             label: qsTr("检查更新")
                             hint: veyra.updates.latestVersion.length > 0
                                   ? qsTr("发现新版本 %1").arg(veyra.updates.latestVersion)
-                                  : qsTr("默认关闭自动检查；点击可手动检查 VeyraMod 仓库更新")
+                                  : qsTr("启动时自动检查 NanChen042/VeyraMod 仓库更新，也可随时手动检查")
                             Row {
                                 spacing: 6
                                 VButton {

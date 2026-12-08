@@ -7,7 +7,7 @@
 >
 > **Key customizations in VeyraMod:**
 > - Rebranded to **VeyraMod** (`2.2.5-mod`) with isolated data/cache/startup directories (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
-> - Disabled official automatic updates and removed upstream update trust key/links; configured `VEYRA_REPO_SLUG` in `CMakeLists.txt` to `NanChen042/VeyraMod` so project links and manual update checks point to this fork.
+> - Redirected automatic & manual update checks and project links to `NanChen042/VeyraMod` via `VEYRA_REPO_SLUG` in `CMakeLists.txt` (removed upstream update trust key/links).
 > - Removed upstream creator/sponsor/community links from UI and documentation.
 > - Integrated **Veyra-LocalizationPlus** GameSub upgrades (C++ native fingerprint matching, 4-database Radio/Music/NPC/Police support, GTA 6 HUD overlays, and in-app GameSub database online updater) while trimming unused streaming (PS5/Xbox/PC), Beauty, and Node-mode UI entries and setting default window size to `1100x700`.
 - Fixed QML `ReferenceError: panel is not defined` in `CaptureAutoAdaptPanel.qml` and improved Windows microphone permission hint when capture-card audio fails with `E_FAIL (0x80004005)`.

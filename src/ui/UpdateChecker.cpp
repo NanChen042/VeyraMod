@@ -12,7 +12,7 @@ namespace veyra::ui {
 namespace {
 constexpr qsizetype maxBody = 128 * 1024;
 QVersionNumber versionNumber(const QString& text, bool local) {
-    static const QRegularExpression stable(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+)$"));
+    static const QRegularExpression stable(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+)(?:-mod)?$"));
     static const QRegularExpression installed(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+)(?:\\.0)?(?:-[A-Za-z0-9.-]+)?$"));
     const auto match = (local ? installed : stable).match(text);
     return match.hasMatch() ? QVersionNumber::fromString(match.captured(1)) : QVersionNumber{};
@@ -36,10 +36,6 @@ UpdateChecker::~UpdateChecker() {
     }
 }
 void UpdateChecker::startAutomaticCheck() {
-#if !defined(VEYRA_AUTO_UPDATE) || !VEYRA_AUTO_UPDATE
-    qInfo().noquote() << "[update-check] automatic update check disabled in VeyraMod build";
-    return;
-#else
     if (currentVersion_.endsWith(QLatin1String("-RadioSub")) || currentVersion_.contains(QLatin1String("-GameSub-"))) return;
     if (automaticScheduled_ || QCoreApplication::arguments().contains(QStringLiteral("--portable-update-probe"))) return;
     if (!endpoint_.isValid() || endpoint_.isEmpty()) return;
@@ -48,7 +44,6 @@ void UpdateChecker::startAutomaticCheck() {
         // A manual check made during startup already fulfils this run's check.
         if (!checking() && !manual_) check(false);
     });
-#endif
 }
 void UpdateChecker::setDownloadRoute(veyra::portable::DownloadRoute route) {
     route_ = route;
