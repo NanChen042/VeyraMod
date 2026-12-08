@@ -286,7 +286,6 @@ jobs:
           if (-not (Test-Path -LiteralPath $iscc)) {
             throw "Inno Setup compiler (ISCC.exe) not found"
           }
-          $innoDir = Split-Path -Parent $iscc
           $cmakeText = Get-Content -LiteralPath 'CMakeLists.txt' -Raw
           $numVer = if ($cmakeText -match 'project\(veyra\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)') { $Matches[1] } else { '2.2.5' }
           $setupBase = "VeyraMod-$tagLabel-win64-Setup"
@@ -296,12 +295,9 @@ jobs:
             "/DAppVersion=$tagLabel",
             "/DNumericVersion=$numVer",
             "/DOutputBaseName=$setupBase",
-            "/DAppIcon=$(Resolve-Path 'assets\veyra.ico')"
+            "/DAppIcon=$(Resolve-Path 'assets\veyra.ico')",
+            (Resolve-Path 'scripts\installer\VeyraMod.iss').Path
           )
-          if (Test-Path -LiteralPath (Join-Path $innoDir 'Languages\ChineseSimplified.isl')) {
-            $isccArgs += '/DHasZhCN=1'
-          }
-          $isccArgs += (Resolve-Path 'scripts\installer\VeyraMod.iss').Path
           & $iscc @isccArgs
           if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed with exit code $LASTEXITCODE" }
 
@@ -350,9 +346,9 @@ jobs:
           基于 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (v2.2.5) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) 修改整合的 **GNU GPL v3.0** 自定义衍生版。
 
           ### 下载说明（按需选择其一）
-          - **一键安装 / 覆盖升级（推荐）**：下载 `VeyraMod-__TAG__-win64-Setup.exe`（约 50 MB），双击安装即可自动创建桌面与开始菜单快捷方式；覆盖升级会自动保留已有的 `runtime/` 显卡运行库、`GameSub/` 字幕库与全部个人配置。
-          - **极速增量补丁（老用户）**：下载 `VeyraMod-__TAG__-win64-update-patch.zip`（约 10 MB），直接解压覆盖到现有 Veyra / VeyraMod 目录即可。
-          - **免安装绿色便携包**：下载 `VeyraMod-__TAG__-win64-portable.zip`，解压后运行 `veyra_qml_ui.exe`。
+          - **一键安装 / 覆盖升级（推荐）**：下载 `VeyraMod-__TAG__-win64-Setup.exe`（约 85 MB），双击安装即可（有 D 盘默认装到 `D:\Game\VeyraMod`，自动建桌面与开始菜单快捷方式）；覆盖升级会自动保留已有的 `runtime/` 显卡运行库、`GameSub/` 字幕库与全部个人配置。
+          - **老用户增量补丁**：下载 `VeyraMod-__TAG__-win64-update-patch.zip`（约 40 MB），直接解压覆盖到现有 Veyra / VeyraMod 目录即可。
+          - **免安装绿色便携包**：下载 `VeyraMod-__TAG__-win64-portable.zip`（约 110 MB），解压后运行 `veyra_qml_ui.exe`。
           - **可选资源说明**：开源 CI 构建不含闭源第三方 GPU 运行库（`runtime/`）与 3 GB 完整电台字幕库（`GameSub/`）；已有旧版目录覆盖升级会自动复用，首次使用可从上游按需拷入一次即可长期复用。
 
           ### 校验与开源许可

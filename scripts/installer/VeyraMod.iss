@@ -30,7 +30,7 @@ AppPublisher=VeyraMod (NanChen042)
 AppPublisherURL=https://github.com/NanChen042/VeyraMod
 AppSupportURL=https://github.com/NanChen042/VeyraMod/issues
 AppUpdatesURL=https://github.com/NanChen042/VeyraMod/releases
-DefaultDirName={localappdata}\Programs\VeyraMod
+DefaultDirName={code:DefaultInstallDir}
 DefaultGroupName=VeyraMod
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
@@ -57,31 +57,31 @@ OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseName}
 VersionInfoVersion={#NumericVersion}.0
 VersionInfoProductName=VeyraMod
-VersionInfoDescription=VeyraMod Setup ({#AppVersion})
+VersionInfoDescription=VeyraMod 安装程序 ({#AppVersion})
 VersionInfoCompany=VeyraMod (NanChen042)
 
 [Languages]
-#ifdef HasZhCN
-Name: "zhcn"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
-#endif
-Name: "en"; MessagesFile: "compiler:Default.isl"
-
-[Messages]
-#ifdef HasZhCN
-zhcn.WelcomeLabel2=此向导将为当前 Windows 用户安装或升级 VeyraMod {#AppVersion}。%n%n覆盖升级时将自动保留已有的显卡运行库（runtime）、游戏字幕库（GameSub）与全部个人配置。
-#endif
-en.WelcomeLabel2=This wizard will install or upgrade VeyraMod {#AppVersion} for your Windows account.%n%nUpgrading over an existing folder preserves your runtime/, GameSub/ databases, and personal settings.
+Name: "zhcn"; MessagesFile: "compiler:Default.isl,ChineseSimplified.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "创建桌面快捷方式 (Create a desktop shortcut)"; GroupDescription: "附加快捷方式 (Additional icons):"; Flags: checkedonce
+Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加快捷方式："; Flags: checkedonce
 
 [Files]
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\VeyraMod"; Filename: "{app}\veyra_qml_ui.exe"; WorkingDir: "{app}"
-Name: "{group}\卸载 VeyraMod (Uninstall)"; Filename: "{uninstallexe}"
+Name: "{group}\卸载 VeyraMod"; Filename: "{uninstallexe}"
 Name: "{userdesktop}\VeyraMod"; Filename: "{app}\veyra_qml_ui.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\veyra_qml_ui.exe"; Description: "立即启动 VeyraMod (Launch VeyraMod)"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\veyra_qml_ui.exe"; Description: "安装完成后立即启动 VeyraMod"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function DefaultInstallDir(Param: String): String;
+begin
+  if DirExists('D:\') then
+    Result := 'D:\Game\VeyraMod'
+  else
+    Result := ExpandConstant('{localappdata}\Programs\VeyraMod');
+end;

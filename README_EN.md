@@ -85,9 +85,9 @@ Turn local video, capture cards and screen capture into one real-time GPU enhanc
 
 | Package | Approx. Size | Best For |
 | --- | --- | --- |
-| **`VeyraMod-<ver>-win64-Setup.exe`** (Recommended) | ~50 MB | **First-time install & one-click upgrades**: creates Start Menu / Desktop shortcuts and **preserves existing `runtime/`, `GameSub/`, and all user settings** when upgrading in place. |
-| **`VeyraMod-<ver>-win64-update-patch.zip`** | ~10 MB | **Fast delta update** for existing VeyraMod folders (extract & overwrite). |
-| **`VeyraMod-<ver>-win64-portable.zip`** | ~60 MB | **Portable archive**: extract anywhere writable and run `veyra_qml_ui.exe`. |
+| **`VeyraMod-<ver>-win64-Setup.exe`** (Recommended) | ~85 MB | **First-time install & one-click upgrades**: defaults to `D:\Game\VeyraMod` when `D:` exists, creates Start Menu / Desktop shortcuts and **preserves existing `runtime/`, `GameSub/`, and all user settings** when upgrading in place. |
+| **`VeyraMod-<ver>-win64-update-patch.zip`** | ~40 MB | **Fast delta update** for existing VeyraMod folders (extract & overwrite). |
+| **`VeyraMod-<ver>-win64-portable.zip`** | ~110 MB | **Portable archive**: extract anywhere writable and run `veyra_qml_ui.exe`. |
 
 ### 2. Optional First-Time Assets (Copy Once, Reused Forever)
 

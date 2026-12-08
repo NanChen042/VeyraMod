@@ -26,9 +26,9 @@ Windows 实时视频 / 采集卡 GPU 画质增强与离线游戏字幕 HUD 工�
 
 | 文件 | 约大小 | 适用人群与用法 |
 | --- | --- | --- |
-| **`VeyraMod-<版本>-win64-Setup.exe`**（推荐） | ~50 MB | **新手首次安装 & 日常覆盖升级**：双击一路下一步，自动创建桌面与开始菜单快捷方式；覆盖升级时**自动保留已有 `runtime/`、`GameSub/` 与所有个人配置** |
-| **`VeyraMod-<版本>-win64-update-patch.zip`** | ~10 MB | **老用户极速更新**：直接解压覆盖到现有 VeyraMod 目录即可 |
-| **`VeyraMod-<版本>-win64-portable.zip`** | ~60 MB | **免安装绿色便携包**：解压到任意可写目录，运行 `veyra_qml_ui.exe` |
+| **`VeyraMod-<版本>-win64-Setup.exe`**（推荐） | ~85 MB | **新手首次安装 & 日常覆盖升级**：全中文安装向导，有 D 盘默认装到 `D:\Game\VeyraMod`，自动创建桌面与开始菜单快捷方式；覆盖升级时**自动保留已有 `runtime/`、`GameSub/` 与所有个人配置** |
+| **`VeyraMod-<版本>-win64-update-patch.zip`** | ~40 MB | **老用户覆盖补丁**：直接解压覆盖到现有 VeyraMod 目录即可 |
+| **`VeyraMod-<版本>-win64-portable.zip`** | ~110 MB | **免安装绿色便携包**：解压到任意可写目录，运行 `veyra_qml_ui.exe` |
 
 ---
 
