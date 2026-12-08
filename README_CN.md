@@ -14,7 +14,7 @@
 
 **VeyraMod 2.2.5-mod** · 基于上游 Veyra `2.2.5` 与 `Veyra-LocalizationPlus` 整合 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
 
-[English](README.md) | 简体中文
+[English](README_EN.md) | 简体中文
 
 Windows 实时视频 / 采集卡 GPU 画质增强与离线游戏字幕 HUD 工具（个人定制衍生版）。
 

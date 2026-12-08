@@ -1,242 +1,198 @@
 > [!NOTE]
-> **GPL-3.0 Derivative Notice / 衍生版声明**
+> **GPL-3.0 衍生版声明**
 >
-> **VeyraMod** is an independent, modified derivative work based on [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (`v2.2.5`) and [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) (GameSub 4-database offline fingerprint engine & GTA 6 Localization HUD), updated on **2026-12-08**.
-> It is **not** affiliated with or endorsed by the upstream Veyra author.
-> This project is distributed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) with **NO WARRANTY**.
+> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.5`）与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与 GTA 6 本地化增强 HUD）修改整合的独立衍生版本（更新日期：**2026-12-08**），与上游作者无官方隶属关系。
+> 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**不提供任何担保**。
 >
-> **Key customizations in VeyraMod:**
-> - Rebranded to **VeyraMod** (`2.2.5-mod`) with isolated data/cache/startup directories (`%LOCALAPPDATA%\VeyraMod`, `runtime_local/user-data-veyramod`, `Pictures/VeyraMod`, `Videos/VeyraMod`).
-> - Redirected automatic & manual update checks and project links to `NanChen042/VeyraMod` via `VEYRA_REPO_SLUG` in `CMakeLists.txt` (removed upstream update trust key/links).
-> - Removed upstream creator/sponsor/community links from UI and documentation.
-> - Integrated **Veyra-LocalizationPlus** GameSub upgrades (C++ native fingerprint matching, 4-database Radio/Music/NPC/Police support, GTA 6 HUD overlays, and in-app GameSub database online updater) while trimming unused streaming (PS5/Xbox/PC), Beauty, and Node-mode UI entries and setting default window size to `1100x700`.
-- Fixed QML `ReferenceError: panel is not defined` in `CaptureAutoAdaptPanel.qml` and improved Windows microphone permission hint when capture-card audio fails with `E_FAIL (0x80004005)`.
-
-<div align="center">
+> **相对原版的核心定制：**
+> - **品牌与配置完全隔离**：更名为 **VeyraMod**（`2.2.5-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`），可与原版共存。
+> - **自动更新指向本仓库**：通过 `CMakeLists.txt` 的 `VEYRA_REPO_SLUG="NanChen042/VeyraMod"` 自动检查本仓库新版本，不会被覆盖回原版。
+> - **界面与交互深度打磨**：Liquid Glass 顶栏、无边框专业工作台、灰度抗锯齿字体、6 组主题强调色、窗口位置记忆、去除重复帧主区外置、底部平滑遥测抽屉与 `设置 → 关于`「存储占用统计 / 清理缓存 / 恢复出厂设置」。
+> - **完整整合 2.2.5 底座**：保留本地视频、采集卡、屏幕捕获、游戏字幕增强（D3D12 交换链内字幕与全 HUD）、补帧丝滑（`fgSmooth`）与极度丝滑送显管线，精简无关串流/赞助/社群入口。
 
 # VeyraMod
 
-**VeyraMod 2.2.5-mod** · Based on upstream Veyra `2.2.5` · [GitHub Repository](https://github.com/NanChen042/VeyraMod)
+**VeyraMod 2.2.5-mod** · 基于上游 Veyra `2.2.5` 与 `Veyra-LocalizationPlus` 整合 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
 
-### Real-time GPU Video Enhancement & GTA 6 Localization HUD for Windows (Custom Fork)
+[English](README_EN.md) | 简体中文
 
-**Super Resolution · Denoising · HDR · Frame Generation · Capture · GameSub Offline HUD**
-
-Turn local video, capture cards and screen capture into one real-time GPU enhancement pipeline with offline radio/lyrics/NPC/police HUD localization.
+Windows 实时视频 / 采集卡 GPU 画质增强与离线游戏字幕 HUD 工具（个人定制衍生版）。
 
 ---
 
-[**🇨🇳 简体中文**](README_CN.md)
-&nbsp;&nbsp;·&nbsp;&nbsp;
-[**⬇ Releases**](https://github.com/NanChen042/VeyraMod/releases)
-&nbsp;&nbsp;·&nbsp;&nbsp;
-[**🐛 Issues**](https://github.com/NanChen042/VeyraMod/issues)
-&nbsp;&nbsp;·&nbsp;&nbsp;
-[**📜 License (GPL-3.0)**](LICENSE)
-&nbsp;&nbsp;·&nbsp;&nbsp;
-[**📦 Third-Party Notices**](THIRD_PARTY_NOTICES.md)
+## 安装、语音包/运行库补充与升级指南
 
-</div>
+### 第一步：选择下载包（前往 [Releases](https://github.com/NanChen042/VeyraMod/releases)）
 
-<br>
-
-<p align="center">
-  <a href="https://github.com/Likely7/Veyra-NRVideo/blob/main/assets/veyra-2.0.0-promo.mp4">
-    <img src="assets/veyra-2.0.0-promo.webp" alt="Veyra 2.0 promo — click to play" width="100%">
-  </a>
-</p>
-
-<p align="center"><i>One engine. Any source. Real-time enhancement.</i></p>
-
-<br>
-
-<p align="center">
-  <img src="docs/images/2.0.0/professional-mode.png" alt="Veyra Professional Mode" width="100%">
-</p>
-
-<br>
-
-<h2 align="center">⭐ Star History</h2>
-
-<p align="center">
-  <a href="https://gittrend.io/repo/Likely7/Veyra-NRVideo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://gittrend.io/api/badge/chart/Likely7/Veyra-NRVideo.svg?theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://gittrend.io/api/badge/chart/Likely7/Veyra-NRVideo.svg" />
-      <img src="https://gittrend.io/api/badge/chart/Likely7/Veyra-NRVideo.svg" alt="Veyra Star History" width="900" />
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <sub>Open source · GPL-3.0 · Windows 11 · C++ · DirectX 12 · NVIDIA & AMD</sub>
-</p>
-
----
-
-
-**New-effect cost examples:** RTX5070 standard4K anti-aliasing fixtures: FXAA~0.15ms, SMAA/MLAA~0.30ms. Final single-face mesh beauty:1080p~0.93ms,4K~1.42ms. Costs vary with content/hardware; no local AMD speedup percentage was measured. [Conditions and limits](docs/history/releases/RELEASE_NOTES_2.1.0.md).
-
-**📖 [English User Guide / GitHub Wiki](https://github.com/Likely7/Veyra-NRVideo/wiki)** — installation, software setup, capture card compatibility, troubleshooting, and community-tested solutions. [中文知识库（飞书）](https://qcnv4i7tnd7l.feishu.cn/wiki/space/7688258025282358221?ccm_open_type=lark_wiki_spaceLink&open_tab_from=wiki_home).
-
-## Install, Optional Packs & Upgrade
-
-### 1. Download ([Releases](https://github.com/NanChen042/VeyraMod/releases))
-
-| Package | Approx. Size | Best For |
+| 文件 | 约大小 | 适用人群与用法 |
 | --- | --- | --- |
-| **`VeyraMod-<ver>-win64-Setup.exe`** (Recommended) | ~50 MB | **First-time install & one-click upgrades**: creates Start Menu / Desktop shortcuts and **preserves existing `runtime/`, `GameSub/`, and all user settings** when upgrading in place. |
-| **`VeyraMod-<ver>-win64-update-patch.zip`** | ~10 MB | **Fast delta update** for existing VeyraMod folders (extract & overwrite). |
-| **`VeyraMod-<ver>-win64-portable.zip`** | ~60 MB | **Portable archive**: extract anywhere writable and run `veyra_qml_ui.exe`. |
-
-### 2. Optional First-Time Assets (Copy Once, Reused Forever)
-
-Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and the ~3 GB 4-channel offline audio-fingerprint subtitle databases (`GameSub/`). Copy them once into your VeyraMod install directory:
-
-- **GPU Runtimes (`runtime/`) + Full 4-Channel Radio/Lyrics/NPC/Police Subtitles (`GameSub/`)**: download the upstream [Veyra v2.2.5](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) RadioSub archive (`.zip.001` + `.zip.002`) and copy `runtime/` and `GameSub/` into your VeyraMod folder — or grab the 4-channel databases standalone from [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7).
-- **Future upgrades**: VeyraMod automatically checks `NanChen042/VeyraMod` for new releases. Running a newer `Setup.exe` (or extracting `update-patch.zip`) keeps `runtime/`, `GameSub/`, and all preferences untouched.
+| **`VeyraMod-<版本>-win64-Setup.exe`**（推荐） | ~50 MB | **新手首次安装 & 日常覆盖升级**：双击一路下一步，自动创建桌面与开始菜单快捷方式；覆盖升级时**自动保留已有 `runtime/`、`GameSub/` 与所有个人配置** |
+| **`VeyraMod-<版本>-win64-update-patch.zip`** | ~10 MB | **老用户极速更新**：直接解压覆盖到现有 VeyraMod 目录即可 |
+| **`VeyraMod-<版本>-win64-portable.zip`** | ~60 MB | **免安装绿色便携包**：解压到任意可写目录，运行 `veyra_qml_ui.exe` |
 
 ---
 
-## Latest update · 2.2.5-mod
+### 第二步：首次按需补充大体积组件（仅需放一次，之后永久复用）
 
-- **Veyra 2.2.5 Core**: Frame-generation smoothness (`fgSmooth` dynamic 2×→3× drop fill), rebuilt fixed-refresh & G-SYNC pacing, background effect switching, unified in-swapchain D3D12 subtitles & full HUD (included in MP4 recording, instant replay, and Virtual Camera with zero FG interference), VFG border/ghosting fixes, rewritten pre-FG `HudLock` & `SubtitleHold`, and LocalizationPlus `dev-26.12.7`.
-- **VeyraMod Customizations**: Liquid Glass top dock, borderless studio inspector, anti-aliased Qt text rendering, 6 accent swatches, surfaced Duplicate Frame Removal in the main FG panel, Settings → About storage usage & cache/factory reset tools, and ~50 MB `Setup.exe` + ~10 MB delta patch packaging.
+因开源 CI 构建遵循许可与体积控制，上述 ~50 MB 安装包**不包含**闭源第三方显卡 AI 运行库（`runtime/`）与 3 GB 完整电台语音字幕库（`GameSub/`）。首次安装后按需拷入一次即可：
 
-[Upstream 2.2.5 release notes](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) · [Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
+1. **一步到位拿齐「显卡运行库 + 完整四库电台字幕」**：
+   - 前往上游 [Likely7/Veyra-NRVideo v2.2.5 Release](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) 下载对应显卡的完整四库分卷包（例如 N 卡为 `Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001` + `.zip.002`）；
+   - 用 7-Zip / Bandizip 右键解压 `.zip.001`，将其根目录中的 **`runtime`**（DLSS / VFG / XeSS 运行库）和 **`GameSub`**（电台/歌词/NPC/警频四库）两个文件夹直接复制到你的 **VeyraMod 安装根目录**。
+2. **仅需单独下载完整四库语音包**：
+   - 也可前往 [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7) 下载四库资源包，解压放进 `VeyraMod\GameSub\`。
+3. **已有旧版原版 Veyra 目录**：
+   - 直接把旧目录里的 `runtime/`（以及已有的 `GameSub/`）拷进 VeyraMod 安装根目录即可立即复用。
 
-## Highlights
+放好后的目录结构示意：
 
-**NR controls:** each NR layer's **Enhancement delta → Total strength** now reaches 5. **Picture control** defaults off; enable it and select Automatic or Manual. Automatic values now adapt separately to styles 0/1/2, with an amount slider (0 retains raw strength, 1 applies full correction). The nine manual controls cover hue, chroma, neutral tint, source color retention, lightness retention, shadows, highlights, local compression and temporal stability. **Use this style’s automatic values** provides a manual starting point. Switching modes keeps manual values; turning control off preserves the original residual algorithm. Five extrapolates one inference's residual, and protection reduces the corresponding changes; it cannot promise full gain five with no artifacts on every video. Presets, List/Node sessions, PNGs and video exports share the settings. [Local validation and known limits](docs/history/reports/NR_STRENGTH_PROTECTION_EXECUTION_2026-10-05.md).
+```text
+VeyraMod/
+├── veyra_qml_ui.exe        ← 主程序（每次升级仅更新程序、qml、shaders 与依赖 DLL）
+├── qml/
+├── shaders/
+├── runtime/                ← [首次拷入] 闭源显卡 AI 运行库（DLSS / VFG / XeSS），升级保留
+└── GameSub/                ← [首次拷入] 四库离线字幕与语音声纹库，升级保留
+```
 
-- **Rebuilt interface:** Home, Cinema, Professional List, Nodes, Colour, Export and Settings; Simplified/Traditional Chinese, English, Japanese and Korean.
-- **Node editing and layered NR:** executable connections, independent NR/colour parameters, separate List/Node configurations, sessions and presets.
-- **PC / Xbox streaming:** Moonlight/Sunshine-compatible PC streaming and unofficial experimental Xbox support, alongside PS5, capture cards and screen capture.
-- **New export workflow:** editable ordered queue, trimming, MP4/MKV, multiple audio/embedded subtitle tracks, cancellation/retry and completion sound.
-- **Enhancement and compatibility:** SF310.9.16 performance/legacy models, NVIDIA original for RTX50 and AMD lmxxf, DLSS/XeSS/FSR options, capture improvements and a persistent OBS Game Capture switch with restart confirmation. Full details are in the Release.
+---
 
-## Install and upgrade
+### 第三步：后续升级与缓存维护
 
-Download the [Veyra 2.2.4 Setup EXE or portable ZIP](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4) for Veyra's active GPU. Run Setup, or extract the portable ZIP with Windows or 7-Zip into a new writable folder and launch **Veyra.exe**. You need one GPU package to run the application; source assets are only for rebuilding. Windows 11 x64 and DirectX 12 are required; Qt and approved runtimes are included, while GPU/capture drivers are installed separately. Backend hardware requirements vary; most local tests used an RTX 5070.
+- 软件启动后会自动检查 `NanChen042/VeyraMod` 新版本，有更新时在顶栏正下方弹出提示。
+- 升级时**直接双击新版 `VeyraMod-<版本>-win64-Setup.exe`** 覆盖原目录（或解压 ~10 MB 的 `update-patch.zip` 覆盖），已放好的 `runtime/`、`GameSub/` 和所有个人配置/画质预设均会完整保留，**永远不用重复下载 3 GB 语音包**。
+- 可在软件内 **设置 → 关于 → 存储与重置** 一键查看缓存/配置/模型空间占用、清理本地缓存或恢复出厂设置。
 
-Start with effects off, check picture/sound, then enable effects individually. High resolution, layered NR and frame generation increase GPU/VRAM requirements.
+---
 
-**The 1.4.4 UI guide is obsolete.** Version 2.0 uses separate settings. Retain the old version for rollback; do not overwrite the new package with old `veyra.ini`, an entire `runtime_local` folder or mixed DLLs.
+## 最新更新 · 2.2.5-mod
 
-**Keep your settings when upgrading.** Close Veyra and run the matching Setup to update an existing installation in place. For a new installation or portable folder, copy `runtime_local/user-data-2.0.0` and custom `runtime_local/luts` from the old copy. Settings → About shows the data location for custom paths.
+- **极度丝滑送显 & 补帧丝滑（`fgSmooth`）**：合入上游 2.2.5 固定 60/120 Hz & G-SYNC 深度送显节奏重构、后台无感切效与默认 GPU 实时调度；2× VFG 采集卡支持「补帧丝滑」动态 2×→3× 卡顿补位（已将「去除重复帧」外置到专业模式→补帧主区，与「补帧丝滑」紧邻，开箱即调）。
+- **D3D12 交换链内字幕与全 HUD**：普通字幕、实时翻译与电台/歌词/NPC/警频四库 HUD 全部合入 D3D12 交换链后置合成，零干扰补帧且不破坏全屏独立翻转；录制 MP4、即时回放与虚拟摄像头默认同步包含字幕与 HUD。
+- **VFG 去白边与 HUD/字幕防拖影重构**：合入 2.2.5 VFG 性能优化版护边降拖影修复、`HudLock` 补帧前擦除、`SubtitleHold` 防弹出残影、8-bit IPTV HLG 三档、NVIDIA NR HDR 高光保护、RTX 40 2× DLSS-G 性能模式及自定义增强快捷键。
+- **VeyraMod 体验升级**：全新轻量级 ~50 MB `Setup.exe` 安装器、自动检查本仓库更新、`设置 → 关于` 存储占用统计/一键清缓存/恢复出厂设置、主题自适应通知条与流畅折叠抽屉交互。
 
-## Using Veyra
+[上游 Veyra 2.2.5 完整更新说明](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) · [本地化四库上游 Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
 
-For recorded radio shows and podcasts, Veyra can match [prepared subtitles against local audio fingerprints](docs/RADIO_PODCAST_SUBTITLES.md).
+## 功能重点
 
-### Sources and pages
+**NR 调控：** 每层 NR 的“增强变化量 → 总变化强度”最高为 5。“画面调控”默认关闭，开启可选自动／手动。自动分别适配风格 0／1／2，新增力度滑块（0 保留原始强度，1 完整纠偏）。手动共九项：色相、色度、中性色、原图色彩保留、亮度保持、暗部、高光、局部压缩和时域稳定；“采用当前风格的自动参数”可作为手动起点。切换方式保留手动数值，关闭调控保留原始残差算法。5 是一次推理结果的残差外推，保护会降低对应变化量，不能保证所有素材在完整局部增益 5 下无失真。预设、列表／节点会话、PNG 与视频导出共用这些设置。验收与已知限制见[本轮记录](docs/history/reports/NR_STRENGTH_PROTECTION_EXECUTION_2026-10-05.md)。
 
-Home offers files, capture card, PS5, PC, Xbox and screen capture. Files/images can also be dropped into the window. Move to the bottom edge to reveal navigation between Home, Cinema, Professional, Colour, Export and Settings.
+- **全新界面**：首页、极简、专业列表、节点、调色、导出和设置重新组织；支持简中、繁中、English、日本語、한국어。
+- **节点编辑与多层 NR**：连线编排处理顺序，NR/调色独立参数；列表与节点各自保存配置、会话和预设。
+- **PC / Xbox 串流**：Moonlight/Sunshine 协议 PC 串流、非官方实验 Xbox 接入，与 PS5、采集卡、屏幕捕获共用增强。
+- **导出页重做**：可编辑顺序队列、剪辑、MP4/MKV、多音轨/内嵌字幕、取消重试和完成提示音。
+- **增强与兼容**：新版SF310.9.16双模型、50系NVIDIA原版与AMD lmxxf、DLSS/XeSS/FSR 补帧入口、采集优化及带重启确认的 OBS 游戏采集开关。详细新功能与修复见 Release。
 
-**Screen capture** is for viewing video from a window or display. Choose **Continue to capture** in the notice to select a source. Mouse click-through has been removed. For PC games, older titles and emulators, see [Magpie Experimental](https://github.com/SAOG0721/Magpie).
+## 系统要求与使用提示
 
-- Cinema prioritises the picture with a floating source/transport/audio/fullscreen bar, optionally hidden in settings.
-- Professional List has Picture, Frame generation, Colour, Sound and Display tabs. The order strip locates effects; bottom panels report source/output, GPU stage time and load.
-- Click a file's picture to pause/resume; left/right arrows seek five seconds. Double-click or use the fullscreen button. The fullscreen top-edge bar switches Cinema/Professional; **Home** opens quick controls in fullscreen List mode, **Ctrl+L** locks controls. Shortcuts are configurable.
-- Enhancement hotkeys: **Ctrl+Alt+PgDown / PgUp** next / previous preset, **Ctrl+Alt+G** cycle the frame generation multiplier (only values the current backend offers), **Ctrl+Alt+F** frame generation, **Ctrl+Alt+S** SR, **Ctrl+Alt+N** all NR layers, **Ctrl+Alt+C** compare on/off. Each change is confirmed on screen (not in recordings, replay or the virtual camera). They can be rebound in Settings → Shortcuts but not cleared; if an older custom binding already uses one of these keys, that action keeps it and the new one starts unbound until you set it. They do nothing while a text field has focus. While the keyboard and mouse are handed to a PS5 / Xbox stream only bindings on F7–F10 still reach Veyra, and none do during a PC stream (release the keyboard and mouse first). On keyboard layouts that type letters with AltGr, or with other apps that own Ctrl+Alt hotkeys, rebind them.
-- Use Screenshot and the preset menu to save pictures and personal settings. No imposed built-in quality presets.
+1. **系统要求**：Windows 11 x64、DirectX 12；无需安装 Qt、Python 或开发 SDK，显卡/采集卡驱动需正常安装。
+2. **推荐起步配置**：先确认基础画面和声音正常，再按需开启超分、NR 与补帧。游玩标准版 PS5 30 帧主机游戏时，60 帧采集推荐开「60→30（智能兼容）」+「补帧丝滑」，30 帧采集推荐开「自动识别帧率」；默认 GPU 调度为「实时」，窗口化偶发上屏帧低时切全屏即可恢复满速独立翻转。
+3. **合规与开源声明**：对外分发安装包时请保留 `LICENSE`、`NOTICE.md`、`THIRD_PARTY_NOTICES.md` 与 `licenses/`，并遵守显卡厂商闭源 SDK 的再分发限制。
 
-### List mode
+## 新版操作
 
-The NR version selector offers RTX20–50 · SF310.9.16, RTX50 · NVIDIA original and RX 7000 / 9000 · AMD NR (experimental; routed to RedDuke/lmxxf by GPU) in both List and Node mode. SF defaults to performance modelB; disable Use performance model for legacyA. The control is disabled for NVIDIA original; AMD0.44 selects Small when enabled(default) and Original when disabled. Model selection is saved per layer. Lecram/oldSF-v2 settings migrate to SF. Unsupported versions remain visible but gray; switching supported versions updates the entire NR chain. AMD NR requires driver HIP 7. Video export uses at most internal 1080p inference and composites to the original output size; this is not native 4K NR and image exports retain the native model pixel budget. Version2.1.1 processes AMD native-HDR NR through an SDR-linear proxy and reconstructs the result over the HDR base ([2.1.1 details](docs/RELEASE_NOTES_2.1.1.md)). See [current runtime identities](docs/history/releases/BUILD_2.1.0.md).
+### 片源与页面
 
-Select List at the top of Professional. Enable SR, NR or RTX Video HDR as needed. Up to four NR layers have independent internal resolution, strength and parameters. The master switch disables all layers and restores their previous enabled states.
+首页选择 **打开视频、采集卡、PS5 串流、PC 串流、Xbox 串流、屏幕捕获**；本地视频/图片也可拖入。底部导航切换首页、极简、专业、调色、导出和设置；隐藏时移到下沿唤出。
 
-List mode's global NR protection region excludes every NR layer inside it while retaining non-NR effects, useful for HUDs/subtitles. Colour controls include basic adjustments, curves, mixer, wheels, LUTs and colour presets.
+- **极简**以画面为主，悬浮条控制片源、进度、音量和全屏，可在设置中隐藏。
+- **专业列表**右侧为画质、补帧、色彩、声音、显示；顶部处理顺序可定位设置，底部显示输入/输出、GPU 耗时和负载。
+- 文件画面点击暂停/继续，左右键跳转 5 秒；双击或点按钮切全屏。全屏移到顶沿可切换极简/专业，列表全屏按 **Home** 打开快速调节，**Ctrl+L** 锁定控制条。快捷键可在设置修改。
+- 增强快捷键：**Ctrl+Alt+PgDown / PgUp** 下一个 / 上一个预设，**Ctrl+Alt+G** 切换补帧倍率（只在当前后端支持的倍率间切换），**Ctrl+Alt+F** 补帧开关，**Ctrl+Alt+S** 超分开关，**Ctrl+Alt+N** 全部 NR 层开关，**Ctrl+Alt+C** 画面对比开关。每次切换都有画面提示（不进入录制、即时回放和虚拟摄像机）。可在「设置 → 快捷键」重新绑定，但不能清空；如果旧的自定义绑定已占用其中某个按键，原操作保留该键，新操作暂不绑定，需在设置中指定。文本框输入时不生效。键鼠交给 PS5 / Xbox 串流时只有绑定到 F7–F10 的才生效，交给 PC 串流时不生效（请先释放键鼠）；使用 AltGr 输入字母的键盘布局或其他占用 Ctrl+Alt 热键的软件时，请改绑。
+- 顶部 **截图** 保存处理画面；预设菜单保存、管理、导入自己的配置，不强加内置画质预设。
 
-Choose a supported FG backend/multiplier and check cadence, display sync, low-queue mode and output cap. Original/enhanced comparison temporarily pauses FG; leaving it resumes FG. Submitted FPS is not physical display FPS or end-to-end latency.
+### 列表模式
 
-### Node mode — build a processing chain
+列表与节点的 **NR 版本** 可选RTX20–50 · SF310.9.16、RTX50 · NVIDIA原版、RX 7000 / 9000 · AMD NR（实验，按显卡路由RedDuke／lmxxf）。SF默认性能模型B，关闭“启用性能优化版”使用旧模型A；原版开关置灰，AMD默认开启时用Small、关闭用原模型，各层选择可保存。旧Lecram/SF-v2设置迁移至新版SF。不支持的版本保留置灰，支持的版本切换时全 NR 链同步。AMD NR需要驱动HIP 7；视频最高内部1080p推理并合成原尺寸输出，不等于原生4K NR；图片保持原尺寸模型预算。2.1.1通过SDR线性代理进行AMD原生HDR NR，再将结果还原至HDR基底（[本版说明](docs/RELEASE_NOTES_2.1.1.md)）。[本版运行组件身份](docs/history/releases/BUILD_2.1.0.md)。
 
-Select Nodes at the top of Professional. This is an executable chain editor:
+顶部选 **列表**，按需开启超分、NR、RTX Video HDR。NR 最多四层，独立调整内部尺寸、强度等参数；总开关关闭全部 NR，重开恢复各层原状态。
 
-1. Keep a valid connected path from input to output. Right-click blank canvas or choose Add node.
-2. Drag an output port to an input port, or click the two ports in order. Drop a node on a wire to insert; drag it away or release with **Alt** held to disconnect.
-3. Edit parameters inside nodes. NR/colour nodes have independent settings and supported positions before/after SR. Right-click to delete, duplicate or reset. A duplicate is an independent **disconnected copy** until connected.
-4. **Middle-drag to pan, wheel to zoom.** Fit/auto-layout organise the graph. “Draft not running” means invalid/disconnected edits, not that every visible node executes.
-5. Optical flow is shared after input; SR is a single instance. RTX Video HDR stays before final FG; select one DLSS/XeSS/FSR backend. This is not an arbitrary branching/mixing graph.
-6. List and Node settings, presets and sessions are separate. Returning to List restores its settings and retains the node graph. Switching rebuilds processing and may briefly pause the picture.
+列表的 **NR 全局保护区域**排除区域内全部 NR 层效果，保留非 NR 处理结果，可用于 HUD/字幕。调色页提供基础调整、曲线、混色器、色轮、LUT 与颜色预设。
 
-**Node mode does not support offline export or List mode's global NR protection region.** Switch to List and verify its effects before exporting; graphs are not silently converted.
+补帧页选可用后端/倍率，并核对内容节奏、显示同步、低延迟队列、输出上限。原画/增强对比期间补帧暂停，退出恢复。提交 FPS 不等于物理屏幕显示帧数或端到端延迟。
 
-### Capture and streaming
+### 节点模式：编排自己的处理链
 
-PS5 / PS4 Remote Play also supports **PSN remote streaming** (browser sign-in and first connection without LAN pairing); see [docs/PSN_REMOTE_STREAMING.md](docs/PSN_REMOTE_STREAMING.md).
+专业页顶部选 **节点**。这是实际执行的处理链，不只是示意图。
 
-| Source | Setup |
+1. 从输入到输出保持有效连接。空白处右键或点 **添加节点**。
+2. 拖动输出端口到输入端口，或依次点击两端。节点拖到线上可插入；拖离主链或按住 **Alt** 松手可断开。
+3. 在节点内直接调参数，NR/调色可独立设置、按允许顺序放在超分前后。右键可删除、复制、重置；复制产生独立的**未连接副本**，接入前不运行。
+4. **中键平移、滚轮缩放**；适配视图/自动排列整理布局。“草稿未运行”表示编辑链未连通或不合法，不代表所有可见节点都生效。
+5. 光流在输入后计算并共享，超分为单实例；RTX Video HDR 在补帧前，补帧固定末端，DLSS/XeSS/FSR 选一个后端。不是任意分支混合图。
+6. 列表和节点分别保存参数、预设、会话。切回列表恢复原列表配置，节点链保留；切换重建处理链，可能短暂停顿。
+
+**节点模式不支持离线导出，也没有列表的 NR 全局保护区域。** 导出前切回列表并确认效果，不会自动转换节点链。
+
+### 采集与串流
+
+| 来源 | 操作要点 |
 |---|---|
-| Capture card | Select device, resolution, rate, then a supported pixel format and audio input. Close competing apps. Match PQ/HLG/709 and Limited/Full to the signal. Magewell Pro Capture has a dedicated low-latency option. |
-| PS5 | Enable Remote Play and discover/enter the console IP. Click **Get Account ID** to open the [Account ID guide](docs/PSN_ACCOUNT_ID.md) (Sony's own sign-in via [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng); never paste your NPSSO cookie into a third-party site), copy the numeric or Base64 Account ID into Veyra, then enter the console’s eight-digit pairing code. Saved consoles reconnect directly. |
-| PC | Install/configure Sunshine yourself; discover/add the host, PIN-pair, select app/desktop and connect. Sunshine is not bundled. |
-| Xbox | Follow device-code sign-in and select a console with remote features enabled. Unofficial/experimental; account, service and console restrictions apply. |
-| Screen | Select a window/display; avoid recursively capturing Veyra itself. |
+| 采集卡 | 选设备、分辨率、帧率，再选支持的像素格式和音频输入；关闭其他程序占用。PQ/HLG/709、Limited/Full 匹配实际信号。美乐威 Pro Capture 有专用低延迟选项。 |
+| PS5 | 主机启用远程游玩，搜索或手填 IP；点击“获取 Account ID”打开 [Account ID 指南](docs/PSN_ACCOUNT_ID.md)（通过 [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng) 使用索尼官方登录；切勿在第三方网站粘贴 NPSSO cookie），将数字 ID 或 Base64 ID 填入软件，再输入主机八位配对码。已保存主机可直接重连。 |
+| PC | 主机自行安装配置 Sunshine；Veyra 发现/添加主机、PIN 配对、选应用或桌面连接。Sunshine 不随包安装。 |
+| Xbox | 按设备码流程登录，选开启远程功能的主机。非官方实验功能，服务、账号与主机限制可能影响连接。 |
+| 屏幕 | 选窗口/显示器，避免捕获 Veyra 自身形成递归。 |
 
-For **Capture card → PS5 controller control**, pair the console first. Third-party streaming software can relay this PC's enhanced picture and forward remote input. Enable background controller forwarding and audio monitoring as needed. See the 2.0.8 update for setup and hardware limits.
+**屏幕捕获**现在用于观看视频。点击入口后选择「继续普通采集」，即可选用窗口或显示器。屏幕捕获的鼠标穿透已移除。PC 游戏、老游戏和模拟器推荐使用 [Magpie Experimental](https://github.com/SAOG0721/Magpie)。
 
-Pausing capture/streaming freezes the preview while keeping the session, not the host game. Physical hardware, networks, HDR and controllers need individual validation.
+**采集卡 → PS5手柄控制**：先配对主机；搭配第三方远程软件可将本机增强画面再串流、接收远端手柄输入，按需开启后台转发和音频监听。详细步骤与设备边界见2.0.8更新说明。
 
-### Export
+暂停采集/串流冻结预览并保留会话，不会暂停主机游戏。实卡、网络、HDR、手柄需按设备验证。
 
-Use **List mode**, confirm effects, then open Export. Add/reorder files, edit individual jobs, trim, select MP4/MKV and encoding quality, and keep all or selected audio/subtitle tracks.
+### 导出
 
-Keep all skips unsupported tracks with a notice; explicitly choosing an incompatible track is an error. Pause/cancel/retry and completion sound are available. Defaults are VBR 8 Mbps and closing playback on export to free GPU resources, both adjustable. Live FG does not imply every backend supports offline FG; follow accepted export settings.
+切到**列表**确认效果，再打开导出页。添加文件后可排序、逐项修改、设置剪辑、MP4/MKV 与编码质量；音轨/内嵌字幕可保留全部或指定。
 
-### OBS and settings
+“保留全部”遇到封装不支持的轨道会跳过并提示；明确指定不支持轨道则报错。可暂停、取消重试，完成可响铃。默认 VBR 8 Mbps、导出时关闭当前播放以释放 GPU，可修改。实时补帧不代表所有后端支持离线补帧，以导出页接受的配置为准。
 
-For OBS Game Capture, enable **Settings → General & appearance → OBS Game Capture compatibility**. Saved immediately: Yes restarts now; No applies next launch. Finish exports before restarting. Software UI rendering simplifies some shadows/blur; video enhancement stays on GPU. Game Capture targets **video**; use Windows 10 (1903+) Window Capture for the whole UI.
+### OBS 与设置
 
-**Settings → General & appearance → Resume last source at startup** is opt-in. It restores the movie position or saved capture device, format, rate and audio selection. Startup page is configurable. Use the playback-speed button in Cinema or Professional for 1× / 1.5× / 2× / 3×; this does not speed up live capture/streams or offline exports.
+OBS 游戏采集前，开启 **设置 → 通用与外观 → OBS 游戏采集兼容**。立即保存，选“是”重启生效，“否”下次生效；导出时需等任务结束。兼容模式 UI 软件绘制，部分阴影/模糊简化，视频增强仍用 GPU。游戏采集抓**视频**；录完整界面用 Windows 10 (1903+) 窗口采集。
 
-**Monitoring compatibility** defaults to Auto: when RTSS (MSI Afterburner OSD) is running at launch, the interface uses software rendering and its OSD appears on the video only. If RTSS starts later, restart Veyra when prompted. Using RTSS with OBS Game Capture requires RTSS’s “Use Microsoft Detours API hooking” option for Veyra, or use OBS Window Capture.
+**设置 → 通用与外观 → 启动后自动继续上次内容** 可选开启，恢复视频及进度，或采集卡设备、格式、帧率与音频配置；启动页面可选择极简或专业。双页面播放栏的倍速按钮可选 1× / 1.5× / 2× / 3×，不改变采集/串流和离线导出的速度。
 
-**Settings:** select a compute GPU, optionally enable RTX50 DLSS performance mode or variable refresh, and check update status. Startup checks show a temporary banner only for a newer release. Douyin Live Companion detection uses a software interface at launch and temporarily caps requested realtime GPU priority at High while it is running, restoring the requested value afterwards.
+**监控软件兼容** 默认“自动”：启动时检测到小飞机 RTSS，界面软件绘制，OSD 只显示在视频上。RTSS 后启动时按提示重启 Veyra。与 OBS 游戏采集同开，在 RTSS 给 Veyra 开启 “Use Microsoft Detours API hooking”，或改用 OBS 窗口采集。
 
-Settings include language/scale, shortcuts, monitoring GPU, audio devices and component info. Report GPU/driver, media, effects, time and `logs/veyra-qml.log`; include a crash `.dmp` if available. Review private data before sharing.
+**设置**支持选择运算 GPU、RTX50可选DLSS性能模式及可变刷新。每次启动后台检查更新，仅有新版时短暂顶部提示。检测到抖音直播伴侣时启动采用软件界面，运行期间把请求的实时GPU优先级暂限为高，伴侣退出后恢复请求值。
 
-## Limitations
+设置还包含语言/缩放、快捷键、GPU 监控显卡、音频设备、组件信息。反馈附显卡/驱动、素材、效果组合、发生时间及 `logs/veyra-qml.log`，崩溃附 `.dmp`；分享前检查私人信息。
 
-RTSS compatibility was verified locally with RTSS 7.3.7 on an RTX 5070; GamePP and other overlay/hardware combinations remain unverified. Real-console Xbox long runs and console/VRR capture still need field retesting. RTX 30/40 community NR/FG, FSR 4 ML hardware, some NR TDR/VRAM-growth reports and cross-device streaming retain unresolved/unverified cases. See the Release. Community runtimes are not vendor certification or a complete official DLSS 5 integration.
+## 已知边界
 
-## Architecture
+RTSS 7.3.7 在本机 RTX 5070 已验证兼容，游戏加加及其他叠加层/显卡组合尚未验证。真实 Xbox 长时间串流、主机经 VRR 采集卡输入仍待现场复测。RTX 30/40 社区 NR/补帧、FSR 4 ML 实卡、部分 NR TDR/显存增长与跨设备串流仍有未验证或未解决项，详见 Release。社区运行库不代表厂商认证或完整官方 DLSS 5 集成。
+
+## 架构
 
 ```mermaid
 flowchart TD
-    UI[Qt Quick / QML pages] --> Bridge[Shared Bridge / settings / sessions / presets]
-    Sources[Files / capture / PS5 / PC / Xbox / screen] --> Source[FrameSource: frames, timestamps, colour]
-    Bridge --> Graph[Shared EnhanceGraph: valid chain]
+    UI[Qt Quick / QML 页面] --> Bridge[共享 Bridge / 配置 / 会话 / 预设]
+    Sources[文件 / 采集卡 / PS5 / PC / Xbox / 屏幕] --> Source[FrameSource：帧、时间戳、色彩]
+    Bridge --> Graph[共享 EnhanceGraph：有效处理链]
     Source --> Graph
-    Graph --> Effects[Multiple NR / single SR / colour / Video HDR]
-    Effects --> Live[Live preview: optional final FG]
-    Live --> Present[Native D3D12 video window]
-    Effects --> Export[List offline export / screenshots]
-    Export --> Sink[Encoding and muxing / image files]
-    Bridge --> Queue[Export queue: per-job settings snapshot]
+    Graph --> Effects[多 NR / 单 SR / 调色 / Video HDR]
+    Effects --> Live[实时预览：可选末端补帧]
+    Live --> Present[原生 D3D12 视频窗口]
+    Effects --> Export[列表离线导出 / 截图]
+    Export --> Sink[编码封装 / 图片保存]
+    Bridge --> Queue[导出队列：每任务配置快照]
     Queue --> Export
 ```
 
-QML renders UI; native D3D12 renders video. List/Nodes share the engine, disconnected drafts do not execute, and export does not record the preview window.
+QML 管界面，视频由原生 D3D12 呈现。列表/节点共用引擎，未连接草稿不运行；导出不是录制预览窗口。
 
-## Source and build
+## 开源与构建
 
-ANR host source is traceable; beta runtime files are excluded under upstream restrictions.
+ANR 自写适配源码可追溯，公开包继续遵守上游 Beta 运行组件的再分发限制。
 
-Developer entry: [current documentation](docs/README.md), [build and validation](docs/DEVELOPMENT.md), [UI code responsibilities](docs/ARCHITECTURE.md). Historical task notes are indexed separately.
+开发从[当前文档入口](docs/README.md)开始：[构建与验证](docs/DEVELOPMENT.md)、[界面代码职责](docs/ARCHITECTURE.md)。历史任务记录已单独归档。
 
-Original code: [GPL-3.0](LICENSE) with GPL-3.0 Section 7 additional SDK linking permissions ([NOTICE.md](NOTICE.md)). The combined Chiaki streaming application is also subject to AGPL-3.0 and its OpenSSL exception (licenses/remoteplay). [Third-party notices](THIRD_PARTY_NOTICES.md), [2.2.4 corresponding source](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4-sources). Source Git excludes proprietary runtimes/models. Release manifests audit publisher files, not hash-lock user DLL replacements.
+[RX 7000 实验 NR 接入](docs/AMD_RDNA3_NR_PLAN_2026-10-29.md)支持 Small / Original 与内部百分比，保留 RX 9000 和 NVIDIA 路径。本地协议和界面回归已完成，RX 7000 实卡推理尚待验收。
 
-## Custom Fork Configuration
+Veyra 原有代码采用 [GPL-3.0](LICENSE) 并附 GPL-3.0 第 7 条 SDK 链接附加许可（见 [NOTICE.md](NOTICE.md)）；含 Chiaki 串流的组合程序同时适用 AGPL-3.0 与上游 OpenSSL 例外（见 licenses/remoteplay）。[第三方来源与许可](THIRD_PARTY_NOTICES.md)、[2.2.4 对应源码](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4-sources)。源码与运行库/模型分离；Release manifest 用于发行审计，不用哈希锁阻止用户替换 DLL。
 
-To connect VeyraMod to your own GitHub repository:
+## 许可与致谢
 
-1. Add/verify your fork as `origin`:
-   ```bash
-   git remote add origin https://github.com/NanChen042/VeyraMod.git
-   ```
-2. `VEYRA_REPO_SLUG` in `CMakeLists.txt` is already set to `"NanChen042/VeyraMod"` (override with `-DVEYRA_REPO_SLUG=...` if needed).
-3. Keep `VEYRA_AUTO_UPDATE=OFF` unless you publish your own signed manifests with your own Ed25519 key (`VEYRA_UPDATE_PUBLIC_KEY`).
-4. When distributing binaries publicly, comply with **GPL-3.0** (and AGPL-3.0 for Chiaki Remote Play) by providing corresponding source code and preserving `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `licenses/`. Do **not** bundle proprietary runtimes whose licenses forbid redistribution (such as ANR beta binaries).
+- 上游原项目：[Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) · [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
+- 开源协议：[GNU GPL v3.0](LICENSE)（完整第三方组件许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [licenses/](licenses/)）
