@@ -269,7 +269,43 @@ jobs:
 
           Compress-Archive -Path $stage -DestinationPath "C:\out\$fullName.zip"
           Compress-Archive -Path "$patchStage\*" -DestinationPath "C:\out\$patchName.zip"
-          Get-ChildItem C:\out\*.zip | Sort-Object Name | ForEach-Object {
+
+          # Build lightweight (~50 MB) Inno Setup Windows installer (preserves runtime/, GameSub/, and user data on upgrade).
+          $iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            $cmd = Get-Command iscc.exe -ErrorAction SilentlyContinue
+            if ($cmd) { $iscc = $cmd.Source }
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          if (-not (Test-Path -LiteralPath $iscc)) {
+            throw "Inno Setup compiler (ISCC.exe) not found"
+          }
+          $innoDir = Split-Path -Parent $iscc
+          $cmakeText = Get-Content -LiteralPath 'CMakeLists.txt' -Raw
+          $numVer = if ($cmakeText -match 'project\(veyra\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)') { $Matches[1] } else { '2.2.5' }
+          $setupBase = "VeyraMod-$tagLabel-win64-Setup"
+          $isccArgs = @(
+            "/DStageDir=$stage",
+            "/DOutputDir=C:\out",
+            "/DAppVersion=$tagLabel",
+            "/DNumericVersion=$numVer",
+            "/DOutputBaseName=$setupBase",
+            "/DAppIcon=$(Resolve-Path 'assets\veyra.ico')"
+          )
+          if (Test-Path -LiteralPath (Join-Path $innoDir 'Languages\ChineseSimplified.isl')) {
+            $isccArgs += '/DHasZhCN=1'
+          }
+          $isccArgs += (Resolve-Path 'scripts\installer\VeyraMod.iss').Path
+          & $iscc @isccArgs
+          if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed with exit code $LASTEXITCODE" }
+
+          Get-ChildItem C:\out\* -Include *.exe,*.zip | Sort-Object Name | ForEach-Object {
             "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name
           } | Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
           Write-Host '--- SHA256SUMS.txt'; Get-Content C:\out\SHA256SUMS.txt | Write-Host
@@ -289,6 +325,7 @@ jobs:
         with:
           name: veyramod-windows-packages
           path: |
+            C:\out\*.exe
             C:\out\*.zip
             C:\out\SHA256SUMS.txt
 
@@ -297,6 +334,7 @@ jobs:
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: |
+            C:\out\*.exe
             C:\out\*.zip
             ${{ env.STAGE }}\veyra_qml_ui.exe
 
@@ -309,19 +347,21 @@ jobs:
           $notes = @'
           ## VeyraMod __TAG__
 
-          基于 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (v2.2.4) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) 修改整合的 **GNU GPL v3.0** 自定义衍生版。
+          基于 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (v2.2.5) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) 修改整合的 **GNU GPL v3.0** 自定义衍生版。
 
           ### 下载说明（按需选择其一）
-          - **老用户 / 已有原版运行库（推荐）**：下载 `VeyraMod-__TAG__-win64-update-patch.zip`（约 10 MB），直接解压覆盖到现有 Veyra / VeyraMod 目录即可；所有个人配置、画质预设、`runtime/` 显卡运行库与 `GameSub/` 字幕库均无损保留。
-          - **首次全新安装**：下载 `VeyraMod-__TAG__-win64-portable.zip`，解压后运行 `veyra_qml_ui.exe`（开源 CI 构建不含闭源第三方 GPU 运行库，可选组件可在软件内按需下载）。
+          - **一键安装 / 覆盖升级（推荐）**：下载 `VeyraMod-__TAG__-win64-Setup.exe`（约 50 MB），双击安装即可自动创建桌面与开始菜单快捷方式；覆盖升级会自动保留已有的 `runtime/` 显卡运行库、`GameSub/` 字幕库与全部个人配置。
+          - **极速增量补丁（老用户）**：下载 `VeyraMod-__TAG__-win64-update-patch.zip`（约 10 MB），直接解压覆盖到现有 Veyra / VeyraMod 目录即可。
+          - **免安装绿色便携包**：下载 `VeyraMod-__TAG__-win64-portable.zip`，解压后运行 `veyra_qml_ui.exe`。
+          - **可选资源说明**：开源 CI 构建不含闭源第三方 GPU 运行库（`runtime/`）与 3 GB 完整电台字幕库（`GameSub/`）；已有旧版目录覆盖升级会自动复用，首次使用可从上游按需拷入一次即可长期复用。
 
           ### 校验与开源许可
           - 文件哈希见附件 `SHA256SUMS.txt`，支持 `gh attestation verify` 校验构建溯源。
-          - 图标采用官方 Phosphor Icons v2.1.1 (MIT)，详见 `THIRD_PARTY_NOTICES.md`。
+          - 图标采用官方 Phosphor Icons v2.1.1 (MIT)，详见 `NOTICE.md` 与 `THIRD_PARTY_NOTICES.md`。
           '@.Replace('__TAG__', $tag)
           $notesFile = "C:\out\RELEASE_NOTES.md"
           $notes | Set-Content -Encoding utf8 $notesFile
-          $files = @(Get-ChildItem C:\out\*.zip | ForEach-Object FullName) + @("C:\out\SHA256SUMS.txt")
+          $files = @(Get-ChildItem C:\out\* -Include *.exe,*.zip | ForEach-Object FullName) + @("C:\out\SHA256SUMS.txt")
           $PSNativeCommandUseErrorActionPreference = $false
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           $exists = ($LASTEXITCODE -eq 0)
