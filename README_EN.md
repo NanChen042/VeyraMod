@@ -93,15 +93,19 @@ Turn local video, capture cards and screen capture into one real-time GPU enhanc
 | **`VeyraMod-<ver>-win64-update-patch.zip`** | ~40 MB | **Fast delta update** for existing VeyraMod folders (extract & overwrite). |
 | **`VeyraMod-<ver>-win64-portable.zip`** | ~110 MB | **Portable archive**: extract anywhere writable and run `veyra_qml_ui.exe`. |
 
-### 2. Optional First-Time Assets (Import Once, Reused Forever)
+### 2. First-Time Optional Packs (Pick One Scenario — Import Once, Reused Forever)
 
-Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and the ~3 GB 4-channel offline audio-fingerprint subtitle databases (`GameSub/`). Download once from upstream and import in one click inside **Settings → Components & Licenses → Import from Official Folder…** (automatically detects `app/runtime/`, `app/runtime_local/`, and `GameSub/` inside official 2.2.5 archives):
+Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and the ~3 GB 4-channel offline audio-fingerprint subtitle databases (`GameSub/`):
 
-- **NVIDIA GPU Runtimes (Standard, 764 MiB)**: [Veyra-2.2.5-NVIDIA-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip) (`app\runtime\`)
-- **AMD GPU Runtimes (Standard, 942 MiB)**: [Veyra-2.2.5-AMD-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip) (`app\runtime\`)
-- **NVIDIA Full Pack (GPU Runtimes + 4-Channel Radio/Lyrics/NPC/Police Subtitles, 2.94 GiB)**: [Part 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [Part 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
-- **Standalone 4-Channel Subtitle Databases**: [`liusihang/Veyra-LocalizationPlus` (`localizationplus-db-2026.12.7`)](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7)
-- **Future upgrades**: Both new and existing users simply run the latest **`VeyraMod-Setup.exe`** — VeyraMod automatically checks `NanChen042/VeyraMod` for updates, and in-place upgrades keep `runtime/`, `GameSub/`, and all preferences untouched.
+- **Option 1 · Basics only** (local playback, capture card, FSR, color grading, normal subtitles): **nothing extra needed** — `Setup.exe` works out of the box.
+- **Option 2 · Full AI GPU Enhancement** (NVIDIA DLSS / VFG Smooth / NR / XeSS, no GTA 6 RadioSub databases): download **1 Standard pack**, extract, and import via **Settings → Components & Licenses → Import from Official Folder…**:
+  - **NVIDIA (764 MiB)**: [Veyra-2.2.5-NVIDIA-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip)
+  - **AMD (942 MiB)**: [Veyra-2.2.5-AMD-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip)
+- **Option 3 · Everything** (Full GPU runtimes + 4-channel Radio/Lyrics/NPC/Police offline subtitles — no need to download the Standard pack above): download both parts of the RadioSub archive, extract `.zip.001` with 7-Zip/Bandizip, and import via **Settings → Components & Licenses → Import from Official Folder…**:
+  - **NVIDIA Full Pack (2.94 GiB)**: [Part 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [Part 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
+  - **AMD Full Pack (3.12 GiB)**: [Part 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001) · [Part 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002)
+  - *(Standalone 4-channel databases: [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7))*
+- **Clean up & future upgrades**: After restarting and verifying components are loaded, you can safely delete the temporary downloaded archive/extracted folder. Future upgrades only require running the newer **`VeyraMod-Setup.exe`** — `runtime/`, `GameSub/`, and all preferences stay intact.
 
 ---
 

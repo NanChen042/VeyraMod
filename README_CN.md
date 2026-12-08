@@ -74,24 +74,26 @@ Windows 实时视频 / 采集卡 GPU 画质增强与离线游戏字幕 HUD 工�
 
 ---
 
-### 第二步：首次按需补充显卡运行库与完整四库语音包（仅需一次，升级永久保留）
+### 第二步：首次使用按需补充运行库 / 四库字幕（三选一，只需一次）
 
-因开源 CI 构建遵循许可协议与体积控制，~85 MB 安装器**不包含**闭源显卡 AI 运行库（`runtime/`）和 3 GB 完整电台语音字幕库（`GameSub/`）。如果只需要基础本地播放/采集卡/FSR/调色/普通字幕，第 1 步装完即可直接用；如需开启 **DLSS / VFG / XeSS** 或 **GTA 6 四库离线字幕（电台/歌词/NPC/警频）**，按下面任一直链下载解压后导入一次即可：
+因开源 CI 构建遵循许可与体积控制，~85 MB 安装器**不包含**闭源显卡 AI 运行库（`runtime/`）与 3 GB 完整电台语音字幕库（`GameSub/`）。**新用户按自己需要的程度三选一即可：**
 
-#### 官方直达下载地址（按需任选）
-- **仅补 NVIDIA 显卡运行库（标准版，764 MiB）**：[Veyra-2.2.5-NVIDIA-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip)
-- **仅补 AMD 显卡运行库（标准版，942 MiB）**：[Veyra-2.2.5-AMD-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip)
-- **NVIDIA 一步到位（显卡运行库 + 完整四库语音包，共 2.94 GiB，下齐两卷后用 7-Zip/Bandizip 解压 `.001`）**：
-  - [Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001)
-  - [Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
-- **AMD 一步到位（显卡运行库 + 完整四库语音包，共 3.12 GiB）**：
-  - [Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001)
-  - [Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002)
-- **单独获取完整四库离线字幕包（电台/歌词/NPC/警频）**：[Veyra-LocalizationPlus · localizationplus-db-2026.12.7](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7)
+- **情况 1 · 只用基础功能**（本地视频 / 采集卡基础播放 / FSR 超分 / 调色 / 普通字幕）：
+  - **除了 `Setup.exe` 什么都不用多下**，装完直接用。
+- **情况 2 · 要开满血 AI 补帧与画质**（NVIDIA DLSS / VFG 补帧丝滑 / NR / XeSS），**不需要** GTA 6 四库语音字幕：
+  - 只需按显卡多下 **1 个标准包**，解压后用软件一键导入即可：
+    - **N 卡（764 MiB）**：[Veyra-2.2.5-NVIDIA-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip)
+    - **A 卡（942 MiB）**：[Veyra-2.2.5-AMD-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip)
+- **情况 3 · 全都要**（满血 AI 补帧画质 + GTA 6 电台/歌词/路人 NPC/警频完整四库中英字幕）：
+  - **不用下上面的标准包**，直接按显卡下齐 **1 套双分卷（共 2 个文件）** 到同一文件夹，用 7-Zip / Bandizip 右键解压 `.zip.001` 后一键导入，一次全齐：
+    - **N 卡完整四库版（2.94 GiB）**：[分卷 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [分卷 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
+    - **A 卡完整四库版（3.12 GiB）**：[分卷 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001) · [分卷 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002)
+    - *(若只需单独获取四库离线字幕包，也可前往 [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7))*
 
-#### 导入方式（推荐一键导入，不用手动翻找 `app\runtime`）
-- **方法 A · 软件内一键导入（最省事）**：打开 VeyraMod → **设置 → 组件与许可 → 「选择官方目录导入…」**，直接选中解压出来的官方文件夹即可。软件会自动识别官方 2.2.5 内部的 **`app\runtime\`**、`app\runtime_local\`（仅厂商组件）以及外层的 **`GameSub\`**，自动复制到当前安装目录并提示重启生效。
-- **方法 B · 手动复制**：注意官方 **2.2.5 便携版**里显卡运行库藏在 **`app\runtime\`** 而不是最外层！手动拷贝时请把官方目录中的 `app\runtime` 复制为 `D:\Game\VeyraMod\runtime`，把 `GameSub` 复制为 `D:\Game\VeyraMod\GameSub`：
+#### 导入步骤（强烈推荐一键导入，不用手动翻 `app\runtime`）
+1. **软件内一键导入（最省事）**：打开 VeyraMod → **设置 → 组件与许可 → 点「选择官方目录导入…」**，直接选中刚才解压出来的官方文件夹。软件会自动识别官方 2.2.5 内部的 **`app\runtime\`**、`app\runtime_local\`（仅厂商组件）以及外层的 **`GameSub\`**，自动复制到当前安装目录并弹出重启确认框。
+2. **导入完成可删临时包**：重启确认组件已加载后，刚才下载解压的官方压缩包和临时文件夹可以**直接删掉释放硬盘空间**。
+3. **手动复制对照结构**（如习惯手动拷贝，注意 2.2.5 的显卡运行库藏在官方包的 **`app\runtime\`** 下而非最外层）：
 
 ```text
 D:\Game\VeyraMod\
@@ -107,7 +109,7 @@ D:\Game\VeyraMod\
 ### 第三步：后续升级与缓存维护
 
 - 软件启动后会自动检查 `NanChen042/VeyraMod` 新版本，有更新时在顶栏正下方弹出提示。
-- 升级时**直接双击新版 `VeyraMod-<版本>-win64-Setup.exe`** 覆盖原目录（或解压 ~10 MB 的 `update-patch.zip` 覆盖），已放好的 `runtime/`、`GameSub/` 和所有个人配置/画质预设均会完整保留，**永远不用重复下载 3 GB 语音包**。
+- 升级时**直接双击新版 `VeyraMod-<版本>-win64-Setup.exe`** 覆盖原目录（便携用户也可解压 `update-patch.zip` 覆盖），已导入的 `runtime/`、`GameSub/` 和所有个人配置/画质预设均会完整保留，**一辈子只需导入一次，永远不用重复下载 3 GB 语音包**。
 - 可在软件内 **设置 → 关于 → 存储与重置** 一键查看缓存/配置/模型空间占用、清理本地缓存或恢复出厂设置。
 
 ---
@@ -117,7 +119,7 @@ D:\Game\VeyraMod\
 - **极度丝滑送显 & 补帧丝滑（`fgSmooth`）**：合入上游 2.2.5 固定 60/120 Hz & G-SYNC 深度送显节奏重构、后台无感切效与默认 GPU 实时调度；2× VFG 采集卡支持「补帧丝滑」动态 2×→3× 卡顿补位（已将「去除重复帧」外置到专业模式→补帧主区，与「补帧丝滑」紧邻，开箱即调）。
 - **D3D12 交换链内字幕与全 HUD**：普通字幕、实时翻译与电台/歌词/NPC/警频四库 HUD 全部合入 D3D12 交换链后置合成，零干扰补帧且不破坏全屏独立翻转；录制 MP4、即时回放与虚拟摄像头默认同步包含字幕与 HUD。
 - **VFG 去白边与 HUD/字幕防拖影重构**：合入 2.2.5 VFG 性能优化版护边降拖影修复、`HudLock` 补帧前擦除、`SubtitleHold` 防弹出残影、8-bit IPTV HLG 三档、NVIDIA NR HDR 高光保护、RTX 40 2× DLSS-G 性能模式及自定义增强快捷键。
-- **VeyraMod 体验升级**：全新轻量级 ~50 MB `Setup.exe` 安装器、自动检查本仓库更新、`设置 → 关于` 存储占用统计/一键清缓存/恢复出厂设置、主题自适应通知条与流畅折叠抽屉交互。
+- **VeyraMod 体验升级**：纯中文轻量级 `Setup.exe` 安装器（默认 `D:\Game\VeyraMod`）、自动检查本仓库更新、`设置 → 组件与许可` 一键导入官方目录、`设置 → 关于` 存储占用统计/一键清缓存/恢复出厂设置、主题自适应通知条与流畅折叠抽屉交互。
 
 [上游 Veyra 2.2.5 完整更新说明](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) · [本地化四库上游 Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
 
