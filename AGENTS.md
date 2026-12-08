@@ -1,12 +1,12 @@
 # Veyra Agent 执行规则
 
-更新：2026-12-06。用户已指定以 Veyra 2.2.4 + GameSub 作为本仓库 main 主线，2.2.2 继续独立维护。本次主线切换不构建或发布新运行包。旧规则全文在[归档](docs/history/rules/AGENTS_before_main_2026-11-18.md)，其中带日期的施工树、版本与授权属于当时记录，不能覆盖用户后续指令。
+更新：2026-11-19。当前任务为整合各功能与修复至本地 main，版本源码 2.2.0。用户要求本轮先不构建。旧规则全文在[归档](docs/history/rules/AGENTS_before_main_2026-11-18.md)，其中带日期的施工树、版本与授权属于当时记录，不能覆盖用户后续指令。
 
 ## 入口与当前状态
 
-- 本仓库主线为 `main`，基于官方 2.2.4 并保留 GameSub。本机当前工作树为 `/Users/liusihang/.codex/worktrees/veyra-version-223/Veyra-GameSub`，目录名沿用历史名称。`E:/项目/Veyra/worktrees/main-claude-anr-20261113` 是上游历史主线位置；重新执行旧 Windows 任务前应确认实际源码。保留旧工程共用 `.git` 和未提交工作。
+- 唯一主线源码：`E:/项目/Veyra/worktrees/main-claude-anr-20261113`，分支`main`。桌面旧工程保留共用`.git`与未提交工作，不能按旧副本删除。
 - 历史 PS5 SDR 修复构建/验证任务：`codex-ps5-sdr-code-values-20261119`，目录分别为`E:/项目/Veyra/{build,tests,logs,reports,tmp}/codex-ps5-sdr-code-values-20261119`。主线已包含完整处理后虚拟摄像机及Claude协议2/有序送帧/OBS节拍修复；实际验证结果以[本轮记录](docs/PS5_SDR_CODE_VALUES_2026-11-19.md)及外部FINAL回执为准。
-- 以下公开发行记录属于 2026-11-19 的历史状态，不代表当前源码版本：当时公开发行版本为 2.1.9。本地整合记录见 [当前状态](docs/CURRENT_STATUS.md) 和 WORKLOG。11月17日虚拟摄像机附加包的既有发布记录见WORKLOG；八项PR已按先前授权推送；当前PS5截图修复不新增push/Release/代发消息或关机授权。
+- 公开发行版本仍为 2.1.9。本地整合记录见 [当前状态](docs/CURRENT_STATUS.md) 和 WORKLOG。11月17日虚拟摄像机附加包的既有发布记录见WORKLOG；八项PR已按先前授权推送；当前PS5截图修复不新增push/Release/代发消息或关机授权。
 - 先读[当前状态](docs/CURRENT_STATUS.md)、[开发验证](docs/DEVELOPMENT.md)、任务对应计划/记录及[WORKLOG](docs/WORKLOG.md)，按需查[历史索引](docs/history/INDEX.md)。不要重新执行旧Loop、STOP、控制哈希或旧UI-only scope guard来阻塞后续已授权工作。
 
 ## 工作纪律
@@ -38,7 +38,7 @@
 - 正常增强/视频导出不得新增像素回读、逐pass CPU fence等待或无界队列。虚拟摄像机是已明确授权的兼容输出边界：开启时才运行GPU NV12转换/有界异步回读及共享队列，不使渲染线程等待消费者；摄像机视频与音频单独处理，XeSS显示端生成帧不冒充图内输出。
 - Guidance遵守current→previous、post-SR workingExtent像素单位，低置信度衰减；depth/confidence格式、资源状态和NGX参数沿用既有合同。
 - RAII与逆序释放、受限绝对路径加载、HRESULT/NGX错误、尺寸/格式及GPU计时日志保持。Smooth Motion由用户自行管理，不改驱动，不把其生成帧冒充软件录制输出。
-- **VFG 采用官方 2.2.4 方案（用户于 2026-12-05 明确确认，取代原厂商隔离规则）**：保留官方 2.2.4 的统一性能优化版 DirectML + HLSL 路径及 CUDA 原版选择，按上游能力检查和回退规则运行。不得恢复已撤销的“NVIDIA 禁用 DirectML VFG”限制。
+- **AMD VFG 与 NVIDIA VFG 严禁混用（永久规则）**：AMD 显卡（`VendorId == 0x1002`）专属 DirectML + HLSL 补帧后端（`FrameGenerationBackend::AmdVfg` / `pipeline::VfgAmdDmlBackend` / `HardwareEffect::AmdVfg`）仅限 AMD 显卡使用；NVIDIA 显卡（`VendorId == 0x10DE`）必须继续维持原版原生 CUDA VFG（`FrameGenerationBackend::Vfg` / `pipeline::VfgBackend` / `HardwareEffect::Vfg`）。严禁将 NVIDIA 显卡路由、回退或混用到 DirectML VFG，亦严禁在 AMD 显卡上调用原生 CUDA VFG；五层门控（`EffectAvailability` / UI 能力扫描 / `GraphDescription` & `ExportFeaturePolicy` / `EnhanceGraph::initAmdVfg` / `VfgAmdDmlBackend::initialize`）不得削弱或绕过。详见 `docs/AMD_VFG_DML_2026-12-02.md`。
 - **60/120 Hz 固定刷新补帧节奏、真实上屏 1% Low 与防丢帧铁律（永久规则）**：
   1. **真实上屏硬门槛（以物理上屏为准，不以提交 1% Low 替代）**：60/120 Hz 固定刷新「自动同步」开启实时补帧时，必须**同时**满足：(a) **真实上屏零丢帧 / 零“重复 1 帧 + 顶掉 1 帧”振荡**（`dP > availableRefreshes == 0`、`dR >= 3 == 0`；59.94@60 Hz 仅允许数学频差单刷重复约 1 次/16.68 s，同频 60.00@60 Hz 接近 0）；(b) **真实上屏 1% Low（10 s p99）达标**（60 Hz 下 ≥ 55 fps，120 Hz 下 ≥ 110 fps；严禁放任固定刷新振荡退回 30/60 fps 上屏卡顿）；(c) **端到端上屏延迟不高于基线（≤ +1.0 ms）**。
   2. **界面三项指标契约**：界面默认展示 **提交帧 + 上屏帧 + 1% Low 帧**，其中 **1% Low 严格取自真实 DXGI 上屏 1% Low**，严禁回退或冒充为提交 1% Low；在允许撕裂（Tearing）或 XeSS 接管等无 DXGI 上屏统计的模式下，1% Low 如实显示 `—`。

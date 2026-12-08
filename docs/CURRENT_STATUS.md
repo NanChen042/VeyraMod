@@ -1,12 +1,14 @@
 ﻿# 当前项目状态
 
-本仓库（**VeyraMod**）基于上游 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (`v2.2.4`) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与警情/歌词/路人 HUD）整合改造而成（更新于 2026-12-07）。语音数据库作为独立资源交付，不写入源码 Git。
+本仓库（**VeyraMod**）基于上游 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (`v2.2.5`) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与警情/歌词/路人 HUD）整合改造而成（同步于 2026-12-08）。语音数据库作为独立资源交付，不写入源码 Git。
+
+- **[Veyra 2.2.5](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) 正式发布**：包含补帧丝滑（`fgSmooth`）与 60→30 智能兼容联动、固定 60/120 Hz & G-SYNC 节奏修复、后台无感切效、VFG 性能优化版边缘白边与拖影修复、`HudLock` 补帧前擦除与 `SubtitleHold` 重构、D3D12 交换链内字幕与全 HUD 管线（录制/即时回放/虚拟摄像机默认双层后置合成）、上游 [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus) `dev-26.12.7` 同步、覆盖安装白名单残留清理与跨版本私有脏缓存清理。[完整更新说明](RELEASE_NOTES_2.2.5.md) · [对应源码](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5-sources) · [工作日志](WORKLOG.md)。
 
 以下为上游历史状态记录。
 
-- 2026-12-06（LocalizationPlus）：以 Veyra 2.2.4 为基底整合 C++ 原生声纹检索引擎、四套数据库（电台/歌曲/路人/警用）、原生风格警情/歌词 HUD 与 GameSub 在线更新。详见 [2.2.4 基底升级记录](GAMESUB_BASE_2.2.4.md)。
+- 2026-12-06（LocalizationPlus）：整合 C++ 原生声纹检索引擎、四套数据库（电台/歌曲/路人/警用）、原生风格警情/歌词 HUD 与 GameSub 在线更新。
 - 2026-12-05（Veyra 上游）：[Veyra 2.2.4](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4) 正式发布。[完整更新说明](RELEASE_NOTES_2.2.4.md)。
-- [2.2.3 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3) · [2.2.2 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.2)。
+- [2.2.3 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3) · [2.2.2 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.2) · [完整更新](RELEASE_NOTES_2.2.2.md) · [构建记录](BUILD_2.2.2.md)。
 
 [2.2.1 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.1) · [构建记录](BUILD_2.2.1.md)。
 

@@ -193,19 +193,24 @@ void QmlPlayerBridge::setLaunchAtLogin(bool enabled) {
         emit notice(tr("没能更改 Windows 启动项（错误 %1）").arg(status), true);
     emit launchAtLoginChanged();
 }
-// GPU priority (2.2.3 stabilisation). "Auto" (and an unset profile): High in a window, Realtime
-// in fullscreen (user, 2026-11-29). Windowed Realtime under full load starved every other
-// program and froze one user's desktop, so a window never gets it automatically; in fullscreen
-// and for a manual "实时" the engine's GpuOverloadGuard holds it at High while the GPU is
-// overloaded, and this text only reports that state. D1 (2.2.3 plan, issue #437): the automatic
-// fullscreen Realtime stays at High until DXGI confirms an overlay or independent
-// flip for 2 s (AutoRealtimeGate).
-static gfx::GpuPriority automaticGpuPriority(bool fullscreen) {
+namespace {
+bool isGpuPriorityMode(const QString& mode) {
+    return mode == QLatin1String("auto") || mode == QLatin1String("normal") ||
+           mode == QLatin1String("high") || mode == QLatin1String("realtime");
+}
+// Auto uses High in a window. The engine gates its fullscreen Realtime request
+// on direct presentation and GPU headroom (issue #437).
+gfx::GpuPriority automaticGpuPriority(bool fullscreen) {
     return fullscreen ? gfx::GpuPriority::Realtime : gfx::GpuPriority::High;
 }
-void QmlPlayerBridge::applyAutomaticGpuPriority() {
+} // namespace
+
+QString QmlPlayerBridge::gpuPriorityMode() const {
     const auto mode = impl_->prefString("gpuPriority");
-    if (!mode.isEmpty() && mode != QLatin1String("auto")) return;
+    return isGpuPriorityMode(mode) ? mode : QStringLiteral("realtime");
+}
+void QmlPlayerBridge::applyAutomaticGpuPriority() {
+    if (gpuPriorityMode() != QLatin1String("auto")) return;
     const auto target = automaticGpuPriority(impl_->presentation.fullscreen);
     const auto current = gfx::gpuPriorityStatus();
     if (current.requested == target && current.automatic) return;
@@ -214,8 +219,7 @@ void QmlPlayerBridge::applyAutomaticGpuPriority() {
 }
 QString QmlPlayerBridge::gpuPriorityStatus() const {
     const auto status=gfx::gpuPriorityStatus();
-    const auto mode=impl_->prefString("gpuPriority");
-    const bool automatic=mode.isEmpty()||mode==QLatin1String("auto");
+    const bool automatic=gpuPriorityMode()==QLatin1String("auto");
     const auto name=[](int priority){return priority==5?tr("实时"):priority==4?tr("高"):tr("普通");};
     if(status.state==gfx::GpuPriorityState::Pending)return automatic?tr("自动（窗口高 · 全屏实时），创建显卡会话后生效"):tr("创建显卡会话后生效");
     if(status.state==gfx::GpuPriorityState::Unavailable)return tr("系统不支持调整 GPU 优先级");
@@ -419,13 +423,15 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         {"vfgHighFlowResolution", {384, 540}},
         {"vsrStrength", {0, 100}},
         {"nisSharpness", {0, 100}}};
-    static const QStringList flags{"gameSubEnabled", "recordHevc", "recordCfr", "recordAudio", "recordGameSubHud", "recordMic", "recordMicTrack", "replayEnabled", "subtitleEnabled", "subtitleBackground", "subtitleFit",
+    static const QStringList flags{"gameSubEnabled", "recordHevc", "recordCfr", "recordAudio", "recordGameSubHud", "virtualCameraSubtitles", "recordMic", "recordMicTrack", "replayEnabled", "subtitleEnabled", "subtitleBackground", "subtitleFit",
                                    "subtitleSecondLanguage", "audioForceStereo", "captureAudioMonitor", "captureHdmiPassthrough", "holdCompare",
                                    "magewellLowLatency", "blackmagicNativeCapture", "captureShowAllFrameRates", "cinePillHidden", "exportStopsPlayback", "obsGameCapture", "autoResume", "startFullscreen", "fullscreenMemoryProtection", "prewarmEnhancement", "prewarmNgxCore", "processAtDisplaySize", "hdrFgCompatibility", "computeOnMonitorGpu", "deinterlace", "networkAutoReconnect",
                                    // 设置 → 外观 → 启动动画 / 启动音乐 / 剔除遮罩（2.1.9）
                                    "introAnimation", "introMusic", "exclusionOverlay", "fullscreenFrameStats",
                                    "sourcePresetMemory", "playlistPinned", "fgBorderGuard", "fgAntiFlicker", "amdFlowPyramid", "amdFlowObject",
-                                   "vfgPerfOptimized", "fsr4Win10Unlock", "autoWindowsHdr", "proMetersCollapsed", "proMetersExpanded"};
+                                   "vfgPerfOptimized", "fsr4Win10Unlock", "autoWindowsHdr", "proMetersCollapsed", "proMetersExpanded",
+                                   // Node canvas: left-drag pan for a keyboard or trackpad with no middle button.
+                                   "nodeHandPan"};
     QVariant stored;
     if (ranges.contains(key)) {
         bool ok = false; const int n = value.toInt(&ok);
@@ -502,9 +508,9 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         if (v != QLatin1String("software") && v != QLatin1String("gpu")) return false;
         stored = v;
     } else if (key == QLatin1String("gpuPriority")) {
-        const QString v=value.toString();
-        if(v!=QLatin1String("auto")&&v!=QLatin1String("normal")&&v!=QLatin1String("high")&&v!=QLatin1String("realtime"))return false;
-        stored=v;
+        const QString v = value.toString();
+        if (!isGpuPriorityMode(v)) return false;
+        stored = v;
     } else if (key == QLatin1String("presentScaling")) {
         const QString v = value.toString();
         if (v != QLatin1String("high") && v != QLatin1String("fast")) return false;
@@ -568,6 +574,7 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
 void QmlPlayerBridge::applyPreference(const QString& key) {
     if (key == QLatin1String("gameSubEnabled")) {
         const bool enabled = impl_->prefBool("gameSubEnabled", false);
+        if (enabled) impl_->gameSubHudSourceChecked = false;
         if (enabled == gameSubEnabled()) return;
         const auto s = impl_->engine.snapshot();
         if (enabled) liveTranslation_->setPlayback(s.sessionId, false, true);
@@ -605,6 +612,37 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
         return;
     }
     if(key==QLatin1String("virtualCameraFps")&&virtualCameraEnabled())setVirtualCameraEnabled(true);
+    if(key==QLatin1String("virtualCameraSubtitles")){
+        const bool include=impl_->prefBool("virtualCameraSubtitles",true);
+        impl_->engine.setVirtualCameraIncludeOverlays(include);
+        const bool stillNeeded=(recording()||replayEnabled())&&impl_->prefBool("recordGameSubHud",true);
+        if(!include&&!stillNeeded){
+            impl_->captureSubtitleRasterizer.clearCache();
+            if(impl_->engine.captureOverlays().subtitles.serial()!=0)
+                impl_->engine.captureOverlays().subtitles.publish({});
+            if(!impl_->activeRecordingHudMailbox)impl_->recordingHud.reset();
+            if(impl_->engine.captureOverlays().gameSubHud.serial()!=0)
+                impl_->engine.captureOverlays().gameSubHud.publish({});
+        }
+        drawSubtitleOverlay();
+        emit virtualCameraChanged();
+        return;
+    }
+    if(key==QLatin1String("recordGameSubHud")){
+        syncReplay();
+        const bool stillNeeded=(virtualCameraEnabled()&&impl_->prefBool("virtualCameraSubtitles",true))
+            ||((recording()||replayEnabled())&&impl_->prefBool("recordGameSubHud",true));
+        if(!stillNeeded){
+            impl_->captureSubtitleRasterizer.clearCache();
+            if(impl_->engine.captureOverlays().subtitles.serial()!=0)
+                impl_->engine.captureOverlays().subtitles.publish({});
+            if(impl_->recordingHud)impl_->recordingHud.reset();
+            if(impl_->engine.captureOverlays().gameSubHud.serial()!=0)
+                impl_->engine.captureOverlays().gameSubHud.publish({});
+        }
+        drawSubtitleOverlay();
+        return;
+    }
     if(key==QLatin1String("captureAudioMonitor"))
         impl_->engine.setCaptureAudioMonitoring(impl_->prefBool("captureAudioMonitor",true));
     // The replay buffer re-arms with what a recording would use.
@@ -629,13 +667,13 @@ void QmlPlayerBridge::applyPreference(const QString& key) {
         impl_->engine.setEnhancementPrewarmEnabled(impl_->prefBool("prewarmEnhancement",false));
         if(impl_->prefBool("prewarmEnhancement",false))scheduleEnhancementPrewarm();
     }
-    if(key==QLatin1String("gpuPriority")){
-        const auto value=impl_->prefString("gpuPriority");
-        // "auto" and unset: High in a window, Realtime in fullscreen; explicit choices are kept.
-        const bool explicitClass=value==QLatin1String("normal")||value==QLatin1String("realtime")||value==QLatin1String("high");
-        gfx::requestGpuPriority(value==QLatin1String("normal")?gfx::GpuPriority::Normal:
-                                value==QLatin1String("realtime")?gfx::GpuPriority::Realtime:
-                                value==QLatin1String("high")?gfx::GpuPriority::High:automaticGpuPriority(impl_->presentation.fullscreen),!explicitClass);
+    if (key == QLatin1String("gpuPriority")) {
+        const auto mode = gpuPriorityMode();
+        const bool automatic = mode == QLatin1String("auto");
+        const auto priority = automatic ? automaticGpuPriority(impl_->presentation.fullscreen)
+            : mode == QLatin1String("normal") ? gfx::GpuPriority::Normal
+            : mode == QLatin1String("high") ? gfx::GpuPriority::High : gfx::GpuPriority::Realtime;
+        gfx::requestGpuPriority(priority, automatic);
     }
     if(key==QLatin1String("overlayCompat"))updateLiveCompanionCompat();
     if(key==QLatin1String("obsCompat"))applyCoRunningCap();
@@ -808,11 +846,21 @@ const QVariantMap& shortcutDefaults() {
         {"rotateVideo", "Ctrl+R"},
         {"subtitleToggle", "B"}, {"subtitleDelayBack", "Z"}, {"subtitleDelayForward", "X"},
         {"subtitleCyclePrimary", "T"}, {"subtitleCycleSecondary", "Y"},
-        {"openFile", "Ctrl+O"}, {"openUrl", "Ctrl+U"}, {"exportPage", "Ctrl+E"}
+        {"openFile", "Ctrl+O"}, {"openUrl", "Ctrl+U"}, {"exportPage", "Ctrl+E"},
+        // Enhancement hotkeys. Ctrl+Alt keeps them off playback keys.
+        {"presetNext", "Ctrl+Alt+PgDown"}, {"presetPrev", "Ctrl+Alt+PgUp"},
+        {"fgMultiplierCycle", "Ctrl+Alt+G"}, {"fgToggle", "Ctrl+Alt+F"},
+        {"srToggle", "Ctrl+Alt+S"}, {"nrToggle", "Ctrl+Alt+N"}, {"compareToggle", "Ctrl+Alt+C"}
     };
     return d;
 }
+// Typing into a text field (any Veyra window) never triggers a key action.
+bool textFocus() {
+    const QObject* focus = QGuiApplication::focusObject();
+    return focus && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit"));
 }
+}
+bool QmlPlayerBridge::textInputFocused() const { return textFocus(); }
 QVariantMap QmlPlayerBridge::shortcuts() const {
     QVariantMap out = shortcutDefaults();
     const auto custom = impl_->prefs.value("shortcuts").toMap();
@@ -846,8 +894,11 @@ bool QmlPlayerBridge::setShortcut(const QString& action, const QString& sequence
     const QKeySequence seq(sequence, QKeySequence::PortableText);
     if (seq.isEmpty() || seq.count() != 1) { emit notice(tr("无效的按键"), true); return false; }
     const QString text = seq.toString(QKeySequence::PortableText);
-    // Keys the shell already owns cannot be taken over.
-    static const QStringList reserved{"Esc", "F11", "Home", "Shift+Z", "Shift+X", "Alt+Return"};
+    // Keys the shell already owns cannot be taken over, including its fixed
+    // Ctrl+Alt chords (controller panel, perf mark, stream stats, PS5 mic): a
+    // second Shortcut on the same sequence would make both ambiguous.
+    static const QStringList reserved{"Esc", "F11", "Home", "Shift+Z", "Shift+X", "Alt+Return", "Alt+Enter",
+                                      "Ctrl+Alt+F1", "Ctrl+Alt+M", "Ctrl+Alt+Shift+S", "Ctrl+Alt+Shift+M"};
     if (reserved.contains(text)) { emit notice(tr("%1 已被固定功能占用").arg(text), true); return false; }
     const auto current = shortcuts();
     for (auto it = current.begin(); it != current.end(); ++it)
@@ -911,15 +962,20 @@ void QmlPlayerBridge::updateGameSubGpuPriorityCap() {
     const auto& s = i.snapshot;
     const bool playing = gameSubPlaybackAllowed(s.running, s.image, s.failed, i.openingSource,
                                                 s.transport == engine::TransportState::Playing);
-    const auto mode = i.prefString("gpuPriority");
-    const bool automatic = mode.isEmpty() || mode == QLatin1String("auto");
+    const bool automatic = gpuPriorityMode() == QLatin1String("auto");
+    const bool separateGpuOverlay =
+        (i.displayHud && i.displayHud->usesSeparateGpuDevice()) ||
+        (i.recordingHud && i.recordingHud->usesSeparateGpuDevice()) ||
+        (!softwareUiActive() && i.prefString("uiRenderer") == QLatin1String("gpu"));
     const bool protect = gameSubProtectGpuPriority(automatic, gameSubEnabled(), playing,
         i.prefInt("gameSubRadioEnabled",1)!=0, i.prefInt("gameSubNpcEnabled",1)!=0,
-        i.prefInt("gameSubLyricsEnabled",1)!=0, i.prefInt("gameSubPoliceEnabled",1)!=0);
+        i.prefInt("gameSubLyricsEnabled",1)!=0, i.prefInt("gameSubPoliceEnabled",1)!=0,
+        separateGpuOverlay);
     if (protect == i.gameSubGpuPriorityCap) return;
     i.gameSubGpuPriorityCap = protect;
     applyCoRunningCap();
-    veyra::log::info("gpu-priority",std::format("GameSub display automatic cap={}",protect?"High":"none"));
+    veyra::log::info("gpu-priority",std::format("GameSub display automatic cap={} separateGpuOverlay={}",
+        protect?"High":"none", separateGpuOverlay));
 }
 
 // The field hangs with 抖音直播伴侣 (2026-10-15) came with this process at Realtime GPU
@@ -984,8 +1040,7 @@ bool QmlPlayerBridge::eventFilter(QObject* watched, QEvent* event) {
             const QKeySequence hold(shortcuts().value("hold").toString(), QKeySequence::PortableText);
             const int pressed = key->key() | int(key->modifiers() & ~Qt::KeypadModifier);
             // Typing into a text field never compares.
-            const QObject* focus = QGuiApplication::focusObject();
-            const bool typing = focus && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit"));
+            const bool typing = textFocus();
             // The walkthrough owns keyboard input, including custom hold-to-compare bindings.
             const bool onboarding = watched->property("onboardingActive").toBool();
             if (!hold.isEmpty() && hold[0].toCombined() == pressed && !typing && !onboarding && impl_->prefBool("holdCompare", true)) {

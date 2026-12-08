@@ -235,10 +235,10 @@ jobs:
             }
           }
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" $stage
-          foreach ($f in 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README_EN.md') {
+          foreach ($f in 'LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README_EN.md') {
             if (Test-Path $f) { Copy-Item $f $stage }
           }
-          foreach ($f in 'LICENSE', 'THIRD_PARTY_NOTICES.md') {
+          foreach ($f in 'LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.md') {
             if (Test-Path $f) { Copy-Item $f $patchStage }
           }
           @'
