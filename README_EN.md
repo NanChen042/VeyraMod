@@ -41,18 +41,22 @@ Turn local video, capture cards and screen capture into one real-time GPU enhanc
 <br>
 
 <p align="center">
-  <a href="https://github.com/Likely7/Veyra-NRVideo/blob/main/assets/veyra-2.0.0-promo.mp4">
-    <img src="assets/veyra-2.0.0-promo.webp" alt="Veyra 2.0 promo — click to play" width="100%">
+  <img src="docs/images/veyramod/home-light.png" alt="VeyraMod Home (Light Studio)" width="49%">
+  &nbsp;
+  <img src="docs/images/veyramod/home-dusk.png" alt="VeyraMod Home (Dusk Twilight)" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/images/veyramod/pro-fg-light.png" alt="VeyraMod Professional Mode" width="100%">
+</p>
+
+<p align="center">
+  <a href="assets/veyra-2.0.0-promo.mp4">
+    <img src="assets/veyra-2.0.0-promo.webp" alt="Veyra real-time enhancement demo — click to play MP4" width="100%">
   </a>
 </p>
 
 <p align="center"><i>One engine. Any source. Real-time enhancement.</i></p>
-
-<br>
-
-<p align="center">
-  <img src="docs/images/2.0.0/professional-mode.png" alt="Veyra Professional Mode" width="100%">
-</p>
 
 <br>
 

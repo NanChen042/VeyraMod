@@ -211,6 +211,44 @@ jobs:
           }
           Copy-Item C:\v\installed\x64-windows\bin\*.dll $stage
           Copy-Item C:\dovi\bin\*.dll $stage
+          # Bundle OpenSSL 3 runtime DLL(s) (libcrypto-3-x64.dll) linked by veyra_portable_manifest / UpdateChecker.
+          $opensslCandidates = @()
+          if (Test-Path C:\b\CMakeCache.txt) {
+            $cacheLine = Select-String -Path C:\b\CMakeCache.txt -Pattern '^OPENSSL_CRYPTO_LIBRARY:FILEPATH=(.+)$' | Select-Object -First 1
+            if ($cacheLine) {
+              $libDir = Split-Path -Parent $cacheLine.Matches[0].Groups[1].Value
+              $p = $libDir
+              for ($depth = 0; $depth -lt 5 -and $p; $depth++) {
+                $binDir = Join-Path $p 'bin'
+                if (Test-Path -LiteralPath $binDir) { $opensslCandidates += $binDir }
+                $p = Split-Path -Parent $p
+              }
+            }
+          }
+          $opensslCandidates += @(
+            "$env:ProgramFiles\OpenSSL-Win64\bin",
+            "$env:ProgramFiles\OpenSSL\bin",
+            'C:\OpenSSL-Win64\bin'
+          )
+          $copiedCrypto = $false
+          foreach ($dir in ($opensslCandidates | Select-Object -Unique)) {
+            $cryptoDll = Join-Path $dir 'libcrypto-3-x64.dll'
+            if (Test-Path -LiteralPath $cryptoDll) {
+              Copy-Item -LiteralPath $cryptoDll -Destination $stage -Force
+              Copy-Item -LiteralPath $cryptoDll -Destination $patchStage -Force
+              $sslDll = Join-Path $dir 'libssl-3-x64.dll'
+              if (Test-Path -LiteralPath $sslDll) {
+                Copy-Item -LiteralPath $sslDll -Destination $stage -Force
+                Copy-Item -LiteralPath $sslDll -Destination $patchStage -Force
+              }
+              Write-Host "Bundled OpenSSL DLLs from $dir"
+              $copiedCrypto = $true
+              break
+            }
+          }
+          if (-not $copiedCrypto) {
+            throw 'OpenSSL runtime libcrypto-3-x64.dll not found on runner'
+          }
           $savedPath = $env:PATH
           try {
             $env:PATH = "$env:QT_ROOT_DIR\bin;$env:SystemRoot\System32;$env:SystemRoot"
@@ -235,6 +273,54 @@ jobs:
             }
           }
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" $stage
+          # Fail fast in CI if any non-Windows DLL imported by veyra_qml_ui.exe is missing from $stage.
+          function Get-PeImports([string]$pePath) {
+            $data = [System.IO.File]::ReadAllBytes($pePath)
+            $eLfanew = [BitConverter]::ToUInt32($data, 0x3C)
+            $numSec = [BitConverter]::ToUInt16($data, $eLfanew + 6)
+            $optSize = [BitConverter]::ToUInt16($data, $eLfanew + 20)
+            $optOff = $eLfanew + 24
+            $magic = [BitConverter]::ToUInt16($data, $optOff)
+            $impRva = [BitConverter]::ToUInt32($data, $optOff + $(if ($magic -eq 0x20B) { 120 } else { 104 }))
+            if ($impRva -eq 0) { return @() }
+            $secOff = $optOff + $optSize
+            $secs = @()
+            for ($si = 0; $si -lt $numSec; $si++) {
+              $so = $secOff + $si * 40
+              $secs += ,@([BitConverter]::ToUInt32($data, $so + 12), [Math]::Max([BitConverter]::ToUInt32($data, $so + 8), [BitConverter]::ToUInt32($data, $so + 16)), [BitConverter]::ToUInt32($data, $so + 20))
+            }
+            $rvaToOff = { param([uint32]$rva) foreach ($s in $secs) { if ($rva -ge $s[0] -and $rva -lt ($s[0] + $s[1])) { return [int]($s[2] + ($rva - $s[0])) } }; return -1 }
+            $off = & $rvaToOff $impRva
+            if ($off -lt 0) { return @() }
+            $dlls = @()
+            while ($true) {
+              $nameRva = [BitConverter]::ToUInt32($data, $off + 12)
+              if ($nameRva -eq 0) { break }
+              $noff = & $rvaToOff $nameRva
+              $end = $noff; while ($data[$end] -ne 0) { $end++ }
+              $dlls += [System.Text.Encoding]::ASCII.GetString($data, $noff, $end - $noff)
+              $off += 20
+            }
+            return $dlls
+          }
+          $sys32 = Join-Path $env:SystemRoot 'System32'
+          $seenDlls = @{}; $dllQueue = [System.Collections.Queue]::new(); $dllQueue.Enqueue("$stage\veyra_qml_ui.exe"); $missingDlls = @()
+          while ($dllQueue.Count -gt 0) {
+            $curPe = $dllQueue.Dequeue()
+            foreach ($dllName in (Get-PeImports $curPe)) {
+              $low = $dllName.ToLowerInvariant()
+              if ($seenDlls.ContainsKey($low) -or $low.StartsWith('api-ms-win-') -or $low.StartsWith('ext-ms-win-')) { continue }
+              $seenDlls[$low] = $true
+              $pStage = Join-Path $stage $dllName
+              $pSys = Join-Path $sys32 $dllName
+              if (Test-Path -LiteralPath $pStage) { $dllQueue.Enqueue($pStage) }
+              elseif (-not (Test-Path -LiteralPath $pSys)) { $missingDlls += "$(Split-Path -Leaf $curPe) -> $dllName" }
+            }
+          }
+          if ($missingDlls.Count -gt 0) {
+            throw ("Missing runtime DLL(s) in stage: " + ($missingDlls -join '; '))
+          }
+          Write-Host "PE import check passed ($($seenDlls.Count) DLLs verified, 0 missing)."
           foreach ($f in 'LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README_EN.md') {
             if (Test-Path $f) { Copy-Item $f $stage }
           }

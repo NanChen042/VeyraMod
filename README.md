@@ -20,6 +20,48 @@ Windows 实时视频 / 采集卡 GPU 画质增强与离线游戏字幕 HUD 工�
 
 ---
 
+## 界面预览与实机演示
+
+<p align="center">
+  <img src="docs/images/veyramod/home-light.png" alt="VeyraMod 首页（浅色纸白主题）" width="49%">
+  &nbsp;
+  <img src="docs/images/veyramod/home-dusk.png" alt="VeyraMod 首页（日落深靛紫主题）" width="49%">
+</p>
+
+<p align="center"><sub>浅色纸白与日落双主题首页 · Liquid Glass 悬浮顶栏 · 6 组全局强调色实时切换</sub></p>
+
+<p align="center">
+  <img src="docs/images/veyramod/pro-fg-light.png" alt="VeyraMod 专业模式（实时播放、补帧与去除重复帧）" width="100%">
+</p>
+
+<p align="center"><sub>专业模式工作台 · 实时帧率与上屏遥测 · 外置「识别 30 帧主机游戏（去除重复帧）」与 2.2.5 补帧丝滑控制</sub></p>
+
+<p align="center">
+  <img src="docs/images/veyramod/settings-look-light.png" alt="VeyraMod 设置与外观定制" width="100%">
+</p>
+
+<p align="center"><sub>无边框设置面板 · 界面配色与主题强调色 · 内置「一键导入官方运行库/四库字幕」与「存储统计/清理缓存/恢复出厂」</sub></p>
+
+### 实机增强效果演示与 2.2.5 核心实测对比
+
+<p align="center">
+  <a href="assets/veyra-2.0.0-promo.mp4">
+    <img src="assets/veyra-2.0.0-promo.webp" alt="Veyra 实时超分与补帧效果演示（点击查看高清 MP4 视频）" width="100%">
+  </a>
+</p>
+
+<p align="center"><sub>实时超分与补帧动态演示（点击画面打开仓库内置高清视频 <code>assets/veyra-2.0.0-promo.mp4</code>）</sub></p>
+
+<p align="center">
+  <img src="docs/images/2.2.5/vfg-221-fgsmooth-benchmark.png" alt="Veyra 2.2.5 补帧丝滑 50ms 掉帧补位与切效停顿实测" width="49%">
+  &nbsp;
+  <img src="docs/images/2.2.5/hud-and-subtitle-hold-225.png" alt="Veyra 2.2.5 实时 HUD 锁定与游戏字幕防拖影重构对比" width="49%">
+</p>
+
+<p align="center"><sub>2.2.5 核心升级实测：补帧丝滑（fgSmooth）与 9–22× 切效提速（左） · 重构 HUD 锁定与字幕防拖影对比（右）</sub></p>
+
+---
+
 ## 安装、语音包/运行库补充与升级指南
 
 ### 第一步：下载并安装（新老用户均直接用 `Setup.exe`）
