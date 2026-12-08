@@ -79,13 +79,31 @@ Turn local video, capture cards and screen capture into one real-time GPU enhanc
 
 **📖 [English User Guide / GitHub Wiki](https://github.com/Likely7/Veyra-NRVideo/wiki)** — installation, software setup, capture card compatibility, troubleshooting, and community-tested solutions. [中文知识库（飞书）](https://qcnv4i7tnd7l.feishu.cn/wiki/space/7688258025282358221?ccm_open_type=lark_wiki_spaceLink&open_tab_from=wiki_home).
 
-## Latest update · 2.2.4
+## Install, Optional Packs & Upgrade
 
-- Rebuilt fixed-refresh frame pacing (`DisplayLockedPacing`) across 60/120/144/180 Hz displays, true DXGI scanout FPS + monitor-agnostic 200 ms 1% low, and eliminated false FG scheduling downgrades.
-- Unified NVIDIA and AMD under default-on DirectML + HLSL Performance Optimized VFG with Flash-LDS fused `FGX_Medium` shaders.
-- Upgrades for PS5/Xbox streaming & controllers (PS5 auto vehicle adaptive triggers, Xbox WebView2 V2 & capture control fixes), GameSub audio-fingerprint subtitles, Dolby Vision/HDR, Intel Arc FSR4, AMD NR, OBS virtual camera, CLI/IPC, and 10-language UI.
+### 1. Download ([Releases](https://github.com/NanChen042/VeyraMod/releases))
 
-[Full 2.2.4 changes](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4) · [2.2.3 release](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3)
+| Package | Approx. Size | Best For |
+| --- | --- | --- |
+| **`VeyraMod-<ver>-win64-Setup.exe`** (Recommended) | ~50 MB | **First-time install & one-click upgrades**: creates Start Menu / Desktop shortcuts and **preserves existing `runtime/`, `GameSub/`, and all user settings** when upgrading in place. |
+| **`VeyraMod-<ver>-win64-update-patch.zip`** | ~10 MB | **Fast delta update** for existing VeyraMod folders (extract & overwrite). |
+| **`VeyraMod-<ver>-win64-portable.zip`** | ~60 MB | **Portable archive**: extract anywhere writable and run `veyra_qml_ui.exe`. |
+
+### 2. Optional First-Time Assets (Copy Once, Reused Forever)
+
+Open-source CI builds exclude proprietary vendor GPU runtimes (`runtime/`) and the ~3 GB 4-channel offline audio-fingerprint subtitle databases (`GameSub/`). Copy them once into your VeyraMod install directory:
+
+- **GPU Runtimes (`runtime/`) + Full 4-Channel Radio/Lyrics/NPC/Police Subtitles (`GameSub/`)**: download the upstream [Veyra v2.2.5](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) RadioSub archive (`.zip.001` + `.zip.002`) and copy `runtime/` and `GameSub/` into your VeyraMod folder — or grab the 4-channel databases standalone from [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7).
+- **Future upgrades**: VeyraMod automatically checks `NanChen042/VeyraMod` for new releases. Running a newer `Setup.exe` (or extracting `update-patch.zip`) keeps `runtime/`, `GameSub/`, and all preferences untouched.
+
+---
+
+## Latest update · 2.2.5-mod
+
+- **Veyra 2.2.5 Core**: Frame-generation smoothness (`fgSmooth` dynamic 2×→3× drop fill), rebuilt fixed-refresh & G-SYNC pacing, background effect switching, unified in-swapchain D3D12 subtitles & full HUD (included in MP4 recording, instant replay, and Virtual Camera with zero FG interference), VFG border/ghosting fixes, rewritten pre-FG `HudLock` & `SubtitleHold`, and LocalizationPlus `dev-26.12.7`.
+- **VeyraMod Customizations**: Liquid Glass top dock, borderless studio inspector, anti-aliased Qt text rendering, 6 accent swatches, surfaced Duplicate Frame Removal in the main FG panel, Settings → About storage usage & cache/factory reset tools, and ~50 MB `Setup.exe` + ~10 MB delta patch packaging.
+
+[Upstream 2.2.5 release notes](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) · [Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
 
 ## Highlights
 

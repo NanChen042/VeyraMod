@@ -1,44 +1,78 @@
 > [!NOTE]
 > **GPL-3.0 衍生版声明**
 >
-> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.4`）与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与 GTA 6 本地化增强 HUD）修改整合的独立衍生版本（修改日期：**2026-12-07**），与上游作者无官方隶属关系。
-> 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**不提供任何担保**。
+> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.5`）与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与 GTA 6 本地化增强 HUD）修改整合的独立衍生版本（更新日期：**2026-12-08**），与上游作者无官方隶属关系。
+> 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**不提供任何担保**。
 >
-> **相对原版的核心调整：**
-> - 品牌与配置隔离：更名为 **VeyraMod**（`2.2.4-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`）。
-> - 关闭官方自动更新：默认关闭启动自动检查更新并移除官方更新源与公钥，避免更新后被覆盖回原版；已在 `CMakeLists.txt` 中将 `VEYRA_REPO_SLUG` 指向 `NanChen042/VeyraMod`。
-> - 清理上游外链：移除界面与文档中的原作者赞助、社交媒体、交流群等入口。
-> - 整合 **Veyra-LocalizationPlus**（C++ 声纹检索引擎、电台/歌曲/路人/警用四库支持、GTA 6 原生风 HUD 与在线字幕库更新），并精简了 PS5/Xbox/PC 串流、美颜和节点模式入口，默认启动窗口调整为 `1100 × 700`。
-- 问题修复：修复 `CaptureAutoAdaptPanel.qml` 切换多采集卡时 `ReferenceError: panel is not defined` 报错；在采集卡音频因权限失败（`0x80004005`）时补充 Windows 麦克风隐私权限提示（v2.2.4 上游已修复无限重连死循环）。
+> **相对原版的核心定制：**
+> - **品牌与配置完全隔离**：更名为 **VeyraMod**（`2.2.5-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`），可与原版共存。
+> - **自动更新指向本仓库**：通过 `CMakeLists.txt` 的 `VEYRA_REPO_SLUG="NanChen042/VeyraMod"` 自动检查本仓库新版本，不会被覆盖回原版。
+> - **界面与交互深度打磨**：Liquid Glass 顶栏、无边框专业工作台、灰度抗锯齿字体、6 组主题强调色、窗口位置记忆、去除重复帧主区外置、底部平滑遥测抽屉与 `设置 → 关于`「存储占用统计 / 清理缓存 / 恢复出厂设置」。
+> - **完整整合 2.2.5 底座**：保留本地视频、采集卡、屏幕捕获、游戏字幕增强（D3D12 交换链内字幕与全 HUD）、补帧丝滑（`fgSmooth`）与极度丝滑送显管线，精简无关串流/赞助/社群入口。
 
 # VeyraMod
 
-**VeyraMod 2.2.4-mod** · 基于上游 Veyra `2.2.4` 修改 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
+**VeyraMod 2.2.5-mod** · 基于上游 Veyra `2.2.5` 与 `Veyra-LocalizationPlus` 整合 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
 
 [English](README.md) | 简体中文
 
-Windows 视频、图片、采集卡与串流增强工具（个人定制衍生版）。在同一处理链组合超分辨率、NR 画面增强、调色、RTX Video HDR 与补帧。
+Windows 实时视频 / 采集卡 GPU 画质增强与离线游戏字幕 HUD 工具（个人定制衍生版）。
 
 ---
 
-## 个人仓库与发布配置
+## 安装、语音包/运行库补充与升级指南
 
-1. 本地已将你的 GitHub 仓库绑定为 `origin`（上游仓库保留为 `upstream`）：
-   ```powershell
-   git remote -v
-   # origin   https://github.com/NanChen042/VeyraMod.git
-   # upstream https://github.com/Likely7/Veyra-NRVideo.git
-   ```
-2. [CMakeLists.txt](CMakeLists.txt) 中已默认配置 `VEYRA_REPO_SLUG="NanChen042/VeyraMod"`（如需修改可编辑该项或通过 `-DVEYRA_REPO_SLUG=...` 覆盖）。
-3. 如需对外发布二进制安装包，请遵守 **GPL-3.0**（含 Chiaki 串流时同时适用 **AGPL-3.0**）提供对应版本完整源码，保留 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `licenses/`，并遵守显卡厂商 SDK 的再分发限制（勿打包禁止再分发的 ANR Beta 运行库）。
+### 第一步：选择下载包（前往 [Releases](https://github.com/NanChen042/VeyraMod/releases)）
 
-## 最新更新 · 2.2.4
+| 文件 | 约大小 | 适用人群与用法 |
+| --- | --- | --- |
+| **`VeyraMod-<版本>-win64-Setup.exe`**（推荐） | ~50 MB | **新手首次安装 & 日常覆盖升级**：双击一路下一步，自动创建桌面与开始菜单快捷方式；覆盖升级时**自动保留已有 `runtime/`、`GameSub/` 与所有个人配置** |
+| **`VeyraMod-<版本>-win64-update-patch.zip`** | ~10 MB | **老用户极速更新**：直接解压覆盖到现有 VeyraMod 目录即可 |
+| **`VeyraMod-<版本>-win64-portable.zip`** | ~60 MB | **免安装绿色便携包**：解压到任意可写目录，运行 `veyra_qml_ui.exe` |
 
-- 重构 60/120/144/180 Hz 固定刷新补帧节奏（`DisplayLockedPacing`），界面同屏展示提交帧、真实 DXGI 上屏帧与跨屏 200 ms 真实上屏 1% Low，并修复性能充足时的假性调度降档。
-- 统一 NVIDIA 与 AMD 性能优先 VFG（DirectML + HLSL 默认开启），含 Flash-LDS 融合 `FGX_Medium` 着色器。
-- 新增与修复 PS5/Xbox 串流及手柄（PS5 自适应扳机自动上下车、Xbox WebView2 V2 与采集卡纯控制修复）、GameSub 音频指纹字幕、Dolby Vision/HDR、Intel Arc FSR4、AMD NR、OBS 虚拟摄像头、CLI/IPC 与 10 语完整词表。
+---
 
-[查看完整更新](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4) · [2.2.3 历史发行](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3)
+### 第二步：首次按需补充大体积组件（仅需放一次，之后永久复用）
+
+因开源 CI 构建遵循许可与体积控制，上述 ~50 MB 安装包**不包含**闭源第三方显卡 AI 运行库（`runtime/`）与 3 GB 完整电台语音字幕库（`GameSub/`）。首次安装后按需拷入一次即可：
+
+1. **一步到位拿齐「显卡运行库 + 完整四库电台字幕」**：
+   - 前往上游 [Likely7/Veyra-NRVideo v2.2.5 Release](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) 下载对应显卡的完整四库分卷包（例如 N 卡为 `Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001` + `.zip.002`）；
+   - 用 7-Zip / Bandizip 右键解压 `.zip.001`，将其根目录中的 **`runtime`**（DLSS / VFG / XeSS 运行库）和 **`GameSub`**（电台/歌词/NPC/警频四库）两个文件夹直接复制到你的 **VeyraMod 安装根目录**。
+2. **仅需单独下载完整四库语音包**：
+   - 也可前往 [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7) 下载四库资源包，解压放进 `VeyraMod\GameSub\`。
+3. **已有旧版原版 Veyra 目录**：
+   - 直接把旧目录里的 `runtime/`（以及已有的 `GameSub/`）拷进 VeyraMod 安装根目录即可立即复用。
+
+放好后的目录结构示意：
+
+```text
+VeyraMod/
+├── veyra_qml_ui.exe        ← 主程序（每次升级仅更新程序、qml、shaders 与依赖 DLL）
+├── qml/
+├── shaders/
+├── runtime/                ← [首次拷入] 闭源显卡 AI 运行库（DLSS / VFG / XeSS），升级保留
+└── GameSub/                ← [首次拷入] 四库离线字幕与语音声纹库，升级保留
+```
+
+---
+
+### 第三步：后续升级与缓存维护
+
+- 软件启动后会自动检查 `NanChen042/VeyraMod` 新版本，有更新时在顶栏正下方弹出提示。
+- 升级时**直接双击新版 `VeyraMod-<版本>-win64-Setup.exe`** 覆盖原目录（或解压 ~10 MB 的 `update-patch.zip` 覆盖），已放好的 `runtime/`、`GameSub/` 和所有个人配置/画质预设均会完整保留，**永远不用重复下载 3 GB 语音包**。
+- 可在软件内 **设置 → 关于 → 存储与重置** 一键查看缓存/配置/模型空间占用、清理本地缓存或恢复出厂设置。
+
+---
+
+## 最新更新 · 2.2.5-mod
+
+- **极度丝滑送显 & 补帧丝滑（`fgSmooth`）**：合入上游 2.2.5 固定 60/120 Hz & G-SYNC 深度送显节奏重构、后台无感切效与默认 GPU 实时调度；2× VFG 采集卡支持「补帧丝滑」动态 2×→3× 卡顿补位（已将「去除重复帧」外置到专业模式→补帧主区，与「补帧丝滑」紧邻，开箱即调）。
+- **D3D12 交换链内字幕与全 HUD**：普通字幕、实时翻译与电台/歌词/NPC/警频四库 HUD 全部合入 D3D12 交换链后置合成，零干扰补帧且不破坏全屏独立翻转；录制 MP4、即时回放与虚拟摄像头默认同步包含字幕与 HUD。
+- **VFG 去白边与 HUD/字幕防拖影重构**：合入 2.2.5 VFG 性能优化版护边降拖影修复、`HudLock` 补帧前擦除、`SubtitleHold` 防弹出残影、8-bit IPTV HLG 三档、NVIDIA NR HDR 高光保护、RTX 40 2× DLSS-G 性能模式及自定义增强快捷键。
+- **VeyraMod 体验升级**：全新轻量级 ~50 MB `Setup.exe` 安装器、自动检查本仓库更新、`设置 → 关于` 存储占用统计/一键清缓存/恢复出厂设置、主题自适应通知条与流畅折叠抽屉交互。
+
+[上游 Veyra 2.2.5 完整更新说明](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) · [本地化四库上游 Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
 
 ## 功能重点
 
@@ -50,14 +84,11 @@ Windows 视频、图片、采集卡与串流增强工具（个人定制衍生版
 - **导出页重做**：可编辑顺序队列、剪辑、MP4/MKV、多音轨/内嵌字幕、取消重试和完成提示音。
 - **增强与兼容**：新版SF310.9.16双模型、50系NVIDIA原版与AMD lmxxf、DLSS/XeSS/FSR 补帧入口、采集优化及带重启确认的 OBS 游戏采集开关。详细新功能与修复见 Release。
 
-## 下载、启动与升级
+## 系统要求与使用提示
 
-1. 按 Veyra 实际使用的显卡下载 [2.2.4 安装器或便携 ZIP](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4)。安装版直接运行安装器，便携版用 Windows 或 7-Zip 完整解压到可写的新目录，运行根目录的 **Veyra.exe**。运行只需一个显卡包，源码包仅供重编译。
-2. Windows 11 x64、DirectX 12；无需安装 Qt、Python 或开发 SDK。显卡/采集卡驱动仍需安装。后端各有硬件要求，主要实测显卡为 RTX 5070。
-3. 先关闭效果确认基础画面和声音，再逐项开启。8K、多层 NR 和补帧会增加显存与处理时间，不保证所有组合实时运行。
-4. **1.4.4 教程不再适用。** 2.0 使用独立配置目录，保留旧版用于回退；不要直接复制旧 `veyra.ini`、整个 `runtime_local` 或混装 DLL 覆盖新版。
-
-**升级并保留设置。** 退出 Veyra 后，同分版安装器可以在原目录覆盖。更换目录或从旧便携版迁移时，复制旧版的 `runtime_local/user-data-2.0.0` 和自定义 `runtime_local/luts` 到新的 `runtime_local`。自定义数据路径以「设置 → 关于」显示为准。
+1. **系统要求**：Windows 11 x64、DirectX 12；无需安装 Qt、Python 或开发 SDK，显卡/采集卡驱动需正常安装。
+2. **推荐起步配置**：先确认基础画面和声音正常，再按需开启超分、NR 与补帧。游玩标准版 PS5 30 帧主机游戏时，60 帧采集推荐开「60→30（智能兼容）」+「补帧丝滑」，30 帧采集推荐开「自动识别帧率」；默认 GPU 调度为「实时」，窗口化偶发上屏帧低时切全屏即可恢复满速独立翻转。
+3. **合规与开源声明**：对外分发安装包时请保留 `LICENSE`、`NOTICE.md`、`THIRD_PARTY_NOTICES.md` 与 `licenses/`，并遵守显卡厂商闭源 SDK 的再分发限制。
 
 ## 新版操作
 
