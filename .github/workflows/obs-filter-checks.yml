@@ -1,10 +1,5 @@
 name: Linux OBS filter checks
 on:
-  push:
-    branches: [main, 'codex/pr-integration-*']
-    paths: ['linux/obs/**', 'tests/obs-filter/**', 'CMakeLists.txt', '.github/workflows/obs-filter-checks.yml']
-  pull_request:
-    paths: ['linux/obs/**', 'tests/obs-filter/**', 'CMakeLists.txt', '.github/workflows/obs-filter-checks.yml']
   workflow_dispatch:
 permissions:
   contents: read

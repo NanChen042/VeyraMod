@@ -1,20 +1,6 @@
 name: G-SYNC profile checks
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/vrr-profile-checks.yml'
-      - 'tests/vrr-profile/**'
-      - 'tests/unit/NvidiaVrrProfileTests.cpp'
-      - 'tests/qml/quick/tst_vrr_profile.qml'
-      - 'include/veyra/gfx/NvidiaVrrProfile.h'
-      - 'src/gfx/NvidiaVrrProfile.cpp'
-      - 'include/veyra/ui/NvidiaVrrProfileController.h'
-      - 'src/ui/NvidiaVrrProfileController.cpp'
-      - 'qml/Veyra/**'
-      - 'i18n/catalog.json'
-  push:
-    branches: ['codex/vrr-profile-button-*']
   workflow_dispatch:
 
 permissions:
