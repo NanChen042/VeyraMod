@@ -1491,9 +1491,9 @@ Window {
         id: updateBanner
         z: 35
         anchors.top: parent.top
-        anchors.topMargin: 12
+        anchors.topMargin: 14 + root.topChromeInset
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(500, root.width - 32)
+        maxWidth: root.width - 32
         onOpenRequested: {
             root.settingsSection = "about"
             if (root.settingsPage) root.settingsPage.section = "about"
@@ -1516,22 +1516,25 @@ Window {
         property bool on: false
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 12
+        anchors.topMargin: 14 + root.topChromeInset
         // Over the picture: cut out of the video window.
         objectName: "videoCover"
         property real coverRadius: 9
         width: Math.min(toastText.implicitWidth + 24 + 2, root.width - 48)
         height: toastText.implicitHeight + 14 + 2
         radius: 9
-        color: toast.isError ? "#2A1414" : toast.isWarning ? "#302315" : "#132218"
+        color: Theme.light
+             ? (toast.isError ? "#FEF2F2" : toast.isWarning ? "#FFFBEB" : "#FFFFFF")
+             : (toast.isError ? "#2A1414" : toast.isWarning ? "#302315" : Theme.popover)
         border.width: 1
-        border.color: toast.isError ? Qt.rgba(1, 0.365, 0.365, 0.4)
-                     : toast.isWarning ? Theme.warn : Qt.rgba(0.239, 0.863, 0.518, 0.35)
+        border.color: toast.isError ? Qt.rgba(Theme.err.r, Theme.err.g, Theme.err.b, Theme.light ? 0.35 : 0.45)
+                     : toast.isWarning ? Qt.rgba(Theme.warn.r, Theme.warn.g, Theme.warn.b, Theme.light ? 0.45 : 0.65)
+                     : (Theme.light ? Theme.stroke2 : Qt.rgba(0.239, 0.863, 0.518, 0.35))
         opacity: on ? 1 : 0
         visible: opacity > 0.01
         transform: Translate { id: toastShift; y: toast.on ? 0 : -8
-            Behavior on y { NumberAnimation { duration: Theme.d(450); easing.bezierCurve: Theme.spring } } }
-        Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
+            Behavior on y { NumberAnimation { duration: Theme.d(260); easing.type: Easing.OutCubic } } }
+        Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
         function show(message, error, warning = false) {
             toast.message = message
             toast.isError = error
@@ -1545,9 +1548,13 @@ Window {
             anchors.centerIn: parent
             width: Math.min(implicitWidth, root.width - 72)
             text: toast.message
-            color: toast.isError ? "#FFC9C9" : toast.isWarning ? "#FFE3B6" : "#BDF3D2"
+            color: Theme.light
+                 ? (toast.isError ? "#B91C1C" : toast.isWarning ? "#92400E" : Theme.t1)
+                 : (toast.isError ? "#FFC9C9" : toast.isWarning ? "#FFE3B6" : "#BDF3D2")
             font.family: Theme.fontUi
             font.pixelSize: 12
+            font.weight: Font.Medium
+            renderType: Theme.textRender
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
         }
