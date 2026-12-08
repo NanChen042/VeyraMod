@@ -455,6 +455,7 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           if ($exists) {
             gh release upload $tag @files --clobber --repo $env:GITHUB_REPOSITORY
+            gh release edit $tag --notes-file $notesFile --repo $env:GITHUB_REPOSITORY
           } else {
             gh release create $tag @files --draft --title "VeyraMod $tag" --notes-file $notesFile --repo $env:GITHUB_REPOSITORY
           }
