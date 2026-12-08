@@ -7,6 +7,7 @@
 #include "../LiveTranslation.h"
 #include <QColor>
 #include <QDirIterator>
+#include <QEventLoop>
 #include <QLocale>
 #include <QSettings>
 #include <QWindow>
@@ -1109,6 +1110,10 @@ void QmlPlayerBridge::openLogFolder() {
 void QmlPlayerBridge::openDataFolder() {
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(dataDirectory()))) emit notice(tr("无法打开数据目录"), true);
 }
+void QmlPlayerBridge::openAppFolder() {
+    const QString dir = QCoreApplication::applicationDirPath();
+    if (dir.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(dir))) emit notice(tr("无法打开安装目录"), true);
+}
 
 namespace {
 qint64 directorySizeBytes(const QString& path) {
@@ -1147,7 +1152,143 @@ bool pathsEqualNormalized(const QString& a, const QString& b) {
     return QDir::cleanPath(QFileInfo(a).absoluteFilePath())
                .compare(QDir::cleanPath(QFileInfo(b).absoluteFilePath()), Qt::CaseInsensitive) == 0;
 }
+
+bool pathIsSameOrNested(const QString& a, const QString& b) {
+    if (a.isEmpty() || b.isEmpty()) return false;
+    const QString na = QDir::cleanPath(QFileInfo(a).absoluteFilePath()).toLower();
+    const QString nb = QDir::cleanPath(QFileInfo(b).absoluteFilePath()).toLower();
+    return na == nb || na.startsWith(nb + u'/') || nb.startsWith(na + u'/');
+}
+
+bool copyDirectoryContents(const QString& srcDir, const QString& dstDir, int& copiedFiles, int& failedFiles) {
+    const QDir src(srcDir);
+    if (!src.exists()) return false;
+    QDir().mkpath(dstDir);
+    int processed = 0;
+    QDirIterator it(srcDir, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        it.next();
+        const QFileInfo info = it.fileInfo();
+        if (info.isSymLink()) continue;
+        const QString rel = src.relativeFilePath(info.absoluteFilePath());
+        const QString dstFile = QDir(dstDir).filePath(rel);
+        QDir().mkpath(QFileInfo(dstFile).absolutePath());
+        if (QFileInfo::exists(dstFile)) QFile::remove(dstFile);
+        if (QFile::copy(info.absoluteFilePath(), dstFile)) {
+            ++copiedFiles;
+        } else {
+            ++failedFiles;
+        }
+        if ((++processed % 40) == 0) {
+            QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+        }
+    }
+    return true;
+}
 } // namespace
+
+QVariantMap QmlPlayerBridge::importFromOfficialFolder() {
+    const QString picked = QFileDialog::getExistingDirectory(nullptr, tr("选择官方 Veyra 解压或安装目录"), QString());
+    if (picked.isEmpty()) {
+        return QVariantMap{{QStringLiteral("ok"), false}, {QStringLiteral("cancelled"), true}};
+    }
+    const QString appDir = QCoreApplication::applicationDirPath();
+    if (appDir.isEmpty() || pathIsSameOrNested(picked, appDir)) {
+        emit notice(tr("请选择官方 Veyra 解压目录，不能从当前 VeyraMod 目录自身导入"), true);
+        return QVariantMap{{QStringLiteral("ok"), false}};
+    }
+
+    const QDir srcDir(picked);
+    const QString baseName = QFileInfo(picked).fileName();
+
+    // Auto-detect official 2.2.5 portable layout (app/runtime + GameSub) and legacy/direct layouts.
+    QString runtimeSrc;
+    if (QFileInfo(srcDir.filePath(QStringLiteral("app/runtime"))).isDir()) {
+        runtimeSrc = srcDir.filePath(QStringLiteral("app/runtime"));
+    } else if (QFileInfo(srcDir.filePath(QStringLiteral("runtime"))).isDir()) {
+        runtimeSrc = srcDir.filePath(QStringLiteral("runtime"));
+    } else if (baseName.compare(QStringLiteral("runtime"), Qt::CaseInsensitive) == 0) {
+        runtimeSrc = picked;
+    }
+
+    QString runtimeLocalSrc;
+    if (QFileInfo(srcDir.filePath(QStringLiteral("app/runtime_local"))).isDir()) {
+        runtimeLocalSrc = srcDir.filePath(QStringLiteral("app/runtime_local"));
+    } else if (QFileInfo(srcDir.filePath(QStringLiteral("runtime_local"))).isDir()) {
+        runtimeLocalSrc = srcDir.filePath(QStringLiteral("runtime_local"));
+    }
+
+    QString gameSubSrc;
+    if (QFileInfo(srcDir.filePath(QStringLiteral("GameSub"))).isDir()) {
+        gameSubSrc = srcDir.filePath(QStringLiteral("GameSub"));
+    } else if (QFileInfo(srcDir.filePath(QStringLiteral("app/GameSub"))).isDir()) {
+        gameSubSrc = srcDir.filePath(QStringLiteral("app/GameSub"));
+    } else if (baseName.compare(QStringLiteral("GameSub"), Qt::CaseInsensitive) == 0) {
+        gameSubSrc = picked;
+    }
+
+    if (runtimeSrc.isEmpty() && gameSubSrc.isEmpty()) {
+        emit notice(tr("未在所选目录中找到 runtime（或 app/runtime）或 GameSub 文件夹，请先解压官方包后再选择"), true);
+        return QVariantMap{{QStringLiteral("ok"), false}};
+    }
+
+    int copiedFiles = 0;
+    int failedFiles = 0;
+    QStringList importedLabels;
+    const QDir dstRoot(appDir);
+
+    if (!runtimeSrc.isEmpty()) {
+        copyDirectoryContents(runtimeSrc, dstRoot.filePath(QStringLiteral("runtime")), copiedFiles, failedFiles);
+        if (!runtimeLocalSrc.isEmpty()) {
+            const QDir localSrc(runtimeLocalSrc);
+            for (const QString& vendorDir : {QStringLiteral("amd"), QStringLiteral("intel")}) {
+                const QString vendorPath = localSrc.filePath(vendorDir);
+                if (QFileInfo(vendorPath).isDir()) {
+                    copyDirectoryContents(vendorPath, dstRoot.filePath(QStringLiteral("runtime_local/") + vendorDir),
+                                          copiedFiles, failedFiles);
+                }
+            }
+        }
+        for (const QString& relManifest : {QStringLiteral("app/release-runtime-manifest.json"),
+                                           QStringLiteral("release-runtime-manifest.json")}) {
+            const QString srcManifest = srcDir.filePath(relManifest);
+            if (QFileInfo::exists(srcManifest)) {
+                const QString dstManifest = dstRoot.filePath(QStringLiteral("release-runtime-manifest.json"));
+                if (QFileInfo::exists(dstManifest)) QFile::remove(dstManifest);
+                if (QFile::copy(srcManifest, dstManifest)) ++copiedFiles;
+                break;
+            }
+        }
+        importedLabels << tr("显卡运行库 (runtime)");
+    }
+
+    if (!gameSubSrc.isEmpty()) {
+        copyDirectoryContents(gameSubSrc, dstRoot.filePath(QStringLiteral("GameSub")), copiedFiles, failedFiles);
+        importedLabels << tr("离线字幕库 (GameSub)");
+    }
+
+    refreshComponentList();
+    veyra::log::info("ui-import", std::format("importFromOfficialFolder copied={} failed={} items={}",
+                                              copiedFiles, failedFiles, importedLabels.join(",").toStdString()));
+    if (copiedFiles == 0) {
+        emit notice(tr("导入失败：无法写入安装目录，请检查目录权限或先关闭占用程序"), true);
+        return QVariantMap{{QStringLiteral("ok"), false}, {QStringLiteral("failedFiles"), failedFiles}};
+    }
+    const QString summary = importedLabels.join(tr("、"));
+    if (failedFiles > 0) {
+        emit notice(tr("已导入 %1（成功 %2 个文件，%3 个文件被占用跳过），建议重启软件生效")
+                        .arg(summary).arg(copiedFiles).arg(failedFiles), false);
+    } else {
+        emit notice(tr("已成功导入 %1（共 %2 个文件），重启软件后立即生效").arg(summary).arg(copiedFiles), false);
+    }
+    return QVariantMap{
+        {QStringLiteral("ok"), true},
+        {QStringLiteral("imported"), importedLabels},
+        {QStringLiteral("copiedFiles"), copiedFiles},
+        {QStringLiteral("failedFiles"), failedFiles},
+        {QStringLiteral("needsRestart"), true}
+    };
+}
 
 QVariantMap QmlPlayerBridge::storageUsageSummary() const {
     const QString dataDirStr = dataDirectory();

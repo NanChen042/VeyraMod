@@ -1998,6 +1998,58 @@ VPage {
                         wrapMode: Text.WordWrap
                     }
                     VGroup {
+                        VRow {
+                            objectName: "set-comp-import-official"
+                            label: qsTr("一键导入官方运行库与四库字幕")
+                            hint: qsTr("选择已解压的官方 Veyra 文件夹，自动识别 2.2.5 的 app/runtime（DLSS / VFG / XeSS）与 GameSub 四库并复制到安装目录；只需导入一次，后续升级自动保留")
+                            Row {
+                                spacing: 6
+                                VButton {
+                                    objectName: "set-comp-import-btn"
+                                    primary: true
+                                    iconName: "import"
+                                    text: qsTr("选择官方目录导入…")
+                                    onClicked: {
+                                        if (typeof veyra.importFromOfficialFolder === "function") {
+                                            const res = veyra.importFromOfficialFolder()
+                                            if (res && res.ok && res.needsRestart) obsRestart.open()
+                                        } else {
+                                            veyra.openDataFolder()
+                                        }
+                                    }
+                                }
+                                VButton {
+                                    objectName: "set-comp-open-app-btn"
+                                    ghost: true
+                                    iconName: "folder"
+                                    text: qsTr("安装目录")
+                                    onClicked: {
+                                        if (typeof veyra.openAppFolder === "function") veyra.openAppFolder()
+                                        else veyra.openDataFolder()
+                                    }
+                                }
+                            }
+                        }
+                        VRow {
+                            objectName: "set-comp-upstream-downloads"
+                            label: qsTr("获取官方运行库 / 完整四库语音包")
+                            hint: qsTr("开源安装器不含闭源显卡库与 3 GB 语音四库；可前往上游下载解压后点上方按钮一键导入")
+                            Row {
+                                spacing: 6
+                                VButton {
+                                    ghost: true
+                                    text: qsTr("官方 2.2.5 运行库")
+                                    onClicked: Qt.openUrlExternally("https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5")
+                                }
+                                VButton {
+                                    ghost: true
+                                    text: qsTr("四库离线字幕包")
+                                    onClicked: Qt.openUrlExternally("https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7")
+                                }
+                            }
+                        }
+                    }
+                    VGroup {
                         // Reported by the engine's component state rather than a
                         // hand-written list that could drift from the package.
                         Repeater {

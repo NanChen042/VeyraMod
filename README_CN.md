@@ -22,37 +22,42 @@ Windows 实时视频 / 采集卡 GPU 画质增强与离线游戏字幕 HUD 工�
 
 ## 安装、语音包/运行库补充与升级指南
 
-### 第一步：选择下载包（前往 [Releases](https://github.com/NanChen042/VeyraMod/releases)）
+### 第一步：下载并安装（新老用户均直接用 `Setup.exe`）
 
 | 文件 | 约大小 | 适用人群与用法 |
 | --- | --- | --- |
-| **`VeyraMod-<版本>-win64-Setup.exe`**（推荐） | ~85 MB | **新手首次安装 & 日常覆盖升级**：全中文安装向导，有 D 盘默认装到 `D:\Game\VeyraMod`，自动创建桌面与开始菜单快捷方式；覆盖升级时**自动保留已有 `runtime/`、`GameSub/` 与所有个人配置** |
-| **`VeyraMod-<版本>-win64-update-patch.zip`** | ~40 MB | **老用户覆盖补丁**：直接解压覆盖到现有 VeyraMod 目录即可 |
-| **`VeyraMod-<版本>-win64-portable.zip`** | ~110 MB | **免安装绿色便携包**：解压到任意可写目录，运行 `veyra_qml_ui.exe` |
+| **`VeyraMod-<版本>-win64-Setup.exe`**（**主推**） | ~85 MB | **新用户首次安装 & 老用户升级首选**：全中文安装向导，有 D 盘默认装到 `D:\Game\VeyraMod`，自动创建桌面与开始菜单快捷方式；**老用户升级也直接双击覆盖安装，自动保留 `runtime/`、`GameSub/` 与所有个人配置**，不用折腾 `.zip` |
+| **`VeyraMod-<版本>-win64-update-patch.zip`** | ~40 MB | **绿色便携版覆盖补丁**（可选）：只含主程序、QML 与着色器，供习惯手动解压覆盖的便携版用户使用 |
+| **`VeyraMod-<版本>-win64-portable.zip`** | ~110 MB | **免安装绿色便携包**（可选）：解压到任意可写目录运行 `veyra_qml_ui.exe` |
 
 ---
 
-### 第二步：首次按需补充大体积组件（仅需放一次，之后永久复用）
+### 第二步：首次按需补充显卡运行库与完整四库语音包（仅需一次，升级永久保留）
 
-因开源 CI 构建遵循许可与体积控制，上述 ~50 MB 安装包**不包含**闭源第三方显卡 AI 运行库（`runtime/`）与 3 GB 完整电台语音字幕库（`GameSub/`）。首次安装后按需拷入一次即可：
+因开源 CI 构建遵循许可协议与体积控制，~85 MB 安装器**不包含**闭源显卡 AI 运行库（`runtime/`）和 3 GB 完整电台语音字幕库（`GameSub/`）。如果只需要基础本地播放/采集卡/FSR/调色/普通字幕，第 1 步装完即可直接用；如需开启 **DLSS / VFG / XeSS** 或 **GTA 6 四库离线字幕（电台/歌词/NPC/警频）**，按下面任一直链下载解压后导入一次即可：
 
-1. **一步到位拿齐「显卡运行库 + 完整四库电台字幕」**：
-   - 前往上游 [Likely7/Veyra-NRVideo v2.2.5 Release](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) 下载对应显卡的完整四库分卷包（例如 N 卡为 `Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001` + `.zip.002`）；
-   - 用 7-Zip / Bandizip 右键解压 `.zip.001`，将其根目录中的 **`runtime`**（DLSS / VFG / XeSS 运行库）和 **`GameSub`**（电台/歌词/NPC/警频四库）两个文件夹直接复制到你的 **VeyraMod 安装根目录**。
-2. **仅需单独下载完整四库语音包**：
-   - 也可前往 [`liusihang/Veyra-LocalizationPlus`](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7) 下载四库资源包，解压放进 `VeyraMod\GameSub\`。
-3. **已有旧版原版 Veyra 目录**：
-   - 直接把旧目录里的 `runtime/`（以及已有的 `GameSub/`）拷进 VeyraMod 安装根目录即可立即复用。
+#### 官方直达下载地址（按需任选）
+- **仅补 NVIDIA 显卡运行库（标准版，764 MiB）**：[Veyra-2.2.5-NVIDIA-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip)
+- **仅补 AMD 显卡运行库（标准版，942 MiB）**：[Veyra-2.2.5-AMD-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip)
+- **NVIDIA 一步到位（显卡运行库 + 完整四库语音包，共 2.94 GiB，下齐两卷后用 7-Zip/Bandizip 解压 `.001`）**：
+  - [Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001)
+  - [Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
+- **AMD 一步到位（显卡运行库 + 完整四库语音包，共 3.12 GiB）**：
+  - [Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.001)
+  - [Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable-RadioSub.zip.002)
+- **单独获取完整四库离线字幕包（电台/歌词/NPC/警频）**：[Veyra-LocalizationPlus · localizationplus-db-2026.12.7](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7)
 
-放好后的目录结构示意：
+#### 导入方式（推荐一键导入，不用手动翻找 `app\runtime`）
+- **方法 A · 软件内一键导入（最省事）**：打开 VeyraMod → **设置 → 组件与许可 → 「选择官方目录导入…」**，直接选中解压出来的官方文件夹即可。软件会自动识别官方 2.2.5 内部的 **`app\runtime\`**、`app\runtime_local\`（仅厂商组件）以及外层的 **`GameSub\`**，自动复制到当前安装目录并提示重启生效。
+- **方法 B · 手动复制**：注意官方 **2.2.5 便携版**里显卡运行库藏在 **`app\runtime\`** 而不是最外层！手动拷贝时请把官方目录中的 `app\runtime` 复制为 `D:\Game\VeyraMod\runtime`，把 `GameSub` 复制为 `D:\Game\VeyraMod\GameSub`：
 
 ```text
-VeyraMod/
+D:\Game\VeyraMod\
 ├── veyra_qml_ui.exe        ← 主程序（每次升级仅更新程序、qml、shaders 与依赖 DLL）
 ├── qml/
 ├── shaders/
-├── runtime/                ← [首次拷入] 闭源显卡 AI 运行库（DLSS / VFG / XeSS），升级保留
-└── GameSub/                ← [首次拷入] 四库离线字幕与语音声纹库，升级保留
+├── runtime/                ← [来自官方包 app\runtime\] 闭源显卡 AI 运行库，升级保留
+└── GameSub/                ← [来自官方四库包 GameSub\] 四库离线语音字幕库，升级保留
 ```
 
 ---

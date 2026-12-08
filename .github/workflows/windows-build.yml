@@ -345,11 +345,16 @@ jobs:
 
           基于 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo) (v2.2.5) 与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus) 修改整合的 **GNU GPL v3.0** 自定义衍生版。
 
-          ### 下载说明（按需选择其一）
-          - **一键安装 / 覆盖升级（推荐）**：下载 `VeyraMod-__TAG__-win64-Setup.exe`（约 85 MB），双击安装即可（有 D 盘默认装到 `D:\Game\VeyraMod`，自动建桌面与开始菜单快捷方式）；覆盖升级会自动保留已有的 `runtime/` 显卡运行库、`GameSub/` 字幕库与全部个人配置。
-          - **老用户增量补丁**：下载 `VeyraMod-__TAG__-win64-update-patch.zip`（约 40 MB），直接解压覆盖到现有 Veyra / VeyraMod 目录即可。
-          - **免安装绿色便携包**：下载 `VeyraMod-__TAG__-win64-portable.zip`（约 110 MB），解压后运行 `veyra_qml_ui.exe`。
-          - **可选资源说明**：开源 CI 构建不含闭源第三方 GPU 运行库（`runtime/`）与 3 GB 完整电台字幕库（`GameSub/`）；已有旧版目录覆盖升级会自动复用，首次使用可从上游按需拷入一次即可长期复用。
+          ### 下载说明（新老用户均推荐第 1 个）
+          - **一键安装 / 覆盖升级（主推）**：下载 `VeyraMod-__TAG__-win64-Setup.exe`（约 85 MB），全中文安装向导，有 D 盘默认装到 `D:\Game\VeyraMod`；**老用户升级也直接双击覆盖安装即可**，自动保留 `runtime/`、`GameSub/` 与全部个人配置，无需手动折腾 `.zip`。
+          - **绿色免安装 / 增量补丁（可选）**：便携用户可按需下载 `portable.zip`（约 110 MB）或覆盖补丁 `update-patch.zip`（约 40 MB）。
+
+          ### 首次按需补充显卡运行库与完整四库字幕（仅需一次，升级永久保留）
+          开源 CI 构建不含闭源显卡运行库（`runtime/`）与 3 GB 完整四库语音包（`GameSub/`）；安装完成后打开软件 **设置 → 组件与许可 → 选择官方目录导入…** 即可一键自动识别导入（无需手动翻找 `app\runtime\`）：
+          - **N 卡显卡运行库（标准版 764 MiB）**：[Veyra-2.2.5-NVIDIA-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable.zip)（运行库在解压后的 `app\runtime\` 内）
+          - **A 卡显卡运行库（标准版 942 MiB）**：[Veyra-2.2.5-AMD-win64-portable.zip](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-AMD-win64-portable.zip)（运行库在解压后的 `app\runtime\` 内）
+          - **N 卡一步到位（运行库 + 完整四库电台/歌词/NPC/警频，共 2.94 GiB，下齐两卷解压 `.001`）**：[分卷 1 (.zip.001)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.001) · [分卷 2 (.zip.002)](https://github.com/Likely7/Veyra-NRVideo/releases/download/v2.2.5/Veyra-2.2.5-NVIDIA-win64-portable-RadioSub.zip.002)
+          - **单独获取完整四库离线字幕包**：[Veyra-LocalizationPlus localizationplus-db-2026.12.7](https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7)
 
           ### 校验与开源许可
           - 文件哈希见附件 `SHA256SUMS.txt`，支持 `gh attestation verify` 校验构建溯源。
