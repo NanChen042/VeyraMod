@@ -356,7 +356,7 @@ void UpdateChecker::startInstallerDownload(veyra::portable::DownloadRoute route)
         const qint64 headerTotal = downloadReply_->header(QNetworkRequest::ContentLengthHeader).toLongLong();
         const qint64 total = headerTotal > 0 ? headerTotal : installerBytes_;
         if (total > 0) {
-            const int pct = int((std::min)<qint64>(99, downloadReceived_ * 100 / total));
+            const int pct = int((std::min)(qint64(99), downloadReceived_ * 100 / total));
             downloadPercent_ = pct;
             downloadStatus_ = tr("正在下载更新包 %1 / %2 (%3%)")
                 .arg(formatMegabytes(downloadReceived_), formatMegabytes(total))
@@ -459,6 +459,6 @@ void UpdateChecker::finishInstallerDownload() {
     }
 
     emit notice(tr("已启动自动更新，VeyraMod 将自动关闭并在升级完成后重新启动"), false);
-    QTimer::singleShot(400, qApp, &QCoreApplication::quit);
+    QTimer::singleShot(400, this, [] { QCoreApplication::quit(); });
 }
 }
