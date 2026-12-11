@@ -76,6 +76,7 @@ Name: "{userdesktop}\VeyraMod"; Filename: "{app}\veyra_qml_ui.exe"; WorkingDir: 
 
 [Run]
 Filename: "{app}\veyra_qml_ui.exe"; Description: "安装完成后立即启动 VeyraMod"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\veyra_qml_ui.exe"; WorkingDir: "{app}"; Flags: nowait skipifnotsilent; Check: WantsSilentRelaunch
 
 [Code]
 function DefaultInstallDir(Param: String): String;
@@ -84,4 +85,9 @@ begin
     Result := 'D:\Game\VeyraMod'
   else
     Result := ExpandConstant('{localappdata}\Programs\VeyraMod');
+end;
+
+function WantsSilentRelaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:AUTOSTART|0}') = '1';
 end;

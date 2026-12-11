@@ -7,15 +7,17 @@ Rectangle {
     objectName: "videoCover"
     property real coverRadius: 10
     property string version: ""
+    property bool canAutoUpdate: false
     property bool shown: false
-    property real maxWidth: 460
+    property real maxWidth: 520
     signal openRequested()
+    signal updateNowRequested()
     TextMetrics {
         id: messageMetrics
         font: message.font
         text: message.text
     }
-    width: Math.min(Math.max(260, Math.ceil(messageMetrics.advanceWidth) + 84), Math.max(260, maxWidth))
+    width: Math.min(Math.max(280, Math.ceil(messageMetrics.advanceWidth) + (canAutoUpdate ? 168 : 84)), Math.max(280, maxWidth))
     height: Math.max(40, message.implicitHeight + 18)
     radius: 10
     color: Theme.light ? "#FFFFFF" : Theme.popover
@@ -31,7 +33,7 @@ Rectangle {
     function show(value) { version = value; shown = true; dismissTimer.restart() }
     function dismiss() { shown = false; dismissTimer.stop() }
     // One-shot only: idle UI and playback render rates are unchanged.
-    Timer { id: dismissTimer; interval: 8000; onTriggered: banner.shown = false }
+    Timer { id: dismissTimer; interval: 10000; onTriggered: banner.shown = false }
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
@@ -50,10 +52,12 @@ Rectangle {
         id: message
         anchors.left: badgeIcon.right
         anchors.leftMargin: 8
-        anchors.right: closeButton.left
+        anchors.right: actionRow.left
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        text: qsTr("发现新版本 %1，点击查看更新").arg(banner.version)
+        text: banner.canAutoUpdate
+            ? qsTr("发现新版本 %1，支持一键自动更新").arg(banner.version)
+            : qsTr("发现新版本 %1，点击查看更新").arg(banner.version)
         color: Theme.t1
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsBody
@@ -62,18 +66,30 @@ Rectangle {
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
     }
-    VButton {
-        id: closeButton
-        objectName: "update-dismiss"
+    Row {
+        id: actionRow
         anchors.right: parent.right
         anchors.rightMargin: 6
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: 26
-        implicitHeight: 26
-        icon: true
-        iconName: "x"
-        ghost: true
-        tip: qsTr("关闭")
-        onClicked: banner.dismiss()
+        spacing: 4
+        VButton {
+            objectName: "update-install-now"
+            visible: banner.canAutoUpdate
+            primary: true
+            implicitHeight: 26
+            text: qsTr("立即更新")
+            onClicked: { banner.updateNowRequested(); banner.dismiss() }
+        }
+        VButton {
+            id: closeButton
+            objectName: "update-dismiss"
+            implicitWidth: 26
+            implicitHeight: 26
+            icon: true
+            iconName: "x"
+            ghost: true
+            tip: qsTr("关闭")
+            onClicked: banner.dismiss()
+        }
     }
 }

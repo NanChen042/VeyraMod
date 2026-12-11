@@ -2196,27 +2196,72 @@ VPage {
                                     { id: "ghfast", label: "GHFast · ghfast.top" }
                                 ]
                                 value: (options.find(option => option.id === veyra.preferences.updateDownloadRoute) || options[0]).label
-                                enabled: !veyra.updates.checking && !root.portableUpdate.downloading
+                                enabled: !veyra.updates.checking && !veyra.updates.downloading && !root.portableUpdate.downloading
                                 onPicked: id => veyra.setPreference("updateDownloadRoute", id)
                             }
                         }
                         VRow {
                             label: qsTr("检查更新")
-                            hint: veyra.updates.latestVersion.length > 0
-                                  ? qsTr("发现新版本 %1").arg(veyra.updates.latestVersion)
+                            hint: veyra.updates.downloading
+                                  ? (veyra.updates.downloadStatus || qsTr("正在下载更新包…"))
+                                  : veyra.updates.latestVersion.length > 0
+                                  ? (veyra.updates.installerAvailable && veyra.updates.installerSizeText.length > 0
+                                     ? qsTr("发现新版本 %1（约 %2）· 点击立即下载并静默覆盖更新，自动保留运行库与字幕库")
+                                           .arg(veyra.updates.latestVersion).arg(veyra.updates.installerSizeText)
+                                     : qsTr("发现新版本 %1").arg(veyra.updates.latestVersion))
                                   : qsTr("启动时自动检查 NanChen042/VeyraMod 仓库更新，也可随时手动检查")
                             Row {
                                 spacing: 6
                                 VButton {
+                                    objectName: "set-update-check"
+                                    visible: !veyra.updates.downloading
                                     text: veyra.updates.checking ? qsTr("检查中…") : qsTr("检查")
                                     loading: veyra.updates.checking
                                     enabled: !veyra.updates.checking
                                     onClicked: veyra.updates.check(true)
                                 }
                                 VButton {
-                                    visible: veyra.updates.latestVersion.length > 0
-                                    text: qsTr("查看更新")
+                                    objectName: "set-update-install"
+                                    visible: veyra.updates.latestVersion.length > 0 && veyra.updates.installerAvailable && !veyra.updates.downloading
+                                    primary: true
+                                    iconName: "import"
+                                    text: qsTr("立即下载并更新")
+                                    onClicked: veyra.updates.downloadAndInstall()
+                                }
+                                VButton {
+                                    objectName: "set-update-cancel"
+                                    visible: veyra.updates.downloading
+                                    ghost: true
+                                    text: qsTr("取消下载")
+                                    onClicked: veyra.updates.cancelDownload()
+                                }
+                                VButton {
+                                    visible: veyra.updates.latestVersion.length > 0 && !veyra.updates.downloading
+                                    ghost: veyra.updates.installerAvailable
+                                    text: qsTr("发布页")
                                     onClicked: veyra.updates.openRelease()
+                                }
+                            }
+                        }
+                        Item {
+                            visible: veyra.updates.downloading
+                            Layout.fillWidth: true
+                            implicitHeight: 16
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
+                                height: 6
+                                radius: 3
+                                color: Theme.tint(0.10)
+                                Rectangle {
+                                    height: parent.height
+                                    radius: 3
+                                    width: parent.width * Math.max(0.03, Math.min(1, (veyra.updates.downloadPercent || 0) / 100.0))
+                                    color: Theme.accent
+                                    Behavior on width { NumberAnimation { duration: Theme.d(140); easing.type: Easing.OutCubic } }
                                 }
                             }
                         }

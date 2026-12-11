@@ -1495,10 +1495,17 @@ Window {
         anchors.topMargin: 14 + root.topChromeInset
         anchors.horizontalCenter: parent.horizontalCenter
         maxWidth: root.width - 32
+        canAutoUpdate: veyra.updates.installerAvailable === true
         onOpenRequested: {
             root.settingsSection = "about"
             if (root.settingsPage) root.settingsPage.section = "about"
             root.goPage("set")
+        }
+        onUpdateNowRequested: {
+            root.settingsSection = "about"
+            if (root.settingsPage) root.settingsPage.section = "about"
+            root.goPage("set")
+            veyra.updates.downloadAndInstall()
         }
     }
     Connections {
