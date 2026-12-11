@@ -219,4 +219,22 @@ QtObject {
     readonly property int tagHeight: 20
     readonly property int dialogWidth: 640
     readonly property int popoverMinWidth: 220
+
+    // Sanitize raw Windows display device labels (e.g. "\\.\DISPLAY15  2560 x 1600  180 Hz · 2560x1600 · 180Hz")
+    // anywhere they appear (dialog dropdown, Home resume card, Pro header, playback bar).
+    function cleanDisplayLabel(raw) {
+        let s = String(raw || "")
+        if (!s.length) return s
+        s = s.replace(/\\\\\.\\DISPLAY(\d+)\s+\d+\s*x\s*\d+\s+\d+\s*Hz\s*·\s*(\d+)x(\d+)(?:\s*·\s*(\d+)Hz)?/gi,
+            function(_, num, w, h, hz) {
+                return hz ? qsTr("显示器 %1 · %2×%3 · %4 Hz").arg(num).arg(w).arg(h).arg(hz)
+                          : qsTr("显示器 %1 · %2×%3").arg(num).arg(w).arg(h)
+            })
+        s = s.replace(/\\\\\.\\DISPLAY(\d+)\s+(\d+)\s*x\s*(\d+)\s+(\d+)\s*Hz/gi,
+            function(_, num, w, h, hz) {
+                return qsTr("显示器 %1 · %2×%3 · %4 Hz").arg(num).arg(w).arg(h).arg(hz)
+            })
+        s = s.replace(/(?:\\\\\.\\)?DISPLAY(\d+)/gi, function(_, num) { return qsTr("显示器 %1").arg(num) })
+        return s
+    }
 }

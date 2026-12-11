@@ -195,11 +195,34 @@ VPage {
         id: sourceMenu
         objectName: "min-source-menu"
         title: qsTr("片源")
-        items: [{ label: qsTr("打开文件…"), icon: "folder", act: "file" },
+        items: {
+            const list = [
+                { label: qsTr("打开文件…"), icon: "folder", act: "file" },
                 { label: qsTr("播放地址…"), icon: "cast", act: "network" },
                 { label: qsTr("屏幕捕获…"), icon: "monitor", act: "screen" },
                 { sep: true },
-                { label: qsTr("采集卡设置…"), icon: "settings", act: "capture" }]
+                { label: qsTr("采集卡设置…"), icon: "settings", act: "capture" }
+            ]
+            if (veyra.hasSource && veyra.sourceKind === "screen") {
+                const so = veyra.screenOptions || ({})
+                const hasCrop = (so.left || 0) > 0 || (so.top || 0) > 0 || (so.right || 0) > 0 || (so.bottom || 0) > 0
+                list.push({ sep: true })
+                list.push({ label: qsTr("重新裁剪区域…"), icon: "monitor", act: "screen-crop" })
+                if (hasCrop)
+                    list.push({ label: qsTr("还原完整画面"), note: qsTr("清除裁剪"), icon: "undo", act: "screen-crop-reset" })
+            }
+            if (veyra.hasSource) {
+                list.push({ sep: true })
+                list.push({
+                    label: veyra.sourceKind === "screen" ? qsTr("停止屏幕捕获")
+                         : veyra.isCapture ? qsTr("断开采集")
+                         : qsTr("停止播放 / 关闭片源"),
+                    icon: "x",
+                    act: "stop"
+                })
+            }
+            return list
+        }
         onPicked: (i, o) => {
             if (o.act === "file") veyra.openFileDialog()
             else if (o.act === "network") veyra.openNetworkDialog()
@@ -208,6 +231,15 @@ VPage {
             else if (o.act === "xbox") veyra.openXboxDialog()
             else if (o.act === "screen") veyra.openScreenCaptureDialog()
             else if (o.act === "capture") veyra.openCaptureDialog()
+            else if (o.act === "screen-crop") root.requestDialog("screen-crop")
+            else if (o.act === "screen-crop-reset") {
+                veyra.setScreenOption("left", 0)
+                veyra.setScreenOption("top", 0)
+                veyra.setScreenOption("right", 0)
+                veyra.setScreenOption("bottom", 0)
+                veyra.startScreenCapture()
+            }
+            else if (o.act === "stop") veyra.stopPlayback()
         }
     }
     readonly property bool sourceMenuOpen: sourceMenu.visible
@@ -216,6 +248,7 @@ VPage {
 
     // Report the film aspect upward so the window can snap to it.
     onPictureHeightChanged: if (veyra.previewAspect > 0.2) root.requestAspect(veyra.previewAspect)
+    signal requestDialog(string key)
     signal requestAspect(real aspect)
     signal requestFullscreen()
 }

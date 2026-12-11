@@ -367,13 +367,26 @@ VPage {
                 surface: true
                 iconName: veyra.sourceKind === "ps5" ? "gamepad" : veyra.sourceKind === "moonlight" ? "cast" : veyra.sourceKind === "xbox" ? "gamepad" : veyra.sourceKind === "screen" ? "monitor"
                         : veyra.sourceKind === "image" ? "image" : veyra.sourceKind === "file" ? "film" : "video"
-                text: veyra.sourceTitle.length > 0 ? veyra.sourceTitle : qsTr("片源")
+                text: veyra.sourceTitle.length > 0 ? Theme.cleanDisplayLabel(veyra.sourceTitle) : qsTr("片源")
                 tip: text
                 maxTextWidth: Math.max(sourceInfo.sourceFloor,
-                    Math.min(260, sourceInfo.width - 68 - sourceInfo.reservedOtherFull))
+                    Math.min(260, sourceInfo.width - (veyra.hasSource ? 104 : 68) - sourceInfo.reservedOtherFull))
                 Layout.maximumWidth: Math.max(68, sourceInfo.width)
                 trailingIcon: "down"
                 onClicked: sourceMenu.openAt(this, "down")
+            }
+            VButton {
+                id: stopSourceBtn
+                objectName: "pro-stop-source"
+                visible: veyra.hasSource
+                icon: true
+                iconName: "x"
+                surface: true
+                tip: veyra.sourceKind === "screen" ? qsTr("停止屏幕捕获")
+                   : veyra.isCapture ? qsTr("断开采集")
+                   : qsTr("停止播放并关闭当前片源")
+                Accessible.name: stopSourceBtn.tip
+                onClicked: veyra.stopPlayback()
             }
             // "1080p60 · YUY2 · SDR": reported values only.
             VTag {
@@ -2009,6 +2022,29 @@ VPage {
                     anchors.top: parent.top
                     anchors.topMargin: 4
                     spacing: chainCard.expanded ? 6 : 0
+                    // Latch the last valid headroom while a source is active so static
+                    // desktop/paused frames (where chainTotalMsKnown momentarily drops
+                    // false) never strobe between "余量 XX ms" and "展开查看".
+                    readonly property bool liveBudget: veyra.hasSource && veyra.chainTotalMsKnown === true && veyra.stageBudgetMs > 0
+                    property bool budgetLatched: false
+                    property real latchedHeadroom: 0
+                    function syncBudget() {
+                        if (!veyra.hasSource) {
+                            budgetLatched = false
+                            return
+                        }
+                        if (liveBudget) {
+                            latchedHeadroom = veyra.stageBudgetMs - veyra.chainTotalMs
+                            budgetLatched = true
+                        }
+                    }
+                    onLiveBudgetChanged: syncBudget()
+                    Connections {
+                        target: veyra
+                        function onHasSourceChanged() { chainCol.syncBudget() }
+                        function onTelemetryChanged() { chainCol.syncBudget() }
+                    }
+                    Component.onCompleted: syncBudget()
                     Item {
                         Layout.fillWidth: true
                         implicitHeight: 24
@@ -2029,15 +2065,17 @@ VPage {
                                 elide: Text.ElideRight
                             }
                             Text { renderType: Theme.textRender;
-                                readonly property bool hasBudget: veyra.chainTotalMsKnown === true && veyra.stageBudgetMs > 0
-                                readonly property real headroom: hasBudget ? (veyra.stageBudgetMs - veyra.chainTotalMs) : 0
-                                visible: hasBudget
-                                text: headroom >= 0 ? qsTr("余量 %1 ms").arg(headroom.toFixed(1)) : qsTr("超预算 %1 ms").arg(Math.abs(headroom).toFixed(1))
-                                color: headroom < 0 ? Theme.err : headroom < 2.0 ? Theme.warn : Theme.ok
+                                visible: veyra.hasSource && chainCol.budgetLatched
+                                opacity: chainCol.liveBudget ? 1.0 : 0.65
+                                Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
+                                text: chainCol.latchedHeadroom >= 0
+                                    ? qsTr("余量 %1 ms").arg(chainCol.latchedHeadroom.toFixed(1))
+                                    : qsTr("超预算 %1 ms").arg(Math.abs(chainCol.latchedHeadroom).toFixed(1))
+                                color: chainCol.latchedHeadroom < 0 ? Theme.err : chainCol.latchedHeadroom < 2.0 ? Theme.warn : Theme.ok
                                 font.family: Theme.fontMono; font.pixelSize: 11; font.weight: Font.Medium
                             }
                             Text { renderType: Theme.textRender;
-                                visible: !(veyra.chainTotalMsKnown === true && veyra.stageBudgetMs > 0)
+                                visible: !(veyra.hasSource && chainCol.budgetLatched)
                                 text: chainCard.expanded ? qsTr("收起") : qsTr("展开查看")
                                 color: chainHdrHover.hovered ? Theme.accent : Theme.t3
                                 font.family: Theme.fontUi; font.pixelSize: 11
@@ -3227,13 +3265,27 @@ VPage {
         id: sourceMenu
         title: qsTr("片源")
         items: (veyra.sourceName.length > 0
-                ? [{ label: (veyra.isCapture ? qsTr("采集卡 · ") : "") + veyra.sourceName, note: veyra.sourceSummary,
+                ? [{ label: (veyra.isCapture ? qsTr("采集卡 · ") : "") + Theme.cleanDisplayLabel(veyra.sourceName), note: veyra.sourceSummary,
                      checked: true, icon: "video", act: "" }] : [])
             .concat([{ label: qsTr("打开文件…"), icon: "folder", act: "file" },
                 { label: qsTr("播放地址…"), icon: "cast", act: "network" },
                      { label: qsTr("屏幕捕获…"), icon: "monitor", act: "screen" },
                      { sep: true },
                      { label: qsTr("采集卡设置…"), icon: "settings", act: "capture" }])
+            .concat(veyra.hasSource && veyra.sourceKind === "screen"
+                ? [{ sep: true },
+                   { label: qsTr("重新裁剪区域…"), icon: "monitor", act: "screen-crop" }]
+                  .concat(((veyra.screenOptions?.left || 0) > 0 || (veyra.screenOptions?.top || 0) > 0
+                           || (veyra.screenOptions?.right || 0) > 0 || (veyra.screenOptions?.bottom || 0) > 0)
+                          ? [{ label: qsTr("还原完整画面"), note: qsTr("清除裁剪"), icon: "undo", act: "screen-crop-reset" }]
+                          : [])
+                : [])
+            .concat(veyra.hasSource
+                ? [{ sep: true },
+                   { label: veyra.sourceKind === "screen" ? qsTr("停止屏幕捕获")
+                          : veyra.isCapture ? qsTr("断开采集")
+                          : qsTr("停止播放 / 关闭片源"), icon: "x", act: "stop" }]
+                : [])
         onPicked: (i, o) => {
             if (o.act === "file") veyra.openFileDialog()
             else if (o.act === "network") veyra.openNetworkDialog()
@@ -3242,6 +3294,15 @@ VPage {
             else if (o.act === "xbox") veyra.openXboxDialog()
             else if (o.act === "screen") veyra.openScreenCaptureDialog()
             else if (o.act === "capture") veyra.openCaptureDialog()
+            else if (o.act === "screen-crop") root.requestDialog("screen-crop")
+            else if (o.act === "screen-crop-reset") {
+                veyra.setScreenOption("left", 0)
+                veyra.setScreenOption("top", 0)
+                veyra.setScreenOption("right", 0)
+                veyra.setScreenOption("bottom", 0)
+                veyra.startScreenCapture()
+            }
+            else if (o.act === "stop") veyra.stopPlayback()
         }
     }
     // The design puts 另存为 / 管理 in the professional page's preset menu.

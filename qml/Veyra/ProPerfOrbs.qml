@@ -13,14 +13,42 @@ RowLayout {
     spacing: 10
     HoverHandler { cursorShape: Qt.PointingHandCursor }
     TapHandler { onTapped: orbsRow.diagnosticsRequested() }
+
+    // Latch the last valid chain timing while a source is active so static screen
+    // frames (where chainTotalMsKnown briefly drops false) never flash rings to "—".
+    property bool latchedKnown: false
+    property real latchedMs: 0
+    property real latchedBudget: 0
+    function syncChainTiming() {
+        if (!veyra.hasSource) {
+            latchedKnown = false
+            return
+        }
+        if (veyra.chainTotalMsKnown && veyra.stageBudgetMs > 0) {
+            latchedMs = veyra.chainTotalMs
+            latchedBudget = veyra.stageBudgetMs
+            latchedKnown = true
+        }
+    }
+    Connections {
+        target: veyra
+        function onHasSourceChanged() { orbsRow.syncChainTiming() }
+        function onTelemetryChanged() { orbsRow.syncChainTiming() }
+    }
+    Component.onCompleted: syncChainTiming()
+
+    readonly property bool timingKnown: veyra.hasSource && latchedKnown && latchedBudget > 0
+    readonly property real timingMs: (veyra.chainTotalMsKnown && veyra.stageBudgetMs > 0) ? veyra.chainTotalMs : latchedMs
+    readonly property real timingBudget: (veyra.chainTotalMsKnown && veyra.stageBudgetMs > 0) ? veyra.stageBudgetMs : latchedBudget
+
     ProPerfOrb {
         size: parent.size
         showLabel: parent.showLabels
-        known: veyra.chainTotalMsKnown && veyra.stageBudgetMs > 0
-        fraction: known ? veyra.chainTotalMs / veyra.stageBudgetMs : 0
-        value: veyra.chainTotalMsKnown ? veyra.chainTotalMs.toFixed(1) + "ms" : "—"
+        known: orbsRow.timingKnown
+        fraction: known ? orbsRow.timingMs / orbsRow.timingBudget : 0
+        value: known ? orbsRow.timingMs.toFixed(1) + "ms" : "—"
         label: qsTr("处理耗时")
-        tip: qsTr("增强链最近一秒平均耗时，环 = 占单帧时间预算") + (veyra.stageBudgetMs > 0 ? " " + veyra.stageBudgetMs.toFixed(1) + " ms" : "") + qsTr(" 的比例 · 点击打开性能诊断")
+        tip: qsTr("增强链最近一秒平均耗时，环 = 占单帧时间预算") + (orbsRow.timingBudget > 0 ? " " + orbsRow.timingBudget.toFixed(1) + " ms" : "") + qsTr(" 的比例 · 点击打开性能诊断")
     }
     ProPerfOrb {
         size: parent.size
@@ -37,11 +65,11 @@ RowLayout {
     ProPerfOrb {
         size: parent.size
         showLabel: parent.showLabels
-        known: veyra.chainTotalMsKnown && veyra.stageBudgetMs > 0
-        fraction: known ? veyra.chainTotalMs / veyra.stageBudgetMs : 0
-        value: known ? Math.round(veyra.chainTotalMs / veyra.stageBudgetMs * 100) + "%" : "—"
+        known: orbsRow.timingKnown
+        fraction: known ? orbsRow.timingMs / orbsRow.timingBudget : 0
+        value: known ? Math.round(orbsRow.timingMs / orbsRow.timingBudget * 100) + "%" : "—"
         label: qsTr("负载预算")
-        tip: qsTr("增强链 GPU 耗时占单帧时间预算（") + veyra.stageBudgetMs.toFixed(1)
+        tip: qsTr("增强链 GPU 耗时占单帧时间预算（") + (orbsRow.timingBudget > 0 ? orbsRow.timingBudget.toFixed(1) : veyra.stageBudgetMs.toFixed(1))
              + qsTr(" ms）的比例；超过 100% 就跟不上源帧率。当前状态：") + veyra.runStatus + qsTr(" · 点击打开性能诊断")
     }
 }

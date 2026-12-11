@@ -9,19 +9,41 @@ DialogLayer {
     key: "screen-viewing"
     glyph: "monitor"
     title: qsTr("屏幕捕获")
-    sub: qsTr("把一个窗口或整块显示器作为片源")
+    sub: qsTr("捕获视频/浏览器窗口或整块显示器 · PC 游戏缩放推荐 Magpie")
     dialogWidth: 700
     dialogHeight: 560
+    readonly property bool screenLive: veyra.hasSource && veyra.sourceKind === "screen"
     actions: [
-        { label: qsTr("取消") },
-        { label: qsTr("开始捕获"), primary: true }
+        { label: screenDialog.screenLive ? qsTr("停止捕获") : qsTr("取消") },
+        { label: screenDialog.screenLive ? qsTr("重新捕获") : qsTr("开始捕获"), primary: true }
     ]
     onActionTriggered: label => {
-        if (label !== qsTr("开始捕获")) { dialogHost.close(); return }
+        if (label === qsTr("停止捕获")) { veyra.stopPlayback(); dialogHost.close(); return }
+        if (label !== qsTr("开始捕获") && label !== qsTr("重新捕获")) { dialogHost.close(); return }
         if (veyra.startScreenCapture()) { dialogHost.close(); dialogHost.startScreen() }
     }
     onOpened: veyra.refreshCaptureTargets()
     readonly property var o: veyra.screenOptions
+    function formatTargetLabel(raw) { return Theme.cleanDisplayLabel(raw) }
+    readonly property var formattedTargets: {
+        const list = veyra.screenTargets || []
+        const out = []
+        for (let i = 0; i < list.length; ++i) {
+            const t = list[i]
+            out.push({
+                id: t.id,
+                label: formatTargetLabel(t.label),
+                width: t.width,
+                height: t.height,
+                otherDesktop: t.otherDesktop,
+                desktop: t.desktop,
+                otherGpu: t.otherGpu,
+                displayGpu: t.displayGpu,
+                processingGpu: t.processingGpu
+            })
+        }
+        return out
+    }
     // The chosen window is on another Windows virtual desktop (Win+Ctrl+D).
     readonly property bool otherDesktopTarget: {
         const targets = veyra.screenTargets, id = veyra.screenTargetId
@@ -64,8 +86,8 @@ DialogLayer {
                 VSelect {
                     objectName: "screen-target"
                     implicitWidth: 300
-                    value: veyra.screenTargetLabel
-                    options: veyra.screenTargets
+                    value: screenDialog.formatTargetLabel(veyra.screenTargetLabel)
+                    options: screenDialog.formattedTargets
                     onPicked: id => veyra.screenTargetId = id
                 }
                 VButton { text: qsTr("刷新"); ghost: true; onClicked: veyra.refreshCaptureTargets() }
@@ -114,9 +136,27 @@ DialogLayer {
                     model: ["left", "top", "right", "bottom"]
                     delegate: DialogTextField {
                         required property string modelData
-                        implicitWidth: 58
+                        implicitWidth: 54
                         text: String(screenDialog.o[modelData])
-                        onEdited: text => veyra.setScreenOption(modelData, Number(text))
+                        onTyped: text => {
+                            const n = Number(text)
+                            if (text.length > 0 && !isNaN(n) && n >= 0) veyra.setScreenOption(modelData, Math.round(n))
+                        }
+                        onEdited: text => veyra.setScreenOption(modelData, Math.max(0, Math.round(Number(text) || 0)))
+                    }
+                }
+                VButton {
+                    objectName: "screen-crop-reset"
+                    ghost: true
+                    text: qsTr("重置")
+                    enabled: (screenDialog.o.left || 0) > 0 || (screenDialog.o.top || 0) > 0
+                          || (screenDialog.o.right || 0) > 0 || (screenDialog.o.bottom || 0) > 0
+                    onClicked: {
+                        veyra.setScreenOption("left", 0)
+                        veyra.setScreenOption("top", 0)
+                        veyra.setScreenOption("right", 0)
+                        veyra.setScreenOption("bottom", 0)
+                        if (screenDialog.screenLive) veyra.startScreenCapture()
                     }
                 }
             }

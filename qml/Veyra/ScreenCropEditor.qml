@@ -95,32 +95,58 @@ Item {
         }
     }
 
+    // Floating crop toolbar: sits cleanly at top-center (below the TopDock) instead of
+    // blocking the bottom crop handle, and can be dragged freely anywhere if it overlaps
+    // the top edge of the region you want to trim.
     Rectangle {
+        id: cropToolbar
         readonly property bool videoCover: true
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 16
-        width: actions.implicitWidth + 20
+        property bool userMoved: false
+        property real dragX: 0
+        property real dragY: 56
+        x: userMoved ? Math.max(12, Math.min(editor.width - width - 12, dragX))
+                     : Math.round((editor.width - width) / 2)
+        y: userMoved ? Math.max(12, Math.min(editor.height - height - 12, dragY)) : 56
+        width: actions.implicitWidth + 24
         height: actions.implicitHeight + 14
-        radius: 10
-        color: Theme.card
-        border.color: Theme.stroke
+        radius: 12
+        color: Theme.light ? Qt.rgba(0.97, 0.98, 0.99, 0.96) : Theme.dialog
+        border.width: 1
+        border.color: Theme.stroke2
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            property point dragStart
+            onPressed: mouse => {
+                dragStart = Qt.point(mouse.x, mouse.y)
+                cropToolbar.dragX = cropToolbar.x
+                cropToolbar.dragY = cropToolbar.y
+            }
+            onPositionChanged: mouse => {
+                if (!pressed) return
+                cropToolbar.userMoved = true
+                cropToolbar.dragX = Math.max(12, Math.min(editor.width - cropToolbar.width - 12, cropToolbar.dragX + mouse.x - dragStart.x))
+                cropToolbar.dragY = Math.max(12, Math.min(editor.height - cropToolbar.height - 12, cropToolbar.dragY + mouse.y - dragStart.y))
+            }
+        }
         RowLayout {
             id: actions
             anchors.centerIn: parent
-            Text { renderType: Theme.textRender; 
-                text: editor.ready ? qsTr("拖动边缘或移动裁剪框 · %1 × %2")
+            spacing: 8
+            Text { renderType: Theme.textRender;
+                text: editor.ready ? qsTr("拖动框线裁剪（可拖此条）· %1 × %2")
                                          .arg(veyra.sourceWidth - editor.cut.left - editor.cut.right)
                                          .arg(veyra.sourceHeight - editor.cut.top - editor.cut.bottom) : veyra.statusText
                 color: Theme.t1
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsSmall
             }
-            VButton { text: qsTr("重置"); onClicked: editor.begin({left:0, top:0, right:0, bottom:0}) }
-            VButton { text: qsTr("取消"); onClicked: { editor.editing = false; editor.cancelled() } }
+            VButton { ghost: true; text: qsTr("重置"); onClicked: editor.begin({left:0, top:0, right:0, bottom:0}) }
+            VButton { ghost: true; text: qsTr("取消"); onClicked: { editor.editing = false; editor.cancelled() } }
             VButton {
                 objectName: "screen-crop-apply"
-                text: qsTr("应用裁剪")
+                text: (editor.cut.left + editor.cut.top + editor.cut.right + editor.cut.bottom) === 0
+                    ? qsTr("还原完整画面") : qsTr("应用裁剪")
                 primary: true
                 enabled: editor.ready
                 onClicked: {

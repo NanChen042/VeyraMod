@@ -864,6 +864,11 @@ QVariantList QmlPlayerBridge::screenTargets() const {
         QVariantMap item;
         item["id"] = QString::number(target.handle);
         QString label = QString::fromWCharArray(target.name.c_str());
+        if (target.kind == source::ScreenTargetKind::Monitor) {
+            if (label.startsWith(QStringLiteral("\\\\.\\"))) label.remove(0, 4);
+            if (label.startsWith(QStringLiteral("DISPLAY"), Qt::CaseInsensitive))
+                label = tr("显示器 %1").arg(label.mid(7));
+        }
         // A window on another virtual desktop (Win+Ctrl+D) is captured without
         // switching to it; the label names that desktop as Task View shows it.
         if (target.otherDesktop) {

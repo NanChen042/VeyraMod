@@ -573,7 +573,7 @@ Rectangle {
                         id: titleText
                         Layout.fillWidth: false
                         Layout.maximumWidth: Math.max(80, parent.width - (specText.visible ? Math.min(specText.implicitWidth, 160) + 12 : 0))
-                        text: veyra.sourceName.length > 0 ? veyra.sourceName : qsTr("未打开")
+                        text: veyra.sourceName.length > 0 ? Theme.cleanDisplayLabel(veyra.sourceName) : qsTr("未打开")
                         color: Theme.t1
                         font.family: Theme.fontUi
                         font.pixelSize: 12
@@ -743,15 +743,31 @@ Rectangle {
             const list = [
                 { label: qsTr("载入片源…"), icon: "folder", act: "load" },
                 { label: qsTr("播放列表"), icon: "list", act: "playlist" },
-                { label: qsTr("旋转画面 90°"), note: veyra.previewRotation ? (veyra.previewRotation + "°") : "", icon: "rotatecw", act: "rotate" },
-                { sep: true },
-                { label: qsTr("专业调节（画质 / 补帧 / 色彩）"), icon: "sliders", act: "pro" }
+                { label: qsTr("旋转画面 90°"), note: veyra.previewRotation ? (veyra.previewRotation + "°") : "", icon: "rotatecw", act: "rotate" }
             ]
+            if (veyra.hasSource && veyra.sourceKind === "screen") {
+                const so = veyra.screenOptions || ({})
+                const hasCrop = (so.left || 0) > 0 || (so.top || 0) > 0 || (so.right || 0) > 0 || (so.bottom || 0) > 0
+                list.push({ label: qsTr("重新裁剪区域…"), icon: "monitor", act: "screen-crop" })
+                if (hasCrop)
+                    list.push({ label: qsTr("还原完整画面"), note: qsTr("清除裁剪"), icon: "undo", act: "screen-crop-reset" })
+            }
+            list.push({ sep: true })
+            list.push({ label: qsTr("专业调节（画质 / 补帧 / 色彩）"), icon: "sliders", act: "pro" })
             if ((veyra.liveTranslation || null) !== null)
                 list.push({ label: qsTr("实时翻译（画面文字 / 语音）"), icon: "type", checked: veyra.liveTranslation.enabled === true, act: "translation" })
             list.push({ label: qsTr("游戏字幕增强"), note: veyra.gameSubDatabaseName, icon: "type", checked: veyra.gameSubEnabled === true, act: "gamesub" })
             list.push({ label: qsTr("设置"), icon: "settings", act: "set" })
             list.push({ sep: true })
+            if (veyra.hasSource) {
+                list.push({
+                    label: veyra.sourceKind === "screen" ? qsTr("停止屏幕捕获")
+                         : veyra.isCapture ? qsTr("断开采集")
+                         : qsTr("停止播放 / 关闭片源"),
+                    icon: "x",
+                    act: "stop"
+                })
+            }
             if (bar.fullscreen)
                 list.push({ label: qsTr("锁定全屏"), note: "Ctrl+L", icon: "lock", act: "lock" })
             list.push({ label: qsTr("隐藏播放条"), note: qsTr("顶部胶囊可重新打开"), icon: "eyeoff", act: "hide" })
@@ -761,11 +777,20 @@ Rectangle {
             switch (o.act) {
             case "load": Qt.callLater(() => loadMenu.openAt(moreBtn, "up")); break
             case "playlist": bar.requestPlaylist(); break
-            case "rotate": veyra.previewRotation = (veyra.previewRotation + 90) % 360; break
+            case "rotate": veyra.rotatePictureClockwise(); break
+            case "screen-crop": bar.requestDialog("screen-crop"); break
+            case "screen-crop-reset":
+                veyra.setScreenOption("left", 0)
+                veyra.setScreenOption("top", 0)
+                veyra.setScreenOption("right", 0)
+                veyra.setScreenOption("bottom", 0)
+                veyra.startScreenCapture()
+                break
             case "pro": bar.requestPage("pro"); break
             case "translation": bar.requestDialog("translation"); break
             case "gamesub": veyra.gameSubEnabled = !veyra.gameSubEnabled; break
             case "set": bar.requestPage("set"); break
+            case "stop": veyra.stopPlayback(); break
             case "lock": bar.requestLock(); break
             case "hide": bar.requestHide(); break
             }

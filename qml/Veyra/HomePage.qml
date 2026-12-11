@@ -514,7 +514,7 @@ VPage {
                     }
                     Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
-                        text: resume.last.summary || ""
+                        text: Theme.cleanDisplayLabel(resume.last.summary || "")
                         color: Theme.t2
                         font.family: Theme.fontUi
                         font.pixelSize: 12

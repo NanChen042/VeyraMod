@@ -486,6 +486,7 @@ Window {
             dragStripHeight: 0
             home: pages
             onRequestPage: p => root.goPage(p)
+            onRequestDialog: k => dialogs.open(k)
             onRequestAspect: aspect => { if (root.testAspect <= 0) root.fitToFilm(aspect) }
             onRequestFullscreen: root.toggleFullscreen()
         }

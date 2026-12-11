@@ -1,18 +1,18 @@
 > [!NOTE]
 > **GPL-3.0 衍生版声明**
 >
-> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.5`）与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与 GTA 6 本地化增强 HUD）修改整合的独立衍生版本（更新日期：**2026-12-08**），与上游作者无官方隶属关系。
+> **VeyraMod** 是基于开源项目 [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo)（`v2.2.5`）与 [liusihang/Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GameSub 四库声纹与 GTA 6 本地化增强 HUD）修改整合的独立衍生版本（更新日期：**2026-12-11**），与上游作者无官方隶属关系。
 > 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**不提供任何担保**。
 >
 > **相对原版的核心定制：**
-> - **品牌与配置完全隔离**：更名为 **VeyraMod**（`2.2.5-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`），可与原版共存。
+> - **品牌与配置完全隔离**：更名为 **VeyraMod**（`2.2.6-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`），可与原版共存。
 > - **自动更新指向本仓库**：通过 `CMakeLists.txt` 的 `VEYRA_REPO_SLUG="NanChen042/VeyraMod"` 自动检查本仓库新版本，不会被覆盖回原版。
 > - **界面与交互深度打磨**：Liquid Glass 顶栏、无边框专业工作台、灰度抗锯齿字体、6 组主题强调色、窗口位置记忆、去除重复帧主区外置、底部平滑遥测抽屉与 `设置 → 关于`「存储占用统计 / 清理缓存 / 恢复出厂设置」。
 > - **完整整合 2.2.5 底座**：保留本地视频、采集卡、屏幕捕获、游戏字幕增强（D3D12 交换链内字幕与全 HUD）、补帧丝滑（`fgSmooth`）与极度丝滑送显管线，精简无关串流/赞助/社群入口。
 
 # VeyraMod
 
-**VeyraMod 2.2.5-mod** · 基于上游 Veyra `2.2.5` 与 `Veyra-LocalizationPlus` 整合 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
+**VeyraMod 2.2.6-mod** · 基于上游 Veyra `2.2.5` 与 `Veyra-LocalizationPlus` 整合 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
 
 [English](README_EN.md) | 简体中文
 
@@ -114,12 +114,14 @@ D:\Game\VeyraMod\
 
 ---
 
-## 最新更新 · 2.2.5-mod
+## 最新更新 · 2.2.6-mod
 
-- **极度丝滑送显 & 补帧丝滑（`fgSmooth`）**：合入上游 2.2.5 固定 60/120 Hz & G-SYNC 深度送显节奏重构、后台无感切效与默认 GPU 实时调度；2× VFG 采集卡支持「补帧丝滑」动态 2×→3× 卡顿补位（已将「去除重复帧」外置到专业模式→补帧主区，与「补帧丝滑」紧邻，开箱即调）。
-- **D3D12 交换链内字幕与全 HUD**：普通字幕、实时翻译与电台/歌词/NPC/警频四库 HUD 全部合入 D3D12 交换链后置合成，零干扰补帧且不破坏全屏独立翻转；录制 MP4、即时回放与虚拟摄像头默认同步包含字幕与 HUD。
-- **VFG 去白边与 HUD/字幕防拖影重构**：合入 2.2.5 VFG 性能优化版护边降拖影修复、`HudLock` 补帧前擦除、`SubtitleHold` 防弹出残影、8-bit IPTV HLG 三档、NVIDIA NR HDR 高光保护、RTX 40 2× DLSS-G 性能模式及自定义增强快捷键。
-- **VeyraMod 体验升级**：纯中文轻量级 `Setup.exe` 安装器（默认 `D:\Game\VeyraMod`）、自动检查本仓库更新、`设置 → 组件与许可` 一键导入官方目录、`设置 → 关于` 存储占用统计/一键清缓存/恢复出厂设置、主题自适应通知条与流畅折叠抽屉交互。
+- **界面、交互与全套 Bug 修复（2.2.6-mod 新增）**：
+  - **组件状态一眼可见**：`设置 → 组件与许可` 顶部卡片精简为 2 行，实时显示「显卡库 · 已就绪」「四库字幕 · 已就绪」状态徽章，导入完成后自动收起下载提示并弱化重导按钮；
+  - **屏幕捕获体验全面升级**：去除拦路说明弹窗一步直达窗口/显示器选择；全局清洗 `\\.\DISPLAY15 2560 x 1600 180 Hz · 2560x1600 · 180Hz` 重复路径为 `显示器 15 · 2560×1600 · 180 Hz`；在专业模式顶栏、片源菜单、极简播放条与右键菜单补齐「停止屏幕捕获 / 断开片源」「重新裁剪区域…」「还原完整画面」一键入口；可视化裁剪工具条改为顶部悬浮且可自由拖拽避让画面；
+  - **修复旋转与窗口尺寸还原**：修复极简/全屏菜单「旋转画面 90°」因写入只读属性导致的静默失效；`设置 → 启动窗口大小` 切换固定尺寸立即生效；
+  - **新手引导重做与遥测防闪烁**：重做引导卡片三主题自适应配色、顶部进度条、丝滑聚光框滑动动画与物理像素对齐遮罩（消除高 DPI 拼缝黑线）；修复专业模式静止画面下「余量 / 展开查看」「处理耗时」「负载预算」来回闪烁，并修复日落模式分段按钮滑块撞色及「播放地址」弹窗间距；
+- **2.2.5 核心底座**：保留上游 2.2.5 极度丝滑送显、补帧丝滑（`fgSmooth`）、D3D12 交换链内字幕与全 HUD、VFG 去白边与 HUD/字幕防拖影重构、纯中文 `Setup.exe` 安装器（默认 `D:\Game\VeyraMod`）、自动更新与「存储占用统计/清理缓存/恢复出厂」。
 
 [上游 Veyra 2.2.5 完整更新说明](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) · [本地化四库上游 Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)
 

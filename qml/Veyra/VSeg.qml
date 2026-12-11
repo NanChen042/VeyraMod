@@ -36,11 +36,11 @@ Rectangle {
         width: seg.currentItem ? seg.currentItem.width : 0
         height: 22
         radius: 5
-        color: Theme.light ? "#FFFFFF" : Theme.card3
+        color: Theme.light ? "#FFFFFF" : Theme.dusk ? "#343054" : "#2C2C34"
         Behavior on x { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
         Behavior on width { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
-        border.width: Theme.light ? 1 : 0
-        border.color: Qt.rgba(0.059, 0.090, 0.165, 0.07)
+        border.width: 1
+        border.color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.07) : Theme.tint(0.11)
     }
 
     RowLayout {

@@ -231,8 +231,10 @@ std::vector<ScreenCaptureTarget> ScreenCaptureSource::targets(ScreenTargetKind k
         EnumDisplayMonitors(nullptr,nullptr,[](HMONITOR monitor,HDC,LPRECT,LPARAM param)->BOOL{
             MONITORINFOEXW info{};info.cbSize=sizeof(info);if(!GetMonitorInfoW(monitor,&info))return TRUE;
             DEVMODEW mode{};mode.dmSize=sizeof(mode);EnumDisplaySettingsW(info.szDevice,ENUM_CURRENT_SETTINGS,&mode);
+            std::wstring devName(info.szDevice);
+            if(devName.rfind(L"\\\\.\\",0)==0)devName.erase(0,4);
             auto& list=*reinterpret_cast<std::vector<ScreenCaptureTarget>*>(param);
-            list.push_back({ScreenTargetKind::Monitor,uint64_t(monitor),0,std::format(L"{}  {} x {}  {} Hz",info.szDevice,mode.dmPelsWidth,mode.dmPelsHeight,mode.dmDisplayFrequency),mode.dmPelsWidth,mode.dmPelsHeight,mode.dmDisplayFrequency});
+            list.push_back({ScreenTargetKind::Monitor,uint64_t(monitor),0,std::move(devName),mode.dmPelsWidth,mode.dmPelsHeight,mode.dmDisplayFrequency});
             list.back().displayAdapter=displayAdapterLuid(monitor);return TRUE;
         },reinterpret_cast<LPARAM>(&result));
     }return result;

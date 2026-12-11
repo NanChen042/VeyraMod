@@ -480,7 +480,7 @@ VPage {
                         }
                         VRow {
                             label: qsTr("启动窗口大小")
-                            hint: qsTr("下次启动生效；超过屏幕时按屏幕缩小并居中")
+                            hint: qsTr("选择固定尺寸立即调整当前窗口；超过屏幕时按屏幕缩小")
                             VSelect {
                                 objectName: "set-window-size"
                                 readonly property var sizes: [
@@ -492,7 +492,21 @@ VPage {
                                 ]
                                 options: sizes
                                 value: (sizes.find(o => o.id === (veyra.preferences.windowSize || "1100x700")) || sizes[0]).label
-                                onPicked: id => veyra.setPreference("windowSize", id)
+                                onPicked: id => {
+                                    veyra.setPreference("windowSize", id)
+                                    if (id !== "last") {
+                                        const wh = id.split("x").map(Number)
+                                        const win = root.Window.window
+                                        if (win && wh.length === 2 && wh[0] > 0 && wh[1] > 0
+                                                && win.visibility === Window.Windowed) {
+                                            const sa = veyra.screenAvailableAt(win.x + win.width / 2, win.y + 40)
+                                            const maxW = sa.width > 0 ? sa.width - 40 : wh[0]
+                                            const maxH = sa.height > 0 ? sa.height - 40 : wh[1]
+                                            win.width = Math.max(win.minimumWidth, Math.min(wh[0], maxW))
+                                            win.height = Math.max(win.minimumHeight, Math.min(wh[1], maxH))
+                                        }
+                                    }
+                                }
                             }
                         }
                         VRow {
@@ -1988,6 +2002,19 @@ VPage {
                     spacing: 12
                     visible: root.section === "comp"
                     onVisibleChanged: if (visible) veyra.refreshComponentList()
+                    readonly property bool gpuRuntimeReady: {
+                        const caps = veyra.effectCapabilities || ({})
+                        if ((caps.dlss && caps.dlss.available) || (caps.vfg && caps.vfg.available)
+                            || (caps.nr2 && caps.nr2.available) || (caps.nr4 && caps.nr4.available)
+                            || (caps.sr0 && caps.sr0.available) || (caps.sr1 && caps.sr1.available)
+                            || (caps.fsr3 && caps.fsr3.available) || (caps.xess && caps.xess.available)) {
+                            return true
+                        }
+                        const list = veyra.componentList || []
+                        return list.length > 5
+                    }
+                    readonly property bool gameSubReady: (veyra.gameSubDatabaseName || "").length > 0
+                    readonly property bool allReady: gpuRuntimeReady && gameSubReady
                     VH1 { text: qsTr("组件与许可") }
                     Text { renderType: Theme.textRender;
                         Layout.fillWidth: true
@@ -1999,16 +2026,41 @@ VPage {
                     }
                     VGroup {
                         VRow {
+                            objectName: "set-comp-status-summary"
+                            label: qsTr("运行库与四库字幕")
+                            hint: secComp.allReady
+                                ? qsTr("已全部就绪（%1），后续升级自动保留").arg(veyra.gameSubDatabaseName)
+                                : secComp.gpuRuntimeReady
+                                ? qsTr("显卡 AI 运行库已就绪；四库离线字幕可按需导入")
+                                : qsTr("解压官方 2.2.5 包后导入一次即可解锁满血 AI 画质与补帧")
+                            Row {
+                                spacing: 6
+                                VTag {
+                                    objectName: "set-comp-gpu-badge"
+                                    text: secComp.gpuRuntimeReady ? qsTr("显卡库 · 已就绪") : qsTr("显卡库 · 未安装")
+                                    kind: secComp.gpuRuntimeReady ? "ok" : "warn"
+                                }
+                                VTag {
+                                    objectName: "set-comp-gamesub-badge"
+                                    text: secComp.gameSubReady ? qsTr("四库字幕 · 已就绪") : qsTr("四库字幕 · 未安装")
+                                    kind: secComp.gameSubReady ? "ok" : ""
+                                }
+                            }
+                        }
+                        VRow {
                             objectName: "set-comp-import-official"
-                            label: qsTr("一键导入官方运行库与四库字幕")
-                            hint: qsTr("选择已解压的官方 Veyra 文件夹，自动识别 2.2.5 的 app/runtime（DLSS / VFG / XeSS）与 GameSub 四库并复制到安装目录；只需导入一次，后续升级自动保留")
+                            label: secComp.allReady ? qsTr("目录与重导") : qsTr("导入运行库")
+                            hint: secComp.allReady
+                                ? qsTr("上游更新组件时可重新选择官方目录覆盖导入")
+                                : qsTr("选中解压后的官方文件夹自动导入，升级自动保留")
                             Row {
                                 spacing: 6
                                 VButton {
                                     objectName: "set-comp-import-btn"
-                                    primary: true
+                                    primary: !secComp.allReady
+                                    ghost: secComp.allReady
                                     iconName: "import"
-                                    text: qsTr("选择官方目录导入…")
+                                    text: secComp.allReady ? qsTr("重新导入…") : qsTr("导入官方目录…")
                                     onClicked: {
                                         if (typeof veyra.importFromOfficialFolder === "function") {
                                             const res = veyra.importFromOfficialFolder()
@@ -2019,6 +2071,13 @@ VPage {
                                     }
                                 }
                                 VButton {
+                                    objectName: "set-comp-upstream-download-btn"
+                                    visible: !secComp.allReady
+                                    ghost: true
+                                    text: qsTr("下载官方包")
+                                    onClicked: Qt.openUrlExternally("https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5")
+                                }
+                                VButton {
                                     objectName: "set-comp-open-app-btn"
                                     ghost: true
                                     iconName: "folder"
@@ -2027,24 +2086,6 @@ VPage {
                                         if (typeof veyra.openAppFolder === "function") veyra.openAppFolder()
                                         else veyra.openDataFolder()
                                     }
-                                }
-                            }
-                        }
-                        VRow {
-                            objectName: "set-comp-upstream-downloads"
-                            label: qsTr("获取官方运行库 / 完整四库语音包")
-                            hint: qsTr("开源安装器不含闭源显卡库与 3 GB 语音四库；可前往上游下载解压后点上方按钮一键导入")
-                            Row {
-                                spacing: 6
-                                VButton {
-                                    ghost: true
-                                    text: qsTr("官方 2.2.5 运行库")
-                                    onClicked: Qt.openUrlExternally("https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5")
-                                }
-                                VButton {
-                                    ghost: true
-                                    text: qsTr("四库离线字幕包")
-                                    onClicked: Qt.openUrlExternally("https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7")
                                 }
                             }
                         }
