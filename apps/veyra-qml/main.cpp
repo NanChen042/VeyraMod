@@ -1032,6 +1032,39 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
                 cleanup.stamp, cleanup.clearedNgxCache ? 1 : 0, cleanup.clearedPyCaches));
         }
         ui::GameSubUpdates::applyAtStartup(gameSubRootFs);
+        // Official 2.2.5 RadioSub ships compressed GameSub/.distribution/*.zst +
+        // prepare-needed.txt; VeyraMod launches veyra_qml_ui.exe directly without
+        // Veyra.exe, so unpack GameSub resources automatically on first launch.
+        {
+            const QDir gsDir(QString::fromStdWString(gameSubRootFs.wstring()));
+            const QString reqPath = gsDir.filePath(QStringLiteral("prepare-needed.txt"));
+            const QString readyPath = gsDir.filePath(QStringLiteral("prepare-ready.txt"));
+            const QString manifestPath = gsDir.filePath(QStringLiteral("resources.json"));
+            if (QFileInfo::exists(reqPath)) {
+                auto readTok = [](const QString& p) -> QByteArray {
+                    QFile f(p);
+                    return f.open(QIODevice::ReadOnly) ? f.read(256).trimmed() : QByteArray{};
+                };
+                const QByteArray tok = readTok(reqPath);
+                if (tok.isEmpty() || readTok(readyPath) != tok || !QFileInfo::exists(manifestPath)) {
+                    const QString py = gsDir.filePath(QStringLiteral("runtime/python.exe"));
+                    if (QFileInfo::exists(py)) {
+                        veyra::log::info("gamesub", "running gamesub.prepare_resources at startup");
+                        QProcess proc;
+                        proc.setWorkingDirectory(gsDir.absolutePath());
+                        proc.start(py, {QStringLiteral("-B"), QStringLiteral("-u"), QStringLiteral("-m"),
+                                        QStringLiteral("gamesub.prepare_resources"), gsDir.absolutePath()});
+                        if (!proc.waitForFinished(180000)) {
+                            proc.kill();
+                            proc.waitForFinished(2000);
+                            veyra::log::warn("gamesub", "gamesub.prepare_resources timed out");
+                        } else {
+                            veyra::log::info("gamesub", std::format("gamesub.prepare_resources exitCode={}", proc.exitCode()));
+                        }
+                    }
+                }
+            }
+        }
     }
     ui::QmlPlayerBridge bridge(controller, dataDirectory);
     logStartupStage(startupOrigin, "bridge-ready");

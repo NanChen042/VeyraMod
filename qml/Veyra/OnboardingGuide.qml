@@ -323,46 +323,62 @@ Popup {
             easing.type: Easing.OutCubic
         }
 
-        // Snap all 4 scrim seam coordinates to the exact physical pixel grid (1 / dpr)
-        // with antialiasing disabled so adjacent semi-transparent rects NEVER overlap by
-        // a subpixel and produce dark horizontal seam lines at 125%/150% DPI or in motion.
+        // Single-pass Canvas scrim with rounded destination-out spotlight hole:
+        // completely eliminates the 1px horizontal overlap seam caused by 4 adjacent
+        // semi-transparent rectangles at 125%/150% DPI or mid-animation, and yields
+        // true rounded cutout corners matching the accent ring.
         readonly property color shade: Theme.light
             ? Qt.rgba(0.055, 0.075, 0.135, 0.44)
             : Qt.rgba(0.025, 0.025, 0.065, 0.68)
-        readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1.0
-        function snapPx(v) { return Math.round(v * dpr) / dpr }
-        readonly property real scrimLeft: snapPx(Math.max(0, hotspot.x))
-        readonly property real scrimTop: snapPx(Math.max(0, hotspot.y))
-        readonly property real scrimRight: snapPx(Math.min(pane.width, hotspot.x + hotspot.width))
-        readonly property real scrimBottom: snapPx(Math.min(pane.height, hotspot.y + hotspot.height))
 
-        Rectangle {
-            antialiasing: false
-            width: parent.width
-            height: hotspot.visible ? pane.scrimTop : parent.height
-            color: pane.shade
-        }
-        Rectangle {
-            antialiasing: false
-            y: pane.scrimBottom
-            width: parent.width
-            height: hotspot.visible ? Math.max(0, parent.height - pane.scrimBottom) : 0
-            color: pane.shade
-        }
-        Rectangle {
-            antialiasing: false
-            y: pane.scrimTop
-            width: hotspot.visible ? pane.scrimLeft : 0
-            height: hotspot.visible ? Math.max(0, pane.scrimBottom - pane.scrimTop) : 0
-            color: pane.shade
-        }
-        Rectangle {
-            antialiasing: false
-            x: pane.scrimRight
-            y: pane.scrimTop
-            width: hotspot.visible ? Math.max(0, parent.width - pane.scrimRight) : 0
-            height: hotspot.visible ? Math.max(0, pane.scrimBottom - pane.scrimTop) : 0
-            color: pane.shade
+        Canvas {
+            id: scrimCanvas
+            anchors.fill: parent
+            renderTarget: Canvas.Image
+            onPaint: {
+                const ctx = getContext("2d")
+                ctx.reset()
+                ctx.clearRect(0, 0, width, height)
+                ctx.fillStyle = pane.shade
+                ctx.fillRect(0, 0, width, height)
+                if (hotspot.visible && hotspot.width > 0 && hotspot.height > 0) {
+                    const x = hotspot.x
+                    const y = hotspot.y
+                    const w = hotspot.width
+                    const h = hotspot.height
+                    const r = Math.min(8, w / 2, h / 2)
+                    ctx.globalCompositeOperation = "destination-out"
+                    ctx.fillStyle = "#000000"
+                    ctx.beginPath()
+                    ctx.moveTo(x + r, y)
+                    ctx.lineTo(x + w - r, y)
+                    ctx.arcTo(x + w, y, x + w, y + r, r)
+                    ctx.lineTo(x + w, y + h - r)
+                    ctx.arcTo(x + w, y + h, x + w - r, y + h, r)
+                    ctx.lineTo(x + r, y + h)
+                    ctx.arcTo(x, y + h, x, y + h - r, r)
+                    ctx.lineTo(x, y + r)
+                    ctx.arcTo(x, y, x + r, y, r)
+                    ctx.closePath()
+                    ctx.fill()
+                }
+            }
+            Connections {
+                target: hotspot
+                function onXChanged() { scrimCanvas.requestPaint() }
+                function onYChanged() { scrimCanvas.requestPaint() }
+                function onWidthChanged() { scrimCanvas.requestPaint() }
+                function onHeightChanged() { scrimCanvas.requestPaint() }
+                function onVisibleChanged() { scrimCanvas.requestPaint() }
+            }
+            Connections {
+                target: pane
+                function onWidthChanged() { scrimCanvas.requestPaint() }
+                function onHeightChanged() { scrimCanvas.requestPaint() }
+                function onShadeChanged() { scrimCanvas.requestPaint() }
+            }
+            onVisibleChanged: if (visible) requestPaint()
+            Component.onCompleted: requestPaint()
         }
         MouseArea {
             anchors.fill: parent
@@ -393,7 +409,7 @@ Popup {
             Rectangle {
                 anchors.fill: parent
                 color: "transparent"
-                radius: 4
+                radius: 8
                 border.width: 1.5
                 border.color: Theme.accent
             }
@@ -402,7 +418,7 @@ Popup {
                 anchors.fill: parent
                 anchors.margins: -3
                 color: "transparent"
-                radius: 7
+                radius: 11
                 border.width: 2
                 border.color: Theme.accent
                 opacity: Theme.reduced ? 0.42 : 0.14
@@ -428,7 +444,7 @@ Popup {
             readonly property bool compact: guide.placement.limit < 148
             height: Math.min(guide.placement.limit,
                 Math.ceil(card.implicitHeight) + card.anchors.topMargin + card.anchors.bottomMargin + 4)
-            radius: 14
+            radius: 10
             // Theme-matched layered surface: cool studio slate-paper in Light (not harsh flat white),
             // midnight indigo in Dusk, deep obsidian in Classic.
             color: Theme.light ? "#F7F9FC" : Theme.dusk ? "#211D3B" : "#1C1E26"
@@ -442,29 +458,6 @@ Popup {
             Behavior on width { enabled: guide.animateMotion; NumberAnimation { duration: Theme.d(280); easing.type: Easing.OutCubic } }
             Behavior on height { enabled: guide.animateMotion; NumberAnimation { duration: Theme.d(240); easing.type: Easing.OutCubic } }
 
-            // Slim animated progress bar along the top edge of the coachmark card.
-            Item {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.leftMargin: 14
-                anchors.rightMargin: 14
-                height: 3
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 1.5
-                    color: Theme.light ? Qt.rgba(0.059, 0.090, 0.165, 0.08) : Qt.rgba(1, 1, 1, 0.08)
-                }
-                Rectangle {
-                    height: parent.height
-                    radius: 1.5
-                    width: guide.steps.length > 0
-                        ? parent.width * Math.max(0, guide.stepIndex + 1) / guide.steps.length : 0
-                    color: Theme.accent
-                    Behavior on width { NumberAnimation { duration: Theme.d(300); easing.type: Easing.OutCubic } }
-                }
-            }
-
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
             GridLayout {
                 id: card
@@ -472,7 +465,7 @@ Popup {
                 anchors.fill: parent
                 anchors.leftMargin: tip.compact ? 14 : 18
                 anchors.rightMargin: tip.compact ? 14 : 18
-                anchors.topMargin: tip.compact ? 10 : 15
+                anchors.topMargin: tip.compact ? 10 : 14
                 anchors.bottomMargin: tip.compact ? 10 : 14
                 rowSpacing: tip.compact ? 6 : 10
                 columnSpacing: 8

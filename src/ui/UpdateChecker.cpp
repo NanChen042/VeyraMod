@@ -20,8 +20,8 @@ constexpr qsizetype maxBody = 128 * 1024;
 constexpr qsizetype maxChecksumsBody = 64 * 1024;
 
 QVersionNumber versionNumber(const QString& text, bool local) {
-    static const QRegularExpression stable(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+)(?:-mod)?$"));
-    static const QRegularExpression installed(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+)(?:\\.0)?(?:-[A-Za-z0-9.-]+)?$"));
+    static const QRegularExpression stable(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+(?:\\.[0-9]+)?)(?:-mod)?$"));
+    static const QRegularExpression installed(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+(?:\\.[0-9]+)?)(?:-[A-Za-z0-9.-]+)?$"));
     const auto match = (local ? installed : stable).match(text);
     return match.hasMatch() ? QVersionNumber::fromString(match.captured(1)) : QVersionNumber{};
 }
@@ -159,7 +159,8 @@ void UpdateChecker::finish() {
         if (error.error != QJsonParseError::NoError || !document.isObject()
             || !obj.value(QStringLiteral("draft")).isBool() || obj.value(QStringLiteral("draft")).toBool()
             || !obj.value(QStringLiteral("prerelease")).isBool() || obj.value(QStringLiteral("prerelease")).toBool()
-            || local.segmentCount() != 3 || remote.segmentCount() != 3 || !validUrl) {
+            || local.segmentCount() < 3 || local.segmentCount() > 4
+            || remote.segmentCount() < 3 || remote.segmentCount() > 4 || !validUrl) {
             failure_ = QStringLiteral("invalid-release");
         } else if (QVersionNumber::compare(remote, local) > 0) {
             latestVersion_ = remote.toString();

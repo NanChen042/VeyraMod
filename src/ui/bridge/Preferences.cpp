@@ -9,6 +9,7 @@
 #include <QDirIterator>
 #include <QEventLoop>
 #include <QLocale>
+#include <QProcess>
 #include <QSettings>
 #include <QWindow>
 #include "veyra/ngx/AnrProvider.h"
@@ -1185,6 +1186,34 @@ bool copyDirectoryContents(const QString& srcDir, const QString& dstDir, int& co
     }
     return true;
 }
+
+bool ensureGameSubPrepared(const QString& gameSubDir) {
+    const QDir dir(gameSubDir);
+    const QString requestPath = dir.filePath(QStringLiteral("prepare-needed.txt"));
+    if (!QFileInfo::exists(requestPath)) return true;
+    auto readToken = [](const QString& path) -> QByteArray {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? f.read(256).trimmed() : QByteArray{};
+    };
+    const QByteArray token = readToken(requestPath);
+    const QString readyPath = dir.filePath(QStringLiteral("prepare-ready.txt"));
+    const QString manifestPath = dir.filePath(QStringLiteral("resources.json"));
+    if (!token.isEmpty() && readToken(readyPath) == token && QFileInfo::exists(manifestPath))
+        return true;
+    const QString python = dir.filePath(QStringLiteral("runtime/python.exe"));
+    if (!QFileInfo::exists(python)) return false;
+    QProcess proc;
+    proc.setWorkingDirectory(dir.absolutePath());
+    proc.start(python, {QStringLiteral("-B"), QStringLiteral("-u"), QStringLiteral("-m"),
+                        QStringLiteral("gamesub.prepare_resources"), dir.absolutePath()});
+    if (!proc.waitForFinished(180000)) {
+        proc.kill();
+        proc.waitForFinished(2000);
+        return false;
+    }
+    return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0
+        && QFileInfo::exists(manifestPath);
+}
 } // namespace
 
 QVariantMap QmlPlayerBridge::importFromOfficialFolder() {
@@ -1263,7 +1292,10 @@ QVariantMap QmlPlayerBridge::importFromOfficialFolder() {
     }
 
     if (!gameSubSrc.isEmpty()) {
-        copyDirectoryContents(gameSubSrc, dstRoot.filePath(QStringLiteral("GameSub")), copiedFiles, failedFiles);
+        const QString gameSubDst = dstRoot.filePath(QStringLiteral("GameSub"));
+        copyDirectoryContents(gameSubSrc, gameSubDst, copiedFiles, failedFiles);
+        const bool prepared = ensureGameSubPrepared(gameSubDst);
+        veyra::log::info("ui-import", std::format("GameSub prepare_resources ok={}", prepared ? 1 : 0));
         importedLabels << tr("离线字幕库 (GameSub)");
     }
 

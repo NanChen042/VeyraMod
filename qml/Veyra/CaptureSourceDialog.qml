@@ -40,7 +40,7 @@ DialogLayer {
             "resolution": resolutionRow,
             "capture-rate": captureRateRow,
             "format": pixelFormatRow,
-            "input-color": inputColorRow
+            "input-color": inputColorRow.visible ? inputColorRow : mjpegColorNote
         }
         return key === "connect" ? { item: primaryAction }
                                  : { item: rows[key], viewport: bodyViewport }
@@ -341,6 +341,7 @@ DialogLayer {
             }
         }
         DialogNote {
+            id: mjpegColorNote
             visible: veyra.captureMjpegSelected === true
             text: qsTr("MJPEG 采集的输入色彩跟随码流，可在下方高级选项中调整色彩范围。")
         }

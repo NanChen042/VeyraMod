@@ -5,14 +5,14 @@
 > 本项目继续遵循 **GNU General Public License v3.0** 协议开源发布（详见 [LICENSE](LICENSE)、[NOTICE.md](NOTICE.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**不提供任何担保**。
 >
 > **相对原版的核心定制：**
-> - **品牌与配置完全隔离**：更名为 **VeyraMod**（`2.2.6-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`），可与原版共存。
+> - **品牌与配置完全隔离**：更名为 **VeyraMod**（`2.2.5.1-mod`），数据、缓存、截图、录制与开机自启键均与原版 Veyra 隔离（`%LOCALAPPDATA%\VeyraMod`、`runtime_local/user-data-veyramod`、`Pictures/VeyraMod`、`Videos/VeyraMod`），可与原版共存。
 > - **自动更新指向本仓库**：通过 `CMakeLists.txt` 的 `VEYRA_REPO_SLUG="NanChen042/VeyraMod"` 自动检查本仓库新版本，不会被覆盖回原版。
 > - **界面与交互深度打磨**：Liquid Glass 顶栏、无边框专业工作台、灰度抗锯齿字体、6 组主题强调色、窗口位置记忆、去除重复帧主区外置、底部平滑遥测抽屉与 `设置 → 关于`「存储占用统计 / 清理缓存 / 恢复出厂设置」。
 > - **完整整合 2.2.5 底座**：保留本地视频、采集卡、屏幕捕获、游戏字幕增强（D3D12 交换链内字幕与全 HUD）、补帧丝滑（`fgSmooth`）与极度丝滑送显管线，精简无关串流/赞助/社群入口。
 
 # VeyraMod
 
-**VeyraMod 2.2.6-mod** · 基于上游 Veyra `2.2.5` 与 `Veyra-LocalizationPlus` 整合 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
+**VeyraMod 2.2.5.1-mod** · 基于上游 Veyra `2.2.5` 与 `Veyra-LocalizationPlus` 整合 · [项目主页](https://github.com/NanChen042/VeyraMod) · [Releases](https://github.com/NanChen042/VeyraMod/releases) · [Issues](https://github.com/NanChen042/VeyraMod/issues)
 
 [English](README_EN.md) | 简体中文
 
@@ -114,14 +114,14 @@ D:\Game\VeyraMod\
 
 ---
 
-## 最新更新 · 2.2.6-mod
+## 最新更新 · 2.2.5.1-mod
 
-- **界面、交互与全套 Bug 修复（2.2.6-mod 新增）**：
-  - **软件内一键自动更新**：检测到新版本时，顶部提示条与 `设置 → 关于` 支持直接点击「立即更新 / 立即下载并更新」，内置进度条、镜像自动回退、SHA-256 校验，下载完成自动静默覆盖升级当前目录（完整保留 `runtime/` 与 `GameSub/`）并自动重启新版；
-  - **组件状态一眼可见**：`设置 → 组件与许可` 顶部卡片精简为 2 行，实时显示「显卡库 · 已就绪」「四库字幕 · 已就绪」状态徽章，导入完成后自动收起下载提示并弱化重导按钮；
+- **界面、交互与全套 Bug 修复（2.2.5.1-mod 新增）**：
+  - **软件内一键自动更新**：支持 3/4 段版本号（`2.2.5.1-mod`、`2.2.5.2-mod`、`2.2.6-mod`），检测到新版本时顶部提示条与 `设置 → 关于` 支持直接点击「立即更新 / 立即下载并更新」，内置进度条、镜像自动回退、SHA-256 校验，下载完成自动静默覆盖升级当前目录（完整保留 `runtime/` 与 `GameSub/`）并自动重启新版；
+  - **GameSub 四库自动解包初始化 + 组件状态徽章**：修复官方 2.2.5 完整四库包导入后未执行 `prepare_resources` 导致无法识别 `resources.json` 的问题（导入与启动自动还原 `.zst` 警频索引）；`设置 → 组件与许可` 顶部卡片精简为 2 行，实时显示「显卡库 · 已就绪」「四库字幕 · 已就绪」状态徽章；
   - **屏幕捕获体验全面升级**：去除拦路说明弹窗一步直达窗口/显示器选择；全局清洗 `\\.\DISPLAY15 2560 x 1600 180 Hz · 2560x1600 · 180Hz` 重复路径为 `显示器 15 · 2560×1600 · 180 Hz`；在专业模式顶栏、片源菜单、极简播放条与右键菜单补齐「停止屏幕捕获 / 断开片源」「重新裁剪区域…」「还原完整画面」一键入口；可视化裁剪工具条改为顶部悬浮且可自由拖拽避让画面；
   - **修复旋转与窗口尺寸还原**：修复极简/全屏菜单「旋转画面 90°」因写入只读属性导致的静默失效；`设置 → 启动窗口大小` 切换固定尺寸立即生效；
-  - **新手引导重做与遥测防闪烁**：重做引导卡片三主题自适应配色、顶部进度条、丝滑聚光框滑动动画与物理像素对齐遮罩（消除高 DPI 拼缝黑线）；修复专业模式静止画面下「余量 / 展开查看」「处理耗时」「负载预算」来回闪烁，并修复日落模式分段按钮滑块撞色及「播放地址」弹窗间距；
+  - **新手引导重做与遥测防闪烁**：重做引导卡片三主题自适应配色、丝滑聚光框滑动动画与单层 `Canvas` 真圆角挖洞遮罩（彻底消除高 DPI 横向黑线拼缝），并补齐 MJPEG 采集第 6 步高亮；修复专业模式静止画面下「余量 / 展开查看」「处理耗时」「负载预算」来回闪烁，并修复日落模式分段按钮滑块撞色及「播放地址」弹窗间距；
 - **2.2.5 核心底座**：保留上游 2.2.5 极度丝滑送显、补帧丝滑（`fgSmooth`）、D3D12 交换链内字幕与全 HUD、VFG 去白边与 HUD/字幕防拖影重构、纯中文 `Setup.exe` 安装器（默认 `D:\Game\VeyraMod`）、自动更新与「存储占用统计/清理缓存/恢复出厂」。
 
 [上游 Veyra 2.2.5 完整更新说明](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.5) · [本地化四库上游 Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)

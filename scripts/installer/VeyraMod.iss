@@ -9,10 +9,10 @@
   #error OutputDir must be defined via /DOutputDir=...
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.2.5-mod"
+  #define AppVersion "2.2.5.1-mod"
 #endif
 #ifndef NumericVersion
-  #define NumericVersion "2.2.5"
+  #define NumericVersion "2.2.5.1"
 #endif
 #ifndef OutputBaseName
   #define OutputBaseName "VeyraMod-" + AppVersion + "-win64-Setup"
@@ -55,7 +55,7 @@ Compression=lzma2/max
 SolidCompression=yes
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseName}
-VersionInfoVersion={#NumericVersion}.0
+VersionInfoVersion={#NumericVersion}
 VersionInfoProductName=VeyraMod
 VersionInfoDescription=VeyraMod 安装程序 ({#AppVersion})
 VersionInfoCompany=VeyraMod (NanChen042)
